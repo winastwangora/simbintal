@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -31,9 +32,10 @@ class BuatAdminTest extends TestCase
     {
         $this->artisan('akun:buat-admin', ['email' => 'admin@contoh.test', '--acak' => true])->assertSuccessful();
 
-        $this->actingAs(User::where('email', 'admin@contoh.test')->firstOrFail())
-            ->get('/admin')
-            ->assertOk();
+        $admin = User::where('email', 'admin@contoh.test')->firstOrFail();
+        $admin->saveAppAuthenticationSecret(AppAuthentication::make()->generateSecret());
+
+        $this->actingAs($admin)->get('/admin')->assertOk();
     }
 
     public function test_menolak_surel_ganda_tanpa_mengubah_akun_lama(): void

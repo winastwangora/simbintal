@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -27,6 +28,10 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            // AUTH-03: Admin Kesra wajib 2FA TOTP; tanpa itu hanya halaman aktivasi yang terbuka.
+            ->multiFactorAuthentication([
+                AppAuthentication::make()->recoverable()->brandName('SIMBINTAL'),
+            ], isRequired: true)
             ->brandName('SIMBINTAL - Kesra')
             ->colors([
                 'primary' => Color::Green,

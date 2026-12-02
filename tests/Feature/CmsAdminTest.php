@@ -11,6 +11,7 @@ use App\Modules\Konten\Filament\Resources\KontenResource\Pages\ListKonten;
 use App\Modules\Konten\Models\Konten;
 use Database\Seeders\PermissionSeeder;
 use Filament\Actions\Testing\TestAction;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
@@ -63,7 +64,10 @@ class CmsAdminTest extends TestCase
             $this->actingAs($this->pengguna($role))->get('/admin')->assertForbidden();
         }
 
-        $this->actingAs($this->pengguna('admin_kesra'))->get('/admin')->assertOk();
+        $admin = $this->pengguna('admin_kesra');
+        $admin->saveAppAuthenticationSecret(AppAuthentication::make()->generateSecret());
+
+        $this->actingAs($admin)->get('/admin')->assertOk();
     }
 
     public function test_operator_desa_tidak_punya_izin_buat_usulan(): void
