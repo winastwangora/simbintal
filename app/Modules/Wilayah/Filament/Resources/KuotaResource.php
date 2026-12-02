@@ -65,7 +65,7 @@ class KuotaResource extends Resource
                 TextColumn::make('program')->label('Program')->formatStateUsing(fn (ProgramInsentif $state) => $state->label())->badge(),
                 TextColumn::make('desaKelurahan.nama')->label('Desa/kelurahan')->searchable(),
                 TextColumn::make('desaKelurahan.kecamatan.nama')->label('Kecamatan'),
-                TextColumn::make('jumlah')->label('Kuota')->placeholder('Tanpa batas'),
+                TextColumn::make('jumlah')->label('Kuota')->default('Tanpa batas'),
                 TextColumn::make('terpilih')->label('Terpilih'),
                 TextColumn::make('sisa')->label('Sisa')->state(fn (Kuota $r) => $r->sisa() ?? 'Tanpa batas'),
             ])

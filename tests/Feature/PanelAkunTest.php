@@ -16,6 +16,7 @@ use App\Modules\Wilayah\Models\DesaKelurahan;
 use App\Modules\Wilayah\Models\Kecamatan;
 use Database\Seeders\PermissionSeeder;
 use Filament\Actions\Testing\TestAction;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -344,5 +345,28 @@ class PanelAkunTest extends TestCase
         $this->actingAs($a->fresh());
 
         Livewire::test(ListAkunPetugas::class)->assertForbidden();
+    }
+
+    public function test_akun_lama_tanpa_ulid_diisi_migrasi_dan_daftar_tidak_galat(): void
+    {
+        $lama = $this->petugas('pimpinan', 'lama@c.test');
+        DB::table('users')->where('id', $lama->id)->update(['ulid' => null]);
+
+        $migrasi = require base_path('app/Modules/Akun/Database/migrations/2026_12_02_000070_isi_ulid_users.php');
+        $migrasi->up();
+
+        $this->assertNotNull($lama->fresh()?->ulid);
+        $this->assertSame(0, User::whereNull('ulid')->count());
+
+        $this->admin->saveAppAuthenticationSecret(AppAuthentication::make()->generateSecret());
+        $this->get('/admin/akun-petugas')->assertOk()->assertSee('lama@c.test');
+    }
+
+    public function test_halaman_daftar_akun_dapat_dibuka_lewat_http(): void
+    {
+        $this->petugas();
+        $this->admin->saveAppAuthenticationSecret(AppAuthentication::make()->generateSecret());
+
+        $this->get('/admin/akun-petugas')->assertOk()->assertSee('p@c.test');
     }
 }

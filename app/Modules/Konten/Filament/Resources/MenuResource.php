@@ -70,7 +70,7 @@ class MenuResource extends Resource
             ->columns([
                 TextColumn::make('label')->label('Label')->searchable(),
                 TextColumn::make('url')->label('URL')->limit(40),
-                TextColumn::make('induk.label')->label('Induk')->placeholder('Menu utama'),
+                TextColumn::make('induk.label')->label('Induk')->default('Menu utama'),
                 TextColumn::make('urutan')->label('Urutan')->sortable(),
                 IconColumn::make('aktif')->label('Tampil')->boolean(),
             ])

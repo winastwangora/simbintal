@@ -14,6 +14,7 @@ use App\Modules\Akun\Filament\Resources\AkunPetugasResource\Pages\ListAkunPetuga
 use App\Modules\Akun\Support\NamaWilayah;
 use App\Modules\Akun\Support\PeranPetugas;
 use BackedEnum;
+use Carbon\CarbonInterface;
 use DomainException;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -127,8 +128,9 @@ class AkunPetugasResource extends Resource
                     ->default(null),
                 TextColumn::make('last_login_at')
                     ->label('Login terakhir')
-                    ->since()
-                    ->placeholder('Belum pernah')
+                    // Teks biasa, bukan placeholder: gaya placeholder Filament tidak lolos kontras WCAG AA.
+                    ->formatStateUsing(fn ($state) => $state instanceof CarbonInterface ? $state->diffForHumans() : 'Belum pernah')
+                    ->default('Belum pernah')
                     ->sortable()
                     ->description(fn (User $r) => self::tidakDipakai($r) ? 'Tidak dipakai > '.config('simbintal.akun.tidak_dipakai_hari').' hari' : null),
             ])
