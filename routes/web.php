@@ -2,6 +2,7 @@
 
 use App\Modules\Akun\Http\Controllers\AktivasiController;
 use App\Modules\Akun\Http\Controllers\BerkasKtpController;
+use App\Modules\Akun\Http\Controllers\LupaSandiController;
 use App\Modules\Akun\Http\Controllers\MasukController;
 use App\Modules\Akun\Http\Controllers\PendaftaranController;
 use App\Modules\Akun\Http\Controllers\VerifikasiOtpController;
@@ -56,6 +57,10 @@ Route::middleware('guest')->group(function () {
     Route::post('/masuk', [MasukController::class, 'masuk'])->name('masuk.proses');
     Route::get('/masuk/dua-faktor', [MasukController::class, 'formDuaFaktor'])->name('masuk.dua-faktor');
     Route::post('/masuk/dua-faktor', [MasukController::class, 'duaFaktor'])->name('masuk.dua-faktor.proses');
+    Route::get('/lupa-sandi', [LupaSandiController::class, 'form'])->name('sandi.lupa');
+    Route::post('/lupa-sandi', [LupaSandiController::class, 'kirim'])->name('sandi.lupa.kirim');
+    Route::get('/atur-ulang-sandi/{token}', [LupaSandiController::class, 'formAtur'])->name('sandi.atur-ulang');
+    Route::post('/atur-ulang-sandi', [LupaSandiController::class, 'simpan'])->name('sandi.atur-ulang.simpan');
     Route::get('/verifikasi', [VerifikasiOtpController::class, 'form'])->name('verifikasi');
     Route::post('/verifikasi', [VerifikasiOtpController::class, 'simpan'])->name('verifikasi.simpan');
     Route::post('/verifikasi/kirim-ulang', [VerifikasiOtpController::class, 'kirimUlang'])->name('verifikasi.ulang');

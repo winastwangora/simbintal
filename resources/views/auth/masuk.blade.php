@@ -26,6 +26,7 @@
                         Ingat saya di perangkat ini
                     </label>
                     <button class="btn-primary w-full">Masuk</button>
+                    <p class="text-center text-[0.95rem]"><a href="{{ route('sandi.lupa') }}" class="font-semibold text-brand-700 underline underline-offset-2">Lupa kata sandi?</a></p>
                 </form>
             </div>
 

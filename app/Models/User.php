@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Modules\Akun\Enums\StatusAkun;
+use App\Modules\Akun\Notifications\TautanAturUlangSandi;
 use App\Modules\Akun\Support\PeranPetugas;
 use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
@@ -41,6 +42,12 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
 
     /** Selaras dengan default kolom; akun pemohon/petugas menetapkan status eksplisit. */
     protected $attributes = ['status' => 'aktif'];
+
+    /** AUTH-05: tautan atur ulang memakai halaman SIMBINTAL, bukan templat bawaan framework. */
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify(new TautanAturUlangSandi((string) $token));
+    }
 
     protected static function booted(): void
     {
