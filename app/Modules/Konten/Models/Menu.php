@@ -6,6 +6,14 @@ use App\Modules\Konten\Support\MenuPublik;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int $id
+ * @property int|null $parent_id
+ * @property string $label
+ * @property string $url
+ * @property int $urutan
+ * @property bool $aktif
+ */
 class Menu extends Model
 {
     protected $table = 'menu';
@@ -25,6 +33,7 @@ class Menu extends Model
         return $parentId === null || self::whereKey($parentId)->whereNull('parent_id')->exists();
     }
 
+    /** @return HasMany<Menu, $this> */
     public function anak(): HasMany
     {
         return $this->hasMany(self::class, 'parent_id')->where('aktif', true)->orderBy('urutan');

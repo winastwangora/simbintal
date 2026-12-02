@@ -4,6 +4,7 @@ namespace App\Modules\Konten\Models;
 
 use App\Modules\Konten\Enums\StatusKonten;
 use App\Modules\Konten\Enums\TipeKonten;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +12,22 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * @property int $id
+ * @property string $ulid
+ * @property TipeKonten $tipe
+ * @property string $judul
+ * @property string $slug
+ * @property string|null $ringkasan
+ * @property string|null $isi
+ * @property StatusKonten $status
+ * @property CarbonInterface|null $terbit_pada
+ * @property string|null $alasan_turun
+ * @property int|null $penulis_id
+ * @property int|null $peninjau_id
+ * @property CarbonInterface|null $created_at
+ * @property CarbonInterface|null $updated_at
+ */
 class Konten extends Model
 {
     use HasUlids, SoftDeletes;
@@ -19,6 +36,7 @@ class Konten extends Model
 
     protected $guarded = [];
 
+    /** @return list<string> */
     public function uniqueIds(): array
     {
         return ['ulid'];
@@ -38,18 +56,28 @@ class Konten extends Model
         ];
     }
 
+    /** @return HasMany<KontenVersi, $this> */
     public function versi(): HasMany
     {
         return $this->hasMany(KontenVersi::class)->latest('id');
     }
 
-    /** Konten yang boleh tampil di website publik. */
+    /**
+     * Konten yang boleh tampil di website publik.
+     *
+     * @param  Builder<Konten>  $q
+     * @return Builder<Konten>
+     */
     public function scopeTayang(Builder $q): Builder
     {
         return $q->where('status', StatusKonten::Terbit->value)
             ->where(fn ($w) => $w->whereNull('terbit_pada')->orWhere('terbit_pada', '<=', now()));
     }
 
+    /**
+     * @param  Builder<Konten>  $q
+     * @return Builder<Konten>
+     */
     public function scopeCari(Builder $q, string $kata): Builder
     {
         $kata = trim($kata);

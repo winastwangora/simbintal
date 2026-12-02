@@ -52,6 +52,7 @@ class UbahStatusKonten
             ->update(['status' => StatusKonten::Terbit->value]);
     }
 
+    /** @param  array<string, mixed>  $tambahan */
     private function pindah(Konten $konten, StatusKonten $ke, array $tambahan = []): Konten
     {
         return DB::transaction(function () use ($konten, $ke, $tambahan) {
