@@ -195,6 +195,32 @@
         background-size: 64px 64px;
     }
 
+    /* Formulir: batas input >= 3:1 terhadap latar (WCAG 1.4.11), target >= 48 px. */
+    .input {
+        @apply min-h-12 w-full rounded-xl border-2 border-gray-500 bg-white px-3.5 py-2.5 text-base text-ink transition-colors placeholder:text-gray-500 focus:border-brand-700;
+    }
+
+    .input[aria-invalid='true'] {
+        @apply border-red-700 bg-red-50;
+    }
+
+    .label-isian {
+        @apply mb-1.5 block text-[0.95rem] font-semibold text-brand-900;
+    }
+
+    .petunjuk-isian {
+        @apply mt-1.5 text-sm text-muted;
+    }
+
+    .galat-isian {
+        @apply mt-1.5 flex items-start gap-1.5 text-sm font-medium text-red-800;
+    }
+
+    .kotak-formulir {
+        @apply mx-auto w-full rounded-[var(--radius-card)] border border-brand-100 bg-white p-6 sm:p-8;
+        box-shadow: var(--shadow-card);
+    }
+
     .prosa {
         @apply space-y-4 text-ink;
         max-width: 70ch;

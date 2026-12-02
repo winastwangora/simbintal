@@ -1,6 +1,9 @@
 <?php
 
 use App\Modules\Akun\Http\Controllers\AktivasiController;
+use App\Modules\Akun\Http\Controllers\MasukController;
+use App\Modules\Akun\Http\Controllers\PendaftaranController;
+use App\Modules\Akun\Http\Controllers\VerifikasiOtpController;
 use App\Modules\Konten\Http\Controllers\KontenPublikController;
 use App\Modules\Konten\Http\Controllers\PratinjauController;
 use App\Modules\Konten\Http\Controllers\SitemapController;
@@ -43,3 +46,17 @@ Route::middleware('signed')->prefix('aktivasi')->group(function () {
     Route::get('/{user:ulid}', [AktivasiController::class, 'form'])->name('aktivasi');
     Route::post('/{user:ulid}', [AktivasiController::class, 'simpan'])->name('aktivasi.simpan');
 });
+
+// E5: pendaftaran mandiri pemohon, verifikasi kontak (OTP), dan masuk.
+Route::middleware('guest')->group(function () {
+    Route::get('/daftar', [PendaftaranController::class, 'form'])->name('daftar');
+    Route::post('/daftar', [PendaftaranController::class, 'simpan'])->name('daftar.simpan');
+    Route::get('/masuk', [MasukController::class, 'form'])->name('masuk');
+    Route::post('/masuk', [MasukController::class, 'masuk'])->name('masuk.proses');
+    Route::get('/masuk/dua-faktor', [MasukController::class, 'formDuaFaktor'])->name('masuk.dua-faktor');
+    Route::post('/masuk/dua-faktor', [MasukController::class, 'duaFaktor'])->name('masuk.dua-faktor.proses');
+    Route::get('/verifikasi', [VerifikasiOtpController::class, 'form'])->name('verifikasi');
+    Route::post('/verifikasi', [VerifikasiOtpController::class, 'simpan'])->name('verifikasi.simpan');
+    Route::post('/verifikasi/kirim-ulang', [VerifikasiOtpController::class, 'kirimUlang'])->name('verifikasi.ulang');
+});
+Route::post('/keluar', [MasukController::class, 'keluar'])->middleware('auth')->name('keluar');

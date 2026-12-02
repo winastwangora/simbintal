@@ -38,6 +38,17 @@ return [
             'report' => false,
         ],
 
+        // SEC-05: berkas pribadi (KTP, dokumen usulan, SK). Di luar public/, tidak pernah disajikan langsung;
+        // diakses hanya lewat rute bertanda tangan yang memeriksa Policy. Di Docker: volume storage_private.
+        'private' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private'),
+            'visibility' => 'private',
+            'serve' => false,
+            'throw' => true,
+            'report' => true,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

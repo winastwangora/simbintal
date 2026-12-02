@@ -439,4 +439,18 @@ class PendaftaranPemohonTest extends TestCase
         $this->expectException(\RuntimeException::class);
         BlindIndex::nik('3603011501900001');
     }
+
+    /** Tes lain memakai Storage::fake('private'), yang menutupi disk yang belum dikonfigurasi (pernah terjadi). */
+    public function test_disk_private_terkonfigurasi_di_luar_public_dan_tidak_disajikan(): void
+    {
+        $disk = config('filesystems.disks.private');
+
+        $this->assertIsArray($disk, "disk 'private' harus ada di config/filesystems.php");
+        $this->assertSame('local', $disk['driver']);
+        $this->assertFalse($disk['serve']);
+        $this->assertSame('private', $disk['visibility']);
+        $this->assertStringStartsNotWith(public_path(), $disk['root']);
+        $this->assertStringStartsNotWith(storage_path('app/public'), $disk['root']);
+        $this->assertTrue($disk['throw'], 'kegagalan menulis berkas pribadi tidak boleh diam-diam');
+    }
 }
