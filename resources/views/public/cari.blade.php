@@ -7,7 +7,7 @@
     <h1 class="mb-4 text-3xl font-bold text-brand-900">Pencarian</h1>
     <form method="get" action="{{ route('cari') }}" class="mb-8 flex gap-2" role="search">
         <label for="q" class="sr-only">Kata kunci</label>
-        <input id="q" name="q" value="{{ $q }}" minlength="3" class="min-h-11 flex-1 rounded-lg border border-gray-300 px-3" placeholder="Cari berita, program, atau layanan">
+        <input id="q" name="q" value="{{ $q }}" minlength="3" class="min-h-11 min-w-0 flex-1 rounded-lg border border-gray-300 px-3" placeholder="Cari berita, program, atau layanan">
         <button class="btn-primary">Cari</button>
     </form>
     @if ($hasil === null)

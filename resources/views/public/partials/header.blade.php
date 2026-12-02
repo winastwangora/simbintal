@@ -35,7 +35,7 @@
             @endforeach
         </ul>
     </nav>
-    <div class="container-page flex gap-2 py-2 md:hidden">
+    <div class="container-page flex gap-2 py-2 md:hidden {{ request()->is('/') ? 'hidden' : '' }}">
         @include('public.partials.tombol-simbintal')
     </div>
 </header>
