@@ -11,14 +11,14 @@
     <section aria-labelledby="judul-data" class="kartu p-5 sm:p-6">
         <h2 id="judul-data" class="font-display text-lg font-bold text-brand-900">Data pemohon</h2>
         <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 text-[0.95rem]">
-            <dt class="text-muted">NIK</dt><dd class="font-mono">{{ $pemohon->nikTersamar() }}</dd>
+            <dt class="text-muted">NIK</dt><dd class="font-mono">{{ $pemohon->nik }}</dd>
             <dt class="text-muted">Surel</dt><dd class="break-all">{{ $pemohon->pengguna->email }}</dd>
             <dt class="text-muted">Ponsel</dt><dd>{{ $pemohon->pengguna->no_ponsel ?? '-' }}</dd>
             <dt class="text-muted">Domisili</dt><dd>{{ $pemohon->desaKelurahan->nama }}, Kec. {{ $pemohon->desaKelurahan->kecamatan->nama }}</dd>
             <dt class="text-muted">Program</dt><dd>{{ $pemohon->program->label() }}</dd>
             <dt class="text-muted">Mendaftar</dt><dd>{{ $pemohon->created_at?->translatedFormat('j F Y H:i') }}</dd>
         </dl>
-        <p class="petunjuk-isian">NIK ditampilkan tersamar (6 digit awal dan 4 akhir). Bandingkan dengan foto KTP-el.</p>
+        <p class="petunjuk-isian">Bandingkan NIK ini dengan foto KTP-el. Pembukaan NIK tercatat di log audit.</p>
 
         @if ($riwayat->isNotEmpty())
             <h3 class="mt-6 font-display font-bold text-brand-900">Riwayat keputusan</h3>

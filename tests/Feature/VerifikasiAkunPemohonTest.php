@@ -221,16 +221,18 @@ class VerifikasiAkunPemohonTest extends TestCase
 
     // --- tampilan dan berkas --------------------------------------------------------------------
 
-    public function test_detail_menyamarkan_nik_dan_tidak_membocorkan_nik_penuh(): void
+    public function test_detail_menampilkan_nik_penuh_dan_mencatat_audit_tanpa_nik(): void
     {
         $p = $this->pemohon($this->desaA, '3603011501900001', 'a@contoh.test');
         $this->actingAs($this->operator($this->desaA));
 
         $this->get('/app/verifikasi-akun/'.$p->ulid)->assertOk()
-            ->assertSee('360301******0001')
-            ->assertDontSee('3603011501900001')
+            ->assertSee('3603011501900001')
             ->assertSee('Foto KTP-el');
-        $this->get('/app/verifikasi-akun')->assertDontSee('3603011501900001');
+        $log = AuditLog::where('aksi', 'akun.lihat_nik')->firstOrFail();
+        $this->assertStringNotContainsString('3603011501900001', json_encode($log->getAttributes()));
+        // daftar tetap tersamar
+        $this->get('/app/verifikasi-akun')->assertDontSee('3603011501900001')->assertSee('360301******0001');
     }
 
     public function test_foto_ktp_hanya_lewat_tautan_bertanda_tangan_dan_sesi_berwenang(): void

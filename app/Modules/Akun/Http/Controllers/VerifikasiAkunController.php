@@ -7,6 +7,7 @@ use App\Modules\Akun\Actions\PutuskanVerifikasiAkun;
 use App\Modules\Akun\Enums\StatusAkun;
 use App\Modules\Akun\Models\Pemohon;
 use App\Modules\Akun\Models\VerifikasiAkun;
+use App\Modules\Audit\Actions\CatatAudit;
 use DomainException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -39,11 +40,14 @@ class VerifikasiAkunController
         return view('app.verifikasi-akun.index', ['daftar' => $daftar, 'status' => $status, 'pilihan' => $boleh]);
     }
 
-    public function tampil(Pemohon $pemohon): View
+    public function tampil(Request $request, Pemohon $pemohon): View
     {
         Gate::authorize('view', $pemohon);
 
         $pemohon->load(['pengguna', 'desaKelurahan.kecamatan']);
+
+        // Operator desa membandingkan NIK penuh dengan KTP-el; setiap pembukaan dicatat (tanpa memuat NIK-nya).
+        app(CatatAudit::class)->jalankan('akun.lihat_nik', $pemohon, null, null, $request->user()?->getKey());
 
         return view('app.verifikasi-akun.tampil', [
             'pemohon' => $pemohon,
