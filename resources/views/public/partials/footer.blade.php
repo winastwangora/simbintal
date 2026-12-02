@@ -2,7 +2,7 @@
     <div class="container-page grid gap-10 py-14 md:grid-cols-12">
         <div class="md:col-span-5">
             <a href="{{ route('beranda') }}" class="inline-flex items-center gap-3 rounded-lg">
-                @include('public.partials.logo', ['kelas' => 'size-11'])
+                <span class="rounded-xl bg-white p-1.5">@include('public.partials.logo', ['kelas' => 'h-12', 'alt' => ''])</span>
                 <span class="flex flex-col leading-tight">
                     <span class="font-display text-lg font-bold text-white">{{ config('simbintal.instansi.nama') }}</span>
                     <span class="text-sm text-brand-200">{{ config('simbintal.instansi.induk') }}</span>

@@ -1,6 +1,10 @@
 // Menu navigasi ponsel: tombol dengan aria-expanded, tutup dengan Escape atau klik di luar,
 // fokus kembali ke tombol. Tanpa JavaScript, menu tetap tampil (lihat class no-js di layout).
+import { pasangHero } from './hero.js';
+
 document.documentElement.classList.remove('no-js');
+
+document.querySelectorAll('[data-hero-demo]').forEach(pasangHero);
 
 const tombol = document.querySelector('[data-menu-tombol]');
 const menu = document.getElementById('menu-ponsel');

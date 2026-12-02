@@ -60,60 +60,8 @@
             </div>
         </div>
 
-        <div class="lg:col-span-5" aria-hidden="true">
-            <div class="relative mx-auto max-w-sm lg:max-w-none">
-                {{-- Ilustrasi dekoratif: gerbang lengkung, kitab terbuka, dan bintang --}}
-                <svg viewBox="0 0 400 420" class="h-auto w-full drop-shadow-xl" role="presentation">
-                    <defs>
-                        <linearGradient id="g-lengkung" x1="0" x2="0" y1="0" y2="1">
-                            <stop offset="0" stop-color="#17804a"/>
-                            <stop offset="1" stop-color="#0d3d25"/>
-                        </linearGradient>
-                        <linearGradient id="g-kitab" x1="0" x2="1">
-                            <stop offset="0" stop-color="#fbf1d6"/>
-                            <stop offset="1" stop-color="#ffffff"/>
-                        </linearGradient>
-                    </defs>
-                    <path d="M60 410V190C60 105 125 40 200 40s140 65 140 150v220z" fill="url(#g-lengkung)"/>
-                    <path d="M88 410V196c0-70 50-126 112-126s112 56 112 126v214" fill="none" stroke="#e5b53d" stroke-opacity=".55" stroke-width="3"/>
-                    <g fill="#e5b53d">
-                        <path d="M200 96l9 21 21 9-21 9-9 21-9-21-21-9 21-9z"/>
-                        <circle cx="144" cy="150" r="3" opacity=".7"/>
-                        <circle cx="262" cy="138" r="2.5" opacity=".7"/>
-                        <circle cx="240" cy="190" r="2" opacity=".6"/>
-                    </g>
-                    <g transform="translate(110 250)">
-                        <path d="M90 22C66 6 30 2 0 8v92c30-6 66-2 90 14z" fill="url(#g-kitab)"/>
-                        <path d="M90 22c24-16 60-20 90-14v92c-30-6-66-2-90 14z" fill="url(#g-kitab)"/>
-                        <path d="M90 22v92" stroke="#c99a1f" stroke-width="3"/>
-                        <g stroke="#a9e2c1" stroke-width="4" stroke-linecap="round">
-                            <path d="M18 34h52M18 50h46M18 66h52M18 82h38"/>
-                            <path d="M110 34h52M116 50h46M110 66h52M124 82h38"/>
-                        </g>
-                        <path d="M-6 116h192" stroke="#c99a1f" stroke-width="6" stroke-linecap="round"/>
-                    </g>
-                </svg>
-
-                {{-- Kartu melayang: menggambarkan status usulan yang dapat dipantau --}}
-                <div class="kartu absolute -left-2 top-10 hidden w-56 p-3 sm:block lg:-left-10">
-                    <div class="flex items-center gap-3">
-                        <span class="inline-flex size-9 items-center justify-center rounded-full bg-brand-50 text-brand-700"><x-heroicon-s-check-badge class="size-5" /></span>
-                        <div class="text-sm leading-tight">
-                            <p class="font-semibold text-brand-900">Diverifikasi desa</p>
-                            <p class="text-muted">Status usulan</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="kartu absolute -right-2 bottom-16 hidden w-60 p-3 sm:block lg:-right-6">
-                    <div class="flex items-center gap-3">
-                        <span class="inline-flex size-9 items-center justify-center rounded-full bg-gold-100 text-gold-500"><x-heroicon-s-device-phone-mobile class="size-5" /></span>
-                        <div class="text-sm leading-tight">
-                            <p class="font-semibold text-brand-900">Cukup dari ponsel</p>
-                            <p class="text-muted">Foto berkas langsung</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <div class="lg:col-span-5">
+            @include('public.partials.hero-demo')
         </div>
     </div>
 

@@ -17,6 +17,7 @@
     --color-brand-50: #eefaf3;
     --color-brand-100: #d5f2e0;
     --color-brand-200: #a9e2c1;
+    --color-brand-300: #7dcf9f;
     --color-brand-500: #1f9d5c;
     --color-brand-600: #17804a;
     --color-brand-700: #14663c; /* 7.2:1 di atas putih */
@@ -200,4 +201,102 @@
     .prosa blockquote { @apply border-l-4 border-gold-400 pl-4 text-muted italic; }
     .prosa table { @apply w-full border-collapse text-sm; }
     .prosa th, .prosa td { @apply border border-brand-100 px-3 py-2 text-left; }
+
+    /* ---- Ilustrasi hero interaktif ---- */
+    .hero-demo {
+        perspective: 1200px;
+    }
+
+    .hero-ponsel {
+        transform: rotateX(var(--miring-x, 0deg)) rotateY(var(--miring-y, 0deg));
+        transform-style: preserve-3d;
+        transition: transform 0.25s ease-out;
+    }
+
+    .hero-tahap .hero-tahap-ikon {
+        @apply bg-brand-50 text-brand-600 ring-1 ring-brand-100;
+    }
+
+    .hero-tahap .hero-ikon-selesai {
+        display: none;
+    }
+
+    .hero-tahap .hero-tahap-teks {
+        @apply text-muted;
+    }
+
+    .hero-tahap[data-keadaan='selesai'] .hero-tahap-ikon {
+        @apply bg-brand-600 text-white ring-brand-600;
+    }
+
+    .hero-tahap[data-keadaan='selesai'] .hero-ikon-selesai {
+        display: block;
+    }
+
+    .hero-tahap[data-keadaan='selesai'] .hero-ikon-tahap {
+        display: none;
+    }
+
+    .hero-tahap[data-keadaan='selesai'] .hero-tahap-teks {
+        @apply text-brand-900;
+    }
+
+    .hero-tahap[data-keadaan='aktif'] {
+        @apply bg-gold-100;
+    }
+
+    .hero-tahap[data-keadaan='aktif'] .hero-tahap-ikon {
+        @apply bg-gold-400 text-brand-950 ring-gold-400;
+        animation: hero-denyut 2s ease-out infinite;
+    }
+
+    .hero-tahap[data-keadaan='aktif'] .hero-tahap-teks {
+        @apply font-semibold text-brand-900;
+    }
+
+    [data-hero-putar][aria-pressed='true'] .hero-ikon-jeda,
+    [data-hero-putar][aria-pressed='false'] .hero-ikon-putar {
+        display: none;
+    }
+
+    .hero-bintang {
+        transform-origin: 220px 131px;
+        animation: hero-putar 18s linear infinite;
+    }
+
+    .hero-kerlip {
+        animation: hero-kerlip 3.2s ease-in-out infinite;
+    }
+
+    .hero-melayang {
+        animation: hero-melayang 6s ease-in-out infinite;
+    }
+
+    .hero-ganti {
+        animation: hero-muncul 0.45s ease-out;
+    }
+}
+
+@keyframes hero-denyut {
+    0% { box-shadow: 0 0 0 0 rgb(229 181 61 / 0.55); }
+    70%, 100% { box-shadow: 0 0 0 10px rgb(229 181 61 / 0); }
+}
+
+@keyframes hero-putar {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes hero-kerlip {
+    0%, 100% { opacity: 0.25; }
+    50% { opacity: 1; }
+}
+
+@keyframes hero-melayang {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+@keyframes hero-muncul {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
 }

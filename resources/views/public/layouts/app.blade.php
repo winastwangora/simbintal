@@ -13,7 +13,8 @@
     @hasSection('og_image')
         <meta property="og:image" content="@yield('og_image')">
     @endif
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314663c'/%3E%3Cpath d='M16 5l3.2 7.8L27 16l-7.8 3.2L16 27l-3.2-7.8L5 16l7.8-3.2z' fill='%23e5b53d'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/logo-kab-tangerang.png') }}">
     {{-- Dijalankan sebelum render agar menu ponsel tidak berkedip; tanpa JavaScript kelas no-js tetap ada dan menu tampil. --}}
     <script>document.documentElement.classList.remove('no-js')</script>
     @stack('head')

@@ -232,7 +232,7 @@ class MediaTest extends TestCase
             app(SimpanKonten::class)->jalankan(['tipe' => 'berita', 'judul' => 'Tanpa Gambar', 'isi' => '<p>x</p>']),
         );
 
-        $this->get('/berita/'.$k->slug)->assertOk()->assertDontSee('<img', false)->assertDontSee('og:image', false);
+        $this->get('/berita/'.$k->slug)->assertOk()->assertDontSee('/storage/media/', false)->assertDontSee('og:image', false);
     }
 
     public function test_admin_mengunggah_lewat_form_dan_berkas_sementara_dibersihkan(): void

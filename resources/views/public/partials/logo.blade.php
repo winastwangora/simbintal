@@ -1,6 +1,7 @@
-{{-- Lambang sementara (bukan logo resmi Pemkab) sampai identitas visual disetujui PPTK. Dekoratif. --}}
-<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false" class="{{ $kelas ?? 'size-10' }}">
-    <rect width="40" height="40" rx="11" fill="#14663c"/>
-    <path d="M20 6.5l4 9.5 9.5 4-9.5 4-4 9.5-4-9.5-9.5-4 9.5-4z" fill="#e5b53d"/>
-    <circle cx="20" cy="20" r="4.2" fill="#14663c"/>
-</svg>
+{{-- Lambang Pemerintah Kabupaten Tangerang. Rasio asli 163:192; tinggi diatur lewat $kelas. --}}
+<picture>
+    <source srcset="{{ asset('images/logo-kab-tangerang.webp') }}" type="image/webp">
+    <img src="{{ asset('images/logo-kab-tangerang.png') }}" width="163" height="192"
+         alt="{{ $alt ?? 'Lambang Kabupaten Tangerang' }}"
+         class="{{ $kelas ?? 'h-11' }} w-auto shrink-0 object-contain" decoding="async">
+</picture>

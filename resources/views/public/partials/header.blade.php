@@ -7,7 +7,7 @@
 <header class="sticky top-0 z-40 border-b border-brand-100/80 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
     <div class="container-page flex h-16 items-center justify-between gap-3 lg:h-20">
         <a href="{{ route('beranda') }}" class="flex min-h-11 min-w-0 items-center gap-3 rounded-lg xl:shrink-0">
-            @include('public.partials.logo', ['kelas' => 'size-10 shrink-0 lg:size-11'])
+            @include('public.partials.logo', ['kelas' => 'h-11 lg:h-12', 'alt' => ''])
             <span class="flex min-w-0 flex-col leading-tight">
                 <span class="font-display text-base font-bold text-brand-900 sm:hidden">Bagian Kesra</span>
                 <span class="hidden font-display text-base font-bold whitespace-nowrap text-brand-900 sm:block">{{ config('simbintal.instansi.nama') }}</span>
