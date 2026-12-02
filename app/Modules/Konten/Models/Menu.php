@@ -4,6 +4,7 @@ namespace App\Modules\Konten\Models;
 
 use App\Modules\Konten\Support\MenuPublik;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -37,5 +38,11 @@ class Menu extends Model
     public function anak(): HasMany
     {
         return $this->hasMany(self::class, 'parent_id')->where('aktif', true)->orderBy('urutan');
+    }
+
+    /** @return BelongsTo<Menu, $this> */
+    public function induk(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
     }
 }
