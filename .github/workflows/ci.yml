@@ -53,6 +53,10 @@ jobs:
           for i in $(seq 1 20); do curl -fs http://127.0.0.1:8000/up && break || sleep 1; done
       - name: Cek 360 px (NFR-03)
         run: npm run qa:360
+      - name: Aksesibilitas WCAG 2.2 AA (NFR-02)
+        run: npm run qa:a11y
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
       - name: Lighthouse (NFR-01, US-3.4)
         run: npm run qa:lighthouse
         env:
