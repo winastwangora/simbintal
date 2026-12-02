@@ -56,3 +56,24 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+
+## Menjalankan dengan Docker
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+docker compose exec app composer install
+docker compose exec app php artisan key:generate
+docker compose exec app php artisan migrate
+docker compose exec app php artisan akun:buat-admin surel@contoh.go.id --acak
+```
+
+Aplikasi tersedia di http://localhost:8080 dan panel admin di `/admin` (2FA wajib).
+
+- Layanan: `nginx`, `app` (php-fpm), `horizon` (antrean `notifikasi`, `default`, `berat`),
+  `scheduler`, `redis` (cache, sesi, antrean), `mysql`, `gotenberg`.
+- `public/storage` (gambar pustaka media) dibuat otomatis oleh entrypoint
+  (`docker/php/entrypoint.sh`); tanpa Docker jalankan `php artisan storage:link`.
+- Dasbor antrean: `/horizon`, hanya untuk Admin Kesra.
+- Bangun aset front-end: `npm ci && npm run build`.
