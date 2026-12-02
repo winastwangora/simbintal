@@ -46,6 +46,7 @@ jobs:
       - run: npm run build
       - run: |
           touch database/database.sqlite
+          php artisan storage:link
           php artisan migrate --force
           php artisan db:seed --class=KontenDemoSeeder --force
           php artisan serve --port=8000 > serve.log 2>&1 &
@@ -56,3 +57,19 @@ jobs:
         run: npm run qa:lighthouse
         env:
           CHROME_PATH: /usr/bin/google-chrome
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validasi docker-compose.yml
+        run: docker compose config -q
+      - name: Bangun image aplikasi
+        run: docker build -f docker/php/Dockerfile -t simbintal-app:ci .
+      - name: Ekstensi PHP terpasang
+        run: |
+          docker run --rm --entrypoint sh simbintal-app:ci -c 'php -m | grep -E "^(redis|pdo_mysql|gd|intl|zip|sodium|pcntl|posix)$" | sort | tr "\n" " "'
+      - name: Entrypoint membuat tautan storage
+        run: |
+          docker run --rm -v "$PWD":/var/www/html simbintal-app:ci true
+          test -L public/storage
