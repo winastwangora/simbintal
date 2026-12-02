@@ -20,9 +20,14 @@ use App\Modules\Konten\Policies\KontenPolicy;
 use App\Modules\Konten\Policies\MediaPolicy;
 use App\Modules\Konten\Policies\MenuPolicy;
 use App\Modules\Wilayah\Models\DesaKelurahan;
+use App\Modules\Wilayah\Models\Jadwal;
 use App\Modules\Wilayah\Models\Kecamatan;
+use App\Modules\Wilayah\Models\Kuota;
+use App\Modules\Wilayah\Models\NominalInsentif;
+use App\Modules\Wilayah\Models\ParameterAturan;
 use App\Modules\Wilayah\Models\TahunAnggaran;
 use App\Modules\Wilayah\Policies\MasterDataPolicy;
+use App\Modules\Wilayah\Policies\ParameterAturanPolicy;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
@@ -49,7 +54,8 @@ class ModuleServiceProvider extends ServiceProvider
         Gate::policy(Menu::class, MenuPolicy::class);
         Gate::policy(Media::class, MediaPolicy::class);
         Gate::policy(User::class, UserPolicy::class);
-        foreach ([Kecamatan::class, DesaKelurahan::class, TahunAnggaran::class] as $master) {
+        Gate::policy(ParameterAturan::class, ParameterAturanPolicy::class);
+        foreach ([Kecamatan::class, DesaKelurahan::class, TahunAnggaran::class, Kuota::class, NominalInsentif::class, Jadwal::class] as $master) {
             Gate::policy($master, MasterDataPolicy::class);
         }
 
