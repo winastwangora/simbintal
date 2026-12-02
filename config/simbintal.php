@@ -9,6 +9,19 @@ return [
         'alur_terbit' => env('CMS_ALUR_TERBIT', 'dua_tingkat'),
     ],
 
+    'sandi' => [
+        // SEC-01: juga periksa kebocoran kata sandi (memanggil layanan luar); aktifkan di staging/production.
+        'cek_bocor' => (bool) env('SANDI_CEK_BOCOR', false),
+        'panjang_min' => 10,
+    ],
+
+    'akun' => [
+        // AUTH-07/12: tautan aktivasi petugas berlaku 72 jam, sekali pakai.
+        'aktivasi_jam' => (int) env('AKUN_AKTIVASI_JAM', 72),
+        // AUTH-09: akun tidak dipakai lebih dari N hari ditandai pada tinjauan akses.
+        'tidak_dipakai_hari' => (int) env('AKUN_TIDAK_DIPAKAI_HARI', 90),
+    ],
+
     'cache_halaman' => [
         'aktif' => (bool) env('CACHE_HALAMAN', true),
         'ttl' => (int) env('CACHE_HALAMAN_TTL', 600),

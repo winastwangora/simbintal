@@ -1,0 +1,73 @@
+<?php
+
+return [
+    'accepted' => ':attribute harus diterima.',
+    'array' => ':attribute harus berupa larik.',
+    'between' => [
+        'numeric' => ':attribute harus antara :min dan :max.',
+        'file' => ':attribute harus antara :min dan :max kilobita.',
+        'string' => ':attribute harus antara :min dan :max karakter.',
+    ],
+    'boolean' => ':attribute harus bernilai benar atau salah.',
+    'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+    'date' => ':attribute bukan tanggal yang valid.',
+    'digits' => ':attribute harus :digits digit.',
+    'digits_between' => ':attribute harus antara :min dan :max digit.',
+    'email' => ':attribute harus berupa alamat surel yang valid.',
+    'exists' => ':attribute yang dipilih tidak valid.',
+    'file' => ':attribute harus berupa berkas.',
+    'filled' => ':attribute wajib diisi.',
+    'image' => ':attribute harus berupa gambar.',
+    'in' => ':attribute yang dipilih tidak valid.',
+    'integer' => ':attribute harus berupa bilangan bulat.',
+    'max' => [
+        'numeric' => ':attribute tidak boleh lebih dari :max.',
+        'file' => ':attribute tidak boleh lebih dari :max kilobita.',
+        'string' => ':attribute tidak boleh lebih dari :max karakter.',
+    ],
+    'mimes' => ':attribute harus berupa berkas dengan jenis: :values.',
+    'mimetypes' => ':attribute harus berupa berkas dengan jenis: :values.',
+    'min' => [
+        'numeric' => ':attribute minimal :min.',
+        'file' => ':attribute minimal :min kilobita.',
+        'string' => ':attribute minimal :min karakter.',
+    ],
+    'not_in' => ':attribute yang dipilih tidak valid.',
+    'numeric' => ':attribute harus berupa angka.',
+    'regex' => 'Format :attribute tidak valid.',
+    'required' => ':attribute wajib diisi.',
+    'required_if' => ':attribute wajib diisi bila :other adalah :value.',
+    'same' => ':attribute dan :other harus sama.',
+    'size' => [
+        'numeric' => ':attribute harus :size.',
+        'file' => ':attribute harus :size kilobita.',
+        'string' => ':attribute harus :size karakter.',
+    ],
+    'string' => ':attribute harus berupa teks.',
+    'unique' => ':attribute sudah terdaftar.',
+    'uploaded' => ':attribute gagal diunggah.',
+    'url' => 'Format :attribute tidak valid.',
+
+    'password' => [
+        'letters' => ':attribute harus mengandung setidaknya satu huruf.',
+        'mixed' => ':attribute harus mengandung huruf besar dan huruf kecil.',
+        'numbers' => ':attribute harus mengandung setidaknya satu angka.',
+        'symbols' => ':attribute harus mengandung setidaknya satu simbol.',
+        'uncompromised' => ':attribute pernah bocor dalam kebocoran data. Pilih :attribute yang lain.',
+    ],
+
+    'custom' => [],
+
+    'attributes' => [
+        'nama' => 'Nama',
+        'name' => 'Nama',
+        'email' => 'Surel',
+        'no_ponsel' => 'Nomor ponsel',
+        'password' => 'Kata sandi',
+        'sandi' => 'Kata sandi',
+        'judul' => 'Judul',
+        'alt' => 'Teks alternatif',
+        'kode_kemendagri' => 'Kode Kemendagri',
+        'tahun' => 'Tahun anggaran',
+    ],
+];

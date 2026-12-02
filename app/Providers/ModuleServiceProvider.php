@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use App\Modules\Akun\Console\BuatAdmin;
+use App\Modules\Akun\Policies\UserPolicy;
 use App\Modules\Konten\Console\TerbitkanTerjadwal;
 use App\Modules\Konten\Events\KontenDiterbitkan;
 use App\Modules\Konten\Events\KontenDiturunkan;
@@ -42,6 +44,7 @@ class ModuleServiceProvider extends ServiceProvider
         Gate::policy(Konten::class, KontenPolicy::class);
         Gate::policy(Menu::class, MenuPolicy::class);
         Gate::policy(Media::class, MediaPolicy::class);
+        Gate::policy(User::class, UserPolicy::class);
         foreach ([Kecamatan::class, DesaKelurahan::class, TahunAnggaran::class] as $master) {
             Gate::policy($master, MasterDataPolicy::class);
         }

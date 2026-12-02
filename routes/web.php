@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Akun\Http\Controllers\AktivasiController;
 use App\Modules\Konten\Http\Controllers\KontenPublikController;
 use App\Modules\Konten\Http\Controllers\PratinjauController;
 use App\Modules\Konten\Http\Controllers\SitemapController;
@@ -35,4 +36,10 @@ Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 Route::middleware('signed')->prefix('pratinjau')->group(function () {
     Route::get('/{konten:ulid}', [PratinjauController::class, 'bingkai'])->name('pratinjau');
     Route::get('/{konten:ulid}/isi', [PratinjauController::class, 'isi'])->name('pratinjau.isi');
+});
+
+// AUTH-07, AUTH-12: aktivasi akun petugas; tautan bertanda tangan 72 jam dan sekali pakai (status).
+Route::middleware('signed')->prefix('aktivasi')->group(function () {
+    Route::get('/{user:ulid}', [AktivasiController::class, 'form'])->name('aktivasi');
+    Route::post('/{user:ulid}', [AktivasiController::class, 'simpan'])->name('aktivasi.simpan');
 });
