@@ -24,3 +24,35 @@ jobs:
       - run: composer audit
       - run: npm audit --audit-level=high
       - run: npm run build
+
+  qa-web:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, gd, zip, sodium, pdo_sqlite
+          coverage: none
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: composer install --no-interaction --prefer-dist
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          cp .env.example .env
+          php artisan key:generate
+      - run: npm run build
+      - run: |
+          touch database/database.sqlite
+          php artisan migrate --force
+          php artisan db:seed --class=KontenDemoSeeder --force
+          php artisan serve --port=8000 > serve.log 2>&1 &
+          for i in $(seq 1 20); do curl -fs http://127.0.0.1:8000/up && break || sleep 1; done
+      - name: Cek 360 px (NFR-03)
+        run: npm run qa:360
+      - name: Lighthouse (NFR-01, US-3.4)
+        run: npm run qa:lighthouse
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
