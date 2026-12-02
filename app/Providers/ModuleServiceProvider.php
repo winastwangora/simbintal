@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Modules\Konten\Console\TerbitkanTerjadwal;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\ServiceProvider;
 
@@ -14,6 +15,8 @@ class ModuleServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->commands([TerbitkanTerjadwal::class]);
+
         foreach (self::MODULES as $module) {
             $migrations = app_path("Modules/{$module}/Database/migrations");
 

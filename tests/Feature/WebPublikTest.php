@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class WebPublikTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_halaman_publik_tampil(): void
     {
         foreach (['/', '/profil', '/program', '/layanan', '/berita', '/agenda', '/galeri', '/unduhan'] as $url) {

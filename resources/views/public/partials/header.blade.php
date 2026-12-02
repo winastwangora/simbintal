@@ -16,6 +16,10 @@
             <span class="text-base font-bold text-brand-900">{{ config('simbintal.instansi.nama') }}</span>
             <span class="text-xs text-muted">{{ config('simbintal.instansi.induk') }}</span>
         </a>
+        <form method="get" action="{{ route('cari') }}" role="search" class="hidden md:block">
+            <label for="cari-header" class="sr-only">Cari</label>
+            <input id="cari-header" name="q" minlength="3" placeholder="Cari..." class="min-h-11 rounded-lg border border-gray-300 px-3 text-sm">
+        </form>
         <div class="hidden gap-2 md:flex">
             @include('public.partials.tombol-simbintal')
         </div>

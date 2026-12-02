@@ -54,7 +54,14 @@
 </section>
 
 <section class="container-page py-14">
-    <h2 class="mb-2 text-2xl font-bold text-brand-900">Berita terbaru</h2>
-    <p class="text-muted">Belum ada berita yang diterbitkan.</p>
+    <h2 class="mb-6 text-2xl font-bold text-brand-900">Berita terbaru</h2>
+    @forelse ($berita as $b)
+        <article class="border-b border-gray-200 py-4">
+            <p class="text-xs text-muted">{{ $b->terbit_pada?->translatedFormat('j F Y') }}</p>
+            <h3 class="text-lg font-semibold"><a class="text-brand-700 hover:underline" href="{{ route('berita.detail', $b->slug) }}">{{ $b->judul }}</a></h3>
+        </article>
+    @empty
+        <p class="text-muted">Belum ada berita yang diterbitkan.</p>
+    @endforelse
 </section>
 @endsection
