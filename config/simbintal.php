@@ -9,6 +9,18 @@ return [
         'alur_terbit' => env('CMS_ALUR_TERBIT', 'dua_tingkat'),
     ],
 
+    // VAL-P2: kunci HMAC untuk indeks buta NIK/KK/kontak. Disimpan terpisah dari APP_KEY dan basis data;
+    // buat dengan: php -r 'echo base64_encode(random_bytes(32)), PHP_EOL;'. Rotasi hanya lewat prosedur terdokumentasi.
+    'blind_index_key' => env('BLIND_INDEX_KEY'),
+
+    'otp' => [
+        'kanal' => env('OTP_KANAL', 'surel'), // O-12: kanal awal surel; SMS/WhatsApp lewat antarmuka OtpChannel
+        'panjang' => 6,
+        'berlaku_menit' => 10,
+        'maks_percobaan' => 5,
+        'kirim_ulang_detik' => 60,
+    ],
+
     'sandi' => [
         // SEC-01: juga periksa kebocoran kata sandi (memanggil layanan luar); aktifkan di staging/production.
         'cek_bocor' => (bool) env('SANDI_CEK_BOCOR', false),

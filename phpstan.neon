@@ -7,8 +7,3 @@ parameters:
         - app
         - routes
         - database
-    ignoreErrors:
-        # Trait disiapkan untuk model Usulan/Pemohon (S3); ditegakkan oleh tes WilayahScope.
-        -
-            identifier: trait.unused
-            path: app/Modules/Wilayah/Support/DibatasiWilayah.php

@@ -10,11 +10,12 @@ trait DibatasiWilayah
 {
     protected static function bootDibatasiWilayah(): void
     {
+        /** @var array<string, string> $kolom */
         $kolom = static::wilayahKolom();
 
         static::addGlobalScope(new WilayahScope($kolom['kecamatan'] ?? null, $kolom['desa'] ?? null, $kolom['pemohon'] ?? null));
     }
 
-    /** @return array{kecamatan?: string, desa?: string, pemohon?: string} */
+    /** @return array<string, string> kunci: kecamatan, desa, pemohon (opsional) */
     abstract protected static function wilayahKolom(): array;
 }

@@ -3,8 +3,11 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Modules\Akun\Console\BersihkanOtp;
 use App\Modules\Akun\Console\BuatAdmin;
+use App\Modules\Akun\Contracts\OtpChannel;
 use App\Modules\Akun\Listeners\CatatLoginTerakhir;
+use App\Modules\Akun\Otp\OtpSurel;
 use App\Modules\Akun\Policies\UserPolicy;
 use App\Modules\Konten\Console\TerbitkanTerjadwal;
 use App\Modules\Konten\Events\KontenDiterbitkan;
@@ -43,6 +46,12 @@ class ModuleServiceProvider extends ServiceProvider
         'Nominatif', 'Sk', 'Notifikasi', 'Audit', 'Laporan',
     ];
 
+    public function register(): void
+    {
+        // O-12: kanal OTP dapat diganti lewat OTP_KANAL; saat ini hanya surel.
+        $this->app->bind(OtpChannel::class, OtpSurel::class);
+    }
+
     public function boot(): void
     {
         Event::listen(
@@ -61,7 +70,7 @@ class ModuleServiceProvider extends ServiceProvider
             Gate::policy($master, MasterDataPolicy::class);
         }
 
-        $this->commands([TerbitkanTerjadwal::class, BuatAdmin::class, ImporWilayahCommand::class]);
+        $this->commands([TerbitkanTerjadwal::class, BuatAdmin::class, BersihkanOtp::class, ImporWilayahCommand::class]);
 
         foreach (self::MODULES as $module) {
             $migrations = app_path("Modules/{$module}/Database/migrations");
