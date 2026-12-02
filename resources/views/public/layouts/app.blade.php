@@ -9,6 +9,9 @@
     <meta property="og:description" content="@yield('description', 'Informasi, program, dan layanan SIMBINTAL Bagian Kesejahteraan Rakyat Sekretariat Daerah Kabupaten Tangerang.')">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="id_ID">
+    @hasSection('og_image')
+        <meta property="og:image" content="@yield('og_image')">
+    @endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="flex min-h-screen flex-col">

@@ -21,6 +21,7 @@ class KontenPublikController
         [$judul, $tipe] = self::DAFTAR[$bagian];
 
         $daftar = Konten::tayang()
+            ->with('gambarUtama')
             ->whereIn('tipe', array_map(fn ($t) => $t->value, $tipe))
             ->latest('terbit_pada')
             ->paginate(10);
@@ -33,6 +34,7 @@ class KontenPublikController
         [, $tipe] = self::DAFTAR[$bagian];
 
         $konten = Konten::tayang()
+            ->with('gambarUtama')
             ->whereIn('tipe', array_map(fn ($t) => $t->value, $tipe))
             ->where('slug', $slug)
             ->firstOrFail();
@@ -42,7 +44,7 @@ class KontenPublikController
 
     public function halaman(string $slug, string $judul, string $ringkas): View
     {
-        $konten = Konten::tayang()->where('tipe', TipeKonten::Halaman->value)->where('slug', $slug)->first();
+        $konten = Konten::tayang()->with('gambarUtama')->where('tipe', TipeKonten::Halaman->value)->where('slug', $slug)->first();
 
         return $konten
             ? view('public.konten', compact('konten'))

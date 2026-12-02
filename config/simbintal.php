@@ -9,6 +9,17 @@ return [
         'alur_terbit' => env('CMS_ALUR_TERBIT', 'dua_tingkat'),
     ],
 
+    'media' => [
+        'disk' => env('MEDIA_DISK', 'public'),
+        // Lebar varian WebP yang dibuat (px); tidak pernah memperbesar gambar.
+        'lebar' => [480, 768, 1200, 1600],
+        'kualitas' => 82,
+        'maks_ukuran_kb' => 5120,
+        // Batas piksel (lebar x tinggi) untuk mencegah gambar bom dekompresi.
+        'maks_piksel' => 25_000_000,
+        'mime_diizinkan' => ['image/jpeg', 'image/png', 'image/webp'],
+    ],
+
     'instansi' => [
         'nama' => 'Bagian Kesejahteraan Rakyat',
         'induk' => 'Sekretariat Daerah Kabupaten Tangerang',

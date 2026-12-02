@@ -63,6 +63,12 @@ class KontenResource extends Resource
                 ->helperText('Kosongkan untuk dibuat otomatis dari judul.')
                 ->maxLength(255)
                 ->disabledOn('edit'),
+            Select::make('gambar_utama_id')
+                ->label('Gambar utama')
+                ->relationship('gambarUtama', 'nama')
+                ->searchable()
+                ->preload()
+                ->helperText('Pilih dari pustaka media.'),
             Textarea::make('ringkasan')->label('Ringkasan')->rows(3)->maxLength(500),
             RichEditor::make('isi')->label('Isi')->columnSpanFull(),
         ]);

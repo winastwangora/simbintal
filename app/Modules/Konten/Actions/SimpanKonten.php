@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 class SimpanKonten
 {
     /**
-     * @param  array{tipe?: string, judul: string, slug?: string|null, ringkasan?: string|null, isi?: string|null}  $data
+     * @param  array{tipe?: string, judul: string, slug?: string|null, ringkasan?: string|null, isi?: string|null, gambar_utama_id?: int|null}  $data
      */
     public function jalankan(array $data, ?Konten $konten = null, ?int $penggunaId = null): Konten
     {
@@ -23,6 +23,10 @@ class SimpanKonten
                 'ringkasan' => $data['ringkasan'] ?? null,
                 'isi' => $isi,
             ];
+
+            if (array_key_exists('gambar_utama_id', $data)) {
+                $atribut['gambar_utama_id'] = $data['gambar_utama_id'];
+            }
 
             if ($konten === null) {
                 $konten = Konten::create($atribut + [

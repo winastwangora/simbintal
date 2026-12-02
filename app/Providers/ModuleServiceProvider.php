@@ -5,8 +5,10 @@ namespace App\Providers;
 use App\Modules\Akun\Console\BuatAdmin;
 use App\Modules\Konten\Console\TerbitkanTerjadwal;
 use App\Modules\Konten\Models\Konten;
+use App\Modules\Konten\Models\Media;
 use App\Modules\Konten\Models\Menu;
 use App\Modules\Konten\Policies\KontenPolicy;
+use App\Modules\Konten\Policies\MediaPolicy;
 use App\Modules\Konten\Policies\MenuPolicy;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
@@ -23,6 +25,7 @@ class ModuleServiceProvider extends ServiceProvider
     {
         Gate::policy(Konten::class, KontenPolicy::class);
         Gate::policy(Menu::class, MenuPolicy::class);
+        Gate::policy(Media::class, MediaPolicy::class);
 
         $this->commands([TerbitkanTerjadwal::class, BuatAdmin::class]);
 

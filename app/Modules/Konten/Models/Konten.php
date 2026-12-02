@@ -8,6 +8,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
@@ -25,6 +26,7 @@ use Illuminate\Support\Facades\DB;
  * @property string|null $alasan_turun
  * @property int|null $penulis_id
  * @property int|null $peninjau_id
+ * @property int|null $gambar_utama_id
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
  */
@@ -54,6 +56,12 @@ class Konten extends Model
             'status' => StatusKonten::class,
             'terbit_pada' => 'datetime',
         ];
+    }
+
+    /** @return BelongsTo<Media, $this> */
+    public function gambarUtama(): BelongsTo
+    {
+        return $this->belongsTo(Media::class, 'gambar_utama_id');
     }
 
     /** @return HasMany<KontenVersi, $this> */
