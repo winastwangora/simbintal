@@ -43,7 +43,12 @@
                 <p class="font-semibold text-brand-900">Akun terverifikasi. Anda dapat mengajukan usulan saat pendaftaran dibuka.</p>
             </div>
         @endif
-        <p class="kartu p-6 text-muted">Formulir usulan akan tersedia pada rilis berikutnya.</p>
+        @can('buat-usulan')
+            <a href="{{ route('app.usulan') }}" class="kartu-interaktif flex items-center gap-4 p-5">
+                <span class="ikon-bulat"><x-heroicon-o-document-text class="size-6" aria-hidden="true" /></span>
+                <span><span class="block font-display text-lg font-bold text-brand-900">Usulan saya</span><span class="text-sm text-muted">Isi data, unggah berkas, kirim, dan pantau status</span></span>
+            </a>
+        @endcan
     </div>
 @else
     <div class="mt-6 grid gap-4 sm:grid-cols-2">

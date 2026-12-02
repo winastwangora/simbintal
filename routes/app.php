@@ -4,6 +4,7 @@ use App\Modules\Akun\Http\Controllers\BerandaAppController;
 use App\Modules\Akun\Http\Controllers\DuaFaktorController;
 use App\Modules\Akun\Http\Controllers\PerbaikiAkunController;
 use App\Modules\Akun\Http\Controllers\VerifikasiAkunController;
+use App\Modules\Usulan\Http\Controllers\UsulanController;
 use Illuminate\Support\Facades\Route;
 
 // Prefix /app dan middleware 'web' dipasang di bootstrap/app.php.
@@ -23,4 +24,13 @@ Route::middleware(['auth', 'dua.faktor'])->group(function () {
     // Pemohon memperbaiki akun yang ditandai perlu_perbaikan.
     Route::get('/akun/perbaiki', [PerbaikiAkunController::class, 'form'])->name('app.akun.perbaiki');
     Route::post('/akun/perbaiki', [PerbaikiAkunController::class, 'simpan'])->name('app.akun.perbaiki.simpan');
+
+    // E6: usulan milik pemohon.
+    Route::middleware('can:buat-usulan')->prefix('usulan')->group(function () {
+        Route::get('/', [UsulanController::class, 'tampil'])->name('app.usulan');
+        Route::put('/draf', [UsulanController::class, 'simpanDraf'])->name('app.usulan.draf');
+        Route::post('/berkas/{jenis}', [UsulanController::class, 'unggah'])->name('app.usulan.berkas');
+        Route::post('/pernyataan', [UsulanController::class, 'setuju'])->name('app.usulan.pernyataan');
+        Route::post('/kirim', [UsulanController::class, 'kirim'])->name('app.usulan.kirim');
+    });
 });

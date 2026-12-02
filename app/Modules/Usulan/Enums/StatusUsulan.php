@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Modules\Usulan\Enums;
+
+/**
+ * State machine usulan (PRD 8). Transisi sah didefinisikan di satu tempat; tiap perubahan status wajib lewat
+ * UbahStatusUsulan yang memanggil bolehMenjadi().
+ */
+enum StatusUsulan: string
+{
+    case Draf = 'draf';
+    case Dikirim = 'dikirim';
+    case DiajukanDesa = 'diajukan_desa';
+    case TidakDiajukan = 'tidak_diajukan';
+    case DiverifikasiKecamatan = 'diverifikasi_kecamatan';
+    case DirekomendasikanKecamatan = 'direkomendasikan_kecamatan';
+    case DivalidasiKesra = 'divalidasi_kesra';
+    case DisetujuiMuiKabupaten = 'disetujui_mui_kabupaten';
+    case Nominatif = 'nominatif';
+    case SkDitetapkan = 'sk_ditetapkan';
+    case PerluRevisi = 'perlu_revisi';
+    case Ditolak = 'ditolak';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Draf => 'Draf',
+            self::Dikirim => 'Dikirim, menunggu pemilihan desa/kelurahan',
+            self::DiajukanDesa => 'Diajukan desa/kelurahan ke kecamatan',
+            self::TidakDiajukan => 'Tidak diajukan desa/kelurahan',
+            self::DiverifikasiKecamatan => 'Diverifikasi kecamatan',
+            self::DirekomendasikanKecamatan => 'Direkomendasikan kecamatan',
+            self::DivalidasiKesra => 'Divalidasi Bagian Kesra',
+            self::DisetujuiMuiKabupaten => 'Disetujui MUI Kabupaten',
+            self::Nominatif => 'Masuk daftar nominatif',
+            self::SkDitetapkan => 'SK ditetapkan',
+            self::PerluRevisi => 'Perlu revisi',
+            self::Ditolak => 'Ditolak',
+        };
+    }
+
+    /**
+     * Status yang bisa dituju secara langsung dari status ini (tanpa memandang aktor).
+     *
+     * @return list<self>
+     */
+    public function tujuanSah(): array
+    {
+        return match ($this) {
+            self::Draf => [self::Dikirim],
+            self::Dikirim => [self::DiajukanDesa, self::TidakDiajukan, self::PerluRevisi, self::Ditolak],
+            self::DiajukanDesa => [self::DiverifikasiKecamatan, self::PerluRevisi, self::Ditolak],
+            self::DiverifikasiKecamatan => [self::DirekomendasikanKecamatan, self::PerluRevisi, self::Ditolak],
+            self::DirekomendasikanKecamatan => [self::DivalidasiKesra, self::PerluRevisi, self::Ditolak],
+            self::DivalidasiKesra => [self::DisetujuiMuiKabupaten, self::PerluRevisi, self::Ditolak],
+            self::DisetujuiMuiKabupaten => [self::Nominatif, self::PerluRevisi, self::Ditolak],
+            self::Nominatif => [self::SkDitetapkan, self::DisetujuiMuiKabupaten],
+            // Kembali ke status asal jenjang sebelumnya (kembali_ke_jenjang menentukan yang mana).
+            self::PerluRevisi => [self::Dikirim, self::DiajukanDesa, self::DiverifikasiKecamatan, self::DirekomendasikanKecamatan, self::DivalidasiKesra],
+            self::TidakDiajukan, self::SkDitetapkan, self::Ditolak => [],
+        };
+    }
+
+    public function bolehMenjadi(self $tujuan): bool
+    {
+        return in_array($tujuan, $this->tujuanSah(), true);
+    }
+
+    /** Pemohon masih boleh mengubah isian dan berkas. */
+    public function bisaDiubahPemohon(): bool
+    {
+        return in_array($this, [self::Draf, self::PerluRevisi], true);
+    }
+}

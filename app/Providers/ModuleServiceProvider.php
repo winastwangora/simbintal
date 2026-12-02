@@ -25,6 +25,8 @@ use App\Modules\Konten\Models\Menu;
 use App\Modules\Konten\Policies\KontenPolicy;
 use App\Modules\Konten\Policies\MediaPolicy;
 use App\Modules\Konten\Policies\MenuPolicy;
+use App\Modules\Usulan\Events\StatusUsulanBerubah;
+use App\Modules\Usulan\Listeners\CatatStatusUsulan;
 use App\Modules\Wilayah\Console\ImporWilayahCommand;
 use App\Modules\Wilayah\Models\DesaKelurahan;
 use App\Modules\Wilayah\Models\ImporWilayah;
@@ -63,6 +65,7 @@ class ModuleServiceProvider extends ServiceProvider
         );
 
         Event::listen(Login::class, CatatLoginTerakhir::class);
+        Event::listen(StatusUsulanBerubah::class, CatatStatusUsulan::class);
 
         Gate::policy(Konten::class, KontenPolicy::class);
         Gate::policy(Menu::class, MenuPolicy::class);

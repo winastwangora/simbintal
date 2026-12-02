@@ -2,11 +2,13 @@
 // fokus kembali ke tombol. Tanpa JavaScript, menu tetap tampil (lihat class no-js di layout).
 import { pasangHero } from './hero.js';
 import { pasangKtp } from './berkas.js';
+import { pasangDraf } from './usulan.js';
 
 document.documentElement.classList.remove('no-js');
 
 document.querySelectorAll('[data-hero-demo]').forEach(pasangHero);
-document.querySelectorAll('[data-formulir-daftar]').forEach(pasangKtp);
+document.querySelectorAll('[data-formulir-daftar], [data-kompres]').forEach(pasangKtp);
+document.querySelectorAll('[data-draf-form]').forEach(pasangDraf);
 
 // Ringkasan galat formulir menerima fokus agar pembaca layar langsung membacanya.
 document.querySelector('[data-ringkasan-galat]')?.focus();

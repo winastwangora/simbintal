@@ -10,6 +10,7 @@ use App\Modules\Konten\Http\Controllers\KontenPublikController;
 use App\Modules\Konten\Http\Controllers\PratinjauController;
 use App\Modules\Konten\Http\Controllers\SitemapController;
 use App\Modules\Konten\Models\Konten;
+use App\Modules\Usulan\Http\Controllers\BerkasUsulanController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -69,3 +70,5 @@ Route::post('/keluar', [MasukController::class, 'keluar'])->middleware('auth')->
 
 // SEC-05: foto KTP lewat tautan bertanda tangan (5 menit) dan sesi berwenang.
 Route::get('/berkas/ktp/{pemohon}', BerkasKtpController::class)->middleware(['auth', 'signed'])->name('berkas.ktp');
+
+Route::get('/berkas/usulan/{berkas}', BerkasUsulanController::class)->middleware(['auth', 'signed'])->name('berkas.usulan');

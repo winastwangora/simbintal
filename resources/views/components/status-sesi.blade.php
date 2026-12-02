@@ -4,3 +4,6 @@
         <p>{{ session('status') }}</p>
     </div>
 @endif
+@if (session('galat'))
+    <div role="alert" class="mb-6 rounded-xl border-2 border-red-700 bg-red-50 p-4 font-medium text-red-900">{{ session('galat') }}</div>
+@endif
