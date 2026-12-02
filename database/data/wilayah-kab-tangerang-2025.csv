@@ -1,0 +1,275 @@
+kode_kecamatan,nama_kecamatan,kode_desa,nama_desa,jenis
+360301,Balaraja,3603011001,Balaraja,kelurahan
+360301,Balaraja,3603012003,Cangkudu,desa
+360301,Balaraja,3603012005,Talagasari,desa
+360301,Balaraja,3603012009,Tobat,desa
+360301,Balaraja,3603012010,Sentul,desa
+360301,Balaraja,3603012011,Gembong,desa
+360301,Balaraja,3603012013,Sukamurni,desa
+360301,Balaraja,3603012014,Saga,desa
+360301,Balaraja,3603012016,Sentul Jaya,desa
+360302,Jayanti,3603022001,Pangkat,desa
+360302,Jayanti,3603022002,Pabuaran,desa
+360302,Jayanti,3603022004,Pasir Muncang,desa
+360302,Jayanti,3603022005,Sumur Bandung,desa
+360302,Jayanti,3603022006,Jayanti,desa
+360302,Jayanti,3603022007,Dangdeur,desa
+360302,Jayanti,3603022008,Cikande,desa
+360302,Jayanti,3603022009,Pasir Gintung,desa
+360303,Tigaraksa,3603031001,Tigaraksa,kelurahan
+360303,Tigaraksa,3603031007,Kadu Agung,kelurahan
+360303,Tigaraksa,3603032002,Pasir Bolang,desa
+360303,Tigaraksa,3603032003,Matagara,desa
+360303,Tigaraksa,3603032004,Pasir Nangka,desa
+360303,Tigaraksa,3603032005,Pete,desa
+360303,Tigaraksa,3603032006,Tegalsari,desa
+360303,Tigaraksa,3603032008,Pematang,desa
+360303,Tigaraksa,3603032009,Cisereh,desa
+360303,Tigaraksa,3603032010,Margasari,desa
+360303,Tigaraksa,3603032011,Cileles,desa
+360303,Tigaraksa,3603032012,Sodong,desa
+360303,Tigaraksa,3603032013,Tapos,desa
+360303,Tigaraksa,3603032014,Bantar Panjang,desa
+360304,Jambe,3603042001,Sukamanah,desa
+360304,Jambe,3603042002,Jambe,desa
+360304,Jambe,3603042003,Tipar Raya,desa
+360304,Jambe,3603042004,Taban,desa
+360304,Jambe,3603042005,Daru,desa
+360304,Jambe,3603042006,Kutruk,desa
+360304,Jambe,3603042007,Ranca Buaya,desa
+360304,Jambe,3603042008,Mekarsari,desa
+360304,Jambe,3603042009,Ancol Pasir,desa
+360304,Jambe,3603042010,Pasir Barat,desa
+360305,Cisoka,3603052001,Cisoka,desa
+360305,Cisoka,3603052002,Caringin,desa
+360305,Cisoka,3603052003,Selapajang,desa
+360305,Cisoka,3603052004,Sukatani,desa
+360305,Cisoka,3603052006,Bojong Loa,desa
+360305,Cisoka,3603052007,Cibugel,desa
+360305,Cisoka,3603052008,Cempaka,desa
+360305,Cisoka,3603052009,Carenang,desa
+360305,Cisoka,3603052014,Karang Harja,desa
+360305,Cisoka,3603052017,Jeungjing,desa
+360306,Kresek,3603062001,Pasir Ampo,desa
+360306,Kresek,3603062003,Rancailat,desa
+360306,Kresek,3603062007,Kemuning,desa
+360306,Kresek,3603062009,Renged,desa
+360306,Kresek,3603062011,Talok,desa
+360306,Kresek,3603062013,Koper,desa
+360306,Kresek,3603062014,Jengkol,desa
+360306,Kresek,3603062015,Patrasana,desa
+360306,Kresek,3603062018,Kresek,desa
+360307,Kronjo,3603072001,Kronjo,desa
+360307,Kronjo,3603072002,Pagenjahan,desa
+360307,Kronjo,3603072006,Pasir,desa
+360307,Kronjo,3603072007,Muncung,desa
+360307,Kronjo,3603072008,Pagedangan Ilir,desa
+360307,Kronjo,3603072009,Pagedangan Udik,desa
+360307,Kronjo,3603072010,Pasilian,desa
+360307,Kronjo,3603072013,Bakung,desa
+360307,Kronjo,3603072015,Blukbuk,desa
+360307,Kronjo,3603072017,Cirumpak,desa
+360308,Mauk,3603081002,Mauk Timur,kelurahan
+360308,Mauk,3603082001,Mauk Barat,desa
+360308,Mauk,3603082003,Tegal Kunir Kidul,desa
+360308,Mauk,3603082004,Tegal Kunir Lor,desa
+360308,Mauk,3603082005,Sasak,desa
+360308,Mauk,3603082006,Gunung Sari,desa
+360308,Mauk,3603082007,Kedung Dalem,desa
+360308,Mauk,3603082008,Marga Mulya,desa
+360308,Mauk,3603082009,Tanjung Anom,desa
+360308,Mauk,3603082010,Jatiwaringin,desa
+360308,Mauk,3603082011,Banyu Asih,desa
+360308,Mauk,3603082012,Ketapang,desa
+360309,Kemiri,3603092001,Patramanggala,desa
+360309,Kemiri,3603092002,Karang Anyar,desa
+360309,Kemiri,3603092003,Lontar,desa
+360309,Kemiri,3603092004,Kemiri,desa
+360309,Kemiri,3603092005,Ranca Labuh,desa
+360309,Kemiri,3603092006,Klebet,desa
+360309,Kemiri,3603092007,Legok Suka Maju,desa
+360310,Sukadiri,3603102001,Sukadiri,desa
+360310,Sukadiri,3603102002,Buaran Jati,desa
+360310,Sukadiri,3603102003,Rawa Kidang,desa
+360310,Sukadiri,3603102004,Pekayon,desa
+360310,Sukadiri,3603102005,Karang Serang,desa
+360310,Sukadiri,3603102006,Kosambi,desa
+360310,Sukadiri,3603102007,Mekar Kondang,desa
+360310,Sukadiri,3603102008,Gintung,desa
+360311,Rajeg,3603111010,Sukatani,kelurahan
+360311,Rajeg,3603112001,Rajeg,desa
+360311,Rajeg,3603112002,Rajeg Mulya,desa
+360311,Rajeg,3603112003,Pangarengan,desa
+360311,Rajeg,3603112005,Jambu Karya,desa
+360311,Rajeg,3603112006,Lembangsari,desa
+360311,Rajeg,3603112007,Sukamanah,desa
+360311,Rajeg,3603112008,Tanjakan,desa
+360311,Rajeg,3603112009,Tanjakan Mekar,desa
+360311,Rajeg,3603112011,Sukasari,desa
+360311,Rajeg,3603112012,Ranca Bango,desa
+360311,Rajeg,3603112013,Daon,desa
+360311,Rajeg,3603112014,Mekarsari,desa
+360312,Pasar Kemis,3603121005,Sindangsari,kelurahan
+360312,Pasar Kemis,3603121010,Kutabumi,kelurahan
+360312,Pasar Kemis,3603121012,Kuta Jaya,kelurahan
+360312,Pasar Kemis,3603121014,Kuta Baru,kelurahan
+360312,Pasar Kemis,3603122001,Pasar Kemis,desa
+360312,Pasar Kemis,3603122008,Sukamantri,desa
+360312,Pasar Kemis,3603122011,Pangadegan,desa
+360312,Pasar Kemis,3603122013,Gelam Jaya,desa
+360312,Pasar Kemis,3603122015,Suka Asih,desa
+360313,Teluknaga,3603132001,Teluknaga,desa
+360313,Teluknaga,3603132002,Bojong Renged,desa
+360313,Teluknaga,3603132003,Babakan Asem,desa
+360313,Teluknaga,3603132004,Keboncau,desa
+360313,Teluknaga,3603132005,Pangkalan,desa
+360313,Teluknaga,3603132006,Kmp Melayu Tim,desa
+360313,Teluknaga,3603132007,Kmp Melayu Brt,desa
+360313,Teluknaga,3603132008,Muara,desa
+360313,Teluknaga,3603132009,Lemo,desa
+360313,Teluknaga,3603132010,Tanjung Pasir,desa
+360313,Teluknaga,3603132011,Tegal Angus,desa
+360313,Teluknaga,3603132012,Tanjung Burung,desa
+360313,Teluknaga,3603132013,Kampung Besar,desa
+360314,Kosambi,3603141001,Kosambi Barat,kelurahan
+360314,Kosambi,3603141003,Salembaran Jaya,kelurahan
+360314,Kosambi,3603141010,Dadap,kelurahan
+360314,Kosambi,3603142002,Kosambi Timur,desa
+360314,Kosambi,3603142004,Salembaran Jati,desa
+360314,Kosambi,3603142005,Rawa Rengas,desa
+360314,Kosambi,3603142006,Rawa Burung,desa
+360314,Kosambi,3603142007,Cengklong,desa
+360314,Kosambi,3603142008,Belimbing,desa
+360314,Kosambi,3603142009,Jati Mulya,desa
+360315,Pakuhaji,3603151001,Pakuhaji,kelurahan
+360315,Pakuhaji,3603152002,Paku Alam,desa
+360315,Pakuhaji,3603152003,Bonisari,desa
+360315,Pakuhaji,3603152004,Rawa Boni,desa
+360315,Pakuhaji,3603152005,Buaran Mangga,desa
+360315,Pakuhaji,3603152006,Buaran Bambu,desa
+360315,Pakuhaji,3603152007,Kalibaru,desa
+360315,Pakuhaji,3603152008,Kohod,desa
+360315,Pakuhaji,3603152009,Kramat,desa
+360315,Pakuhaji,3603152010,Sukawali,desa
+360315,Pakuhaji,3603152011,Surya Bahari,desa
+360315,Pakuhaji,3603152012,Kiara Payung,desa
+360315,Pakuhaji,3603152013,Laksana,desa
+360315,Pakuhaji,3603152014,Gaga,desa
+360316,Sepatan,3603161001,Sepatan,kelurahan
+360316,Sepatan,3603162002,Karet,desa
+360316,Sepatan,3603162003,Kayu Agung,desa
+360316,Sepatan,3603162004,Kayu Bongkok,desa
+360316,Sepatan,3603162008,Pondok Jaya,desa
+360316,Sepatan,3603162011,Pisangan Jaya,desa
+360316,Sepatan,3603162012,Mekar Jaya,desa
+360316,Sepatan,3603162015,Sarakan,desa
+360317,Curug,3603171001,Curug Kulon,kelurahan
+360317,Curug,3603171005,Sukabakti,kelurahan
+360317,Curug,3603171006,Binong,kelurahan
+360317,Curug,3603172002,Curug Wetan,desa
+360317,Curug,3603172003,Kadu,desa
+360317,Curug,3603172004,Kadu Jaya,desa
+360317,Curug,3603172010,Cukanggalih,desa
+360318,Cikupa,3603181001,Sukamulya,kelurahan
+360318,Cikupa,3603181003,Bunder,kelurahan
+360318,Cikupa,3603182002,Cibadak,desa
+360318,Cikupa,3603182004,Talaga,desa
+360318,Cikupa,3603182005,Talagasari,desa
+360318,Cikupa,3603182006,Dukuh,desa
+360318,Cikupa,3603182007,Cikupa,desa
+360318,Cikupa,3603182008,Sukanagara,desa
+360318,Cikupa,3603182009,Bitung Jaya,desa
+360318,Cikupa,3603182010,Pasir Gadung,desa
+360318,Cikupa,3603182011,Sukadamai,desa
+360318,Cikupa,3603182012,Pasir Jaya,desa
+360318,Cikupa,3603182013,Budi Mulya,desa
+360318,Cikupa,3603182014,Bojong,desa
+360319,Panongan,3603191002,Mekar Bakti,kelurahan
+360319,Panongan,3603192001,Ranca Iyuh,desa
+360319,Panongan,3603192003,Peusar,desa
+360319,Panongan,3603192004,Ranca Kalapa,desa
+360319,Panongan,3603192005,Serdang Kulon,desa
+360319,Panongan,3603192006,Mekar Jaya,desa
+360319,Panongan,3603192007,Ciakar,desa
+360319,Panongan,3603192008,Panongan,desa
+360320,Legok,3603201011,Babakan,kelurahan
+360320,Legok,3603202002,Caringin,desa
+360320,Legok,3603202003,Serdang Wetan,desa
+360320,Legok,3603202004,Babat,desa
+360320,Legok,3603202005,Ciangir,desa
+360320,Legok,3603202006,Legok,desa
+360320,Legok,3603202007,Palasari,desa
+360320,Legok,3603202008,Bojongkamal,desa
+360320,Legok,3603202009,Rancagong,desa
+360320,Legok,3603202010,Kemuning,desa
+360320,Legok,3603202012,Cirarab,desa
+360322,Pagedangan,3603221004,Medang,kelurahan
+360322,Pagedangan,3603222002,Cicalengka,desa
+360322,Pagedangan,3603222003,Pagedangan,desa
+360322,Pagedangan,3603222005,Cijantra,desa
+360322,Pagedangan,3603222006,Lengkong Kulon,desa
+360322,Pagedangan,3603222007,Situ Gadung,desa
+360322,Pagedangan,3603222008,Jatake,desa
+360322,Pagedangan,3603222009,Cihuni,desa
+360322,Pagedangan,3603222010,Kadu Sirung,desa
+360322,Pagedangan,3603222011,Malang Nengah,desa
+360322,Pagedangan,3603222012,Karang Tengah,desa
+360323,Cisauk,3603231001,Cisauk,kelurahan
+360323,Cisauk,3603232003,Mekar Wangi,desa
+360323,Cisauk,3603232005,Suradita,desa
+360323,Cisauk,3603232006,Sampora,desa
+360323,Cisauk,3603232009,Dangdang,desa
+360323,Cisauk,3603232011,Cibogo,desa
+360327,Sukamulya,3603272001,Benda,desa
+360327,Sukamulya,3603272002,Sukamulya,desa
+360327,Sukamulya,3603272003,Kaliasin,desa
+360327,Sukamulya,3603272004,Buniayu,desa
+360327,Sukamulya,3603272005,Parahu,desa
+360327,Sukamulya,3603272006,Merak,desa
+360327,Sukamulya,3603272007,Bunar,desa
+360327,Sukamulya,3603272008,Kubang,desa
+360328,Kelapa Dua,3603281001,Kelapa Dua,kelurahan
+360328,Kelapa Dua,3603281002,Bencongan,kelurahan
+360328,Kelapa Dua,3603281003,Bencongan Indah,kelurahan
+360328,Kelapa Dua,3603281004,Pakulonan Barat,kelurahan
+360328,Kelapa Dua,3603281005,Bojong Nangka,kelurahan
+360328,Kelapa Dua,3603282006,Curug Sangereng,desa
+360329,Sindang Jaya,3603292001,Sindang Jaya,desa
+360329,Sindang Jaya,3603292002,Wanakerta,desa
+360329,Sindang Jaya,3603292003,Sukaharja,desa
+360329,Sindang Jaya,3603292004,Sindangasih,desa
+360329,Sindang Jaya,3603292005,Sindangpanon,desa
+360329,Sindang Jaya,3603292006,Sindangsono,desa
+360329,Sindang Jaya,3603292007,Badak Anom,desa
+360330,Sepatan Timur,3603302001,Kedaung Barat,desa
+360330,Sepatan Timur,3603302002,Lebak Wangi,desa
+360330,Sepatan Timur,3603302003,Jati Mulya,desa
+360330,Sepatan Timur,3603302004,Sangiang,desa
+360330,Sepatan Timur,3603302005,Gempol Sari,desa
+360330,Sepatan Timur,3603302006,Kampung Kelor,desa
+360330,Sepatan Timur,3603302007,Pondok Kelor,desa
+360330,Sepatan Timur,3603302008,Tanah Merah,desa
+360331,Solear,3603312001,Solear,desa
+360331,Solear,3603312002,Cikuya,desa
+360331,Solear,3603312003,Cikasungka,desa
+360331,Solear,3603312004,Cireundeu,desa
+360331,Solear,3603312005,Cikareo,desa
+360331,Solear,3603312006,Pasanggrahan,desa
+360331,Solear,3603312007,Munjul,desa
+360332,Gunung Kaler,3603322001,Gunung Kaler,desa
+360332,Gunung Kaler,3603322002,Sidoko,desa
+360332,Gunung Kaler,3603322003,Rancagede,desa
+360332,Gunung Kaler,3603322004,Kedung,desa
+360332,Gunung Kaler,3603322005,Cipaeh,desa
+360332,Gunung Kaler,3603322006,Onyam,desa
+360332,Gunung Kaler,3603322007,Tamiang,desa
+360332,Gunung Kaler,3603322008,Kandawati,desa
+360332,Gunung Kaler,3603322009,Cibetok,desa
+360333,Mekar Baru,3603332001,Mekar Baru,desa
+360333,Mekar Baru,3603332002,Kedaung,desa
+360333,Mekar Baru,3603332003,Cijeruk,desa
+360333,Mekar Baru,3603332004,Waliwis,desa
+360333,Mekar Baru,3603332005,Klutuk,desa
+360333,Mekar Baru,3603332006,Jenggot,desa
+360333,Mekar Baru,3603332007,Kosambi Dalam,desa
+360333,Mekar Baru,3603332008,Gandaria,desa

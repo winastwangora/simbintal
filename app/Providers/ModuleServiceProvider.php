@@ -19,7 +19,9 @@ use App\Modules\Konten\Models\Menu;
 use App\Modules\Konten\Policies\KontenPolicy;
 use App\Modules\Konten\Policies\MediaPolicy;
 use App\Modules\Konten\Policies\MenuPolicy;
+use App\Modules\Wilayah\Console\ImporWilayahCommand;
 use App\Modules\Wilayah\Models\DesaKelurahan;
+use App\Modules\Wilayah\Models\ImporWilayah;
 use App\Modules\Wilayah\Models\Jadwal;
 use App\Modules\Wilayah\Models\Kecamatan;
 use App\Modules\Wilayah\Models\Kuota;
@@ -55,11 +57,11 @@ class ModuleServiceProvider extends ServiceProvider
         Gate::policy(Media::class, MediaPolicy::class);
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(ParameterAturan::class, ParameterAturanPolicy::class);
-        foreach ([Kecamatan::class, DesaKelurahan::class, TahunAnggaran::class, Kuota::class, NominalInsentif::class, Jadwal::class] as $master) {
+        foreach ([Kecamatan::class, DesaKelurahan::class, TahunAnggaran::class, Kuota::class, NominalInsentif::class, Jadwal::class, ImporWilayah::class] as $master) {
             Gate::policy($master, MasterDataPolicy::class);
         }
 
-        $this->commands([TerbitkanTerjadwal::class, BuatAdmin::class]);
+        $this->commands([TerbitkanTerjadwal::class, BuatAdmin::class, ImporWilayahCommand::class]);
 
         foreach (self::MODULES as $module) {
             $migrations = app_path("Modules/{$module}/Database/migrations");
