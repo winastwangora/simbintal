@@ -3,8 +3,8 @@
 @section('title', $judul.' | Bagian Kesra Kabupaten Tangerang')
 
 @section('content')
+@include('public.partials.kepala-halaman', ['judul' => $judul, 'keterangan' => $ringkas, 'jejak' => [[$judul, null]]])
 <div class="container-page py-12">
-    <h1 class="mb-4 text-3xl font-bold text-brand-900">{{ $judul }}</h1>
-    <p class="text-muted">{{ $ringkas }}</p>
+    <p class="kartu p-8 text-muted">Isi halaman ini sedang disiapkan oleh Bagian Kesra.</p>
 </div>
 @endsection

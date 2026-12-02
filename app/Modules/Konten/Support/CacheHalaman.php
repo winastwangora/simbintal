@@ -34,6 +34,17 @@ class CacheHalaman
         $query = $request->query();
         ksort($query);
 
-        return 'halaman:'.Cache::get(self::KUNCI_VERSI, '0').':'.sha1($request->path().'?'.http_build_query($query));
+        return 'halaman:'.Cache::get(self::KUNCI_VERSI, '0').':'.self::sidikAset().':'.sha1($request->path().'?'.http_build_query($query));
+    }
+
+    /**
+     * Sidik manifest Vite: build aset baru mengganti nama berkas CSS/JS, jadi halaman tersimpan yang
+     * menunjuk berkas lama harus ikut usang. Tanpa ini halaman dari cache tampil tanpa gaya setelah deploy.
+     */
+    public static function sidikAset(): string
+    {
+        $manifest = public_path('build/manifest.json');
+
+        return is_file($manifest) ? substr((string) md5_file($manifest), 0, 12) : '0';
     }
 }

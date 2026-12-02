@@ -1,38 +1,203 @@
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/inter';
 @import 'tailwindcss';
 
 @source '../../storage/framework/views/*.php';
 @source '../views/**/*.blade.php';
 
-/* Token desain. Warna placeholder sampai identitas visual Pemkab disetujui PPTK. */
+/*
+ * Sistem desain website publik Bagian Kesra.
+ * Warna placeholder (hijau dan emas) sampai identitas visual Pemkab disetujui PPTK.
+ * Seluruh pasangan teks/latar di bawah lolos kontras WCAG 2.2 AA (>= 4.5:1 untuk teks biasa).
+ */
 @theme {
-    --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    --font-display: 'Plus Jakarta Sans Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
     --color-brand-50: #eefaf3;
     --color-brand-100: #d5f2e0;
+    --color-brand-200: #a9e2c1;
     --color-brand-500: #1f9d5c;
     --color-brand-600: #17804a;
-    --color-brand-700: #14663c;
-    --color-brand-900: #0d3d25;
-    --color-gold-400: #e5b53d;
+    --color-brand-700: #14663c; /* 7.2:1 di atas putih */
+    --color-brand-800: #10502f;
+    --color-brand-900: #0d3d25; /* 11.6:1 di atas putih */
+    --color-brand-950: #072315;
+    --color-gold-100: #fbf1d6;
+    --color-gold-300: #f0cf73;
+    --color-gold-400: #e5b53d; /* hanya untuk latar/aksen; teks di atasnya brand-900 (7.4:1) */
     --color-gold-500: #c99a1f;
-    --color-ink: #1b2a22;
-    --color-muted: #55645b;
+    --color-cream: #fbf8f1;
+    --color-ink: #1b2a22; /* 14.8:1 di atas putih */
+    --color-muted: #4f5e55; /* 6.6:1 di atas putih, 6.2:1 di atas cream */
+
+    --radius-card: 1.25rem;
+    --shadow-card: 0 1px 2px rgb(13 61 37 / 0.06), 0 8px 24px -12px rgb(13 61 37 / 0.18);
+    --shadow-card-hover: 0 2px 4px rgb(13 61 37 / 0.08), 0 16px 32px -12px rgb(13 61 37 / 0.28);
 }
 
 @layer base {
-    html { scroll-behavior: smooth; }
-    body { @apply bg-white text-ink antialiased; }
-    :focus-visible { @apply outline-2 outline-offset-2 outline-brand-700; }
+    html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+        text-rendering: optimizeLegibility;
+    }
+
+    body {
+        @apply bg-white font-sans text-ink antialiased;
+        font-size: 1.0625rem; /* 17px: lebih nyaman dibaca di ponsel */
+        line-height: 1.65;
+    }
+
+    h1, h2, h3, h4 {
+        @apply font-display text-brand-900;
+        letter-spacing: -0.015em;
+        line-height: 1.2;
+        text-wrap: balance;
+    }
+
+    p {
+        text-wrap: pretty;
+    }
+
+    :focus-visible {
+        @apply rounded-sm outline-3 outline-offset-2 outline-gold-500;
+    }
+
+    /* Target sentuh minimal 44x44 px untuk tautan di navigasi dan tombol (WCAG 2.5.8). */
+    a, button, summary {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Tanpa JavaScript: menu ponsel selalu tampil dan tombolnya disembunyikan (navigasi tidak pernah hilang).
+       Harus di layer yang sama dengan preflight agar spesifisitas, bukan urutan layer, yang menentukan. */
+    @media (width < 80rem) {
+        .no-js #menu-ponsel[hidden] {
+            display: block !important;
+        }
+    }
+
+    .no-js [data-menu-tombol] {
+        display: none !important;
+    }
+
+    ::selection {
+        @apply bg-gold-300 text-brand-950;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
 }
 
 @layer components {
+    .container-page {
+        @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+    }
+
+    /* Tipografi fluid: tetap terbaca dari 320 px sampai layar lebar. */
+    .judul-hero {
+        @apply font-display font-extrabold text-brand-900;
+        font-size: clamp(2rem, 1.35rem + 3.2vw, 3.5rem);
+        line-height: 1.08;
+        letter-spacing: -0.025em;
+    }
+
+    .judul-bagian {
+        @apply font-display font-bold text-brand-900;
+        font-size: clamp(1.6rem, 1.25rem + 1.6vw, 2.35rem);
+    }
+
+    .label-bagian {
+        @apply inline-flex items-center gap-2 text-sm font-semibold tracking-wide text-brand-700 uppercase;
+    }
+
+    .teks-lead {
+        @apply text-muted;
+        font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+        line-height: 1.7;
+    }
+
     .btn-primary,
     .btn-outline,
+    .btn-gold,
+    .btn-ghost,
     .btn-disabled {
-        @apply inline-flex min-h-11 items-center justify-center rounded-lg px-5 py-2.5 text-sm font-semibold transition;
+        @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 text-base font-semibold transition-[background-color,box-shadow,transform,color] duration-200;
     }
-    .btn-primary { @apply bg-brand-700 text-white hover:bg-brand-900; }
-    .btn-outline { @apply border border-brand-700 text-brand-700 hover:bg-brand-50; }
-    .btn-disabled { @apply cursor-not-allowed bg-gray-100 text-gray-500; }
-    .container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+
+    .btn-primary {
+        @apply bg-brand-700 text-white shadow-sm hover:bg-brand-800 hover:shadow-md active:translate-y-px;
+    }
+
+    .btn-gold {
+        @apply bg-gold-400 text-brand-950 shadow-sm hover:bg-gold-300 hover:shadow-md active:translate-y-px;
+    }
+
+    .btn-outline {
+        @apply border-2 border-brand-700 bg-white text-brand-700 hover:bg-brand-50;
+    }
+
+    .btn-ghost {
+        @apply text-brand-800 hover:bg-brand-50;
+    }
+
+    .btn-disabled {
+        @apply cursor-not-allowed bg-gray-100 text-gray-600;
+    }
+
+    .kartu,
+    .kartu-interaktif {
+        @apply rounded-[var(--radius-card)] border border-brand-100 bg-white;
+        box-shadow: var(--shadow-card);
+    }
+
+    .kartu-interaktif {
+        @apply transition-[box-shadow,transform] duration-200 motion-safe:hover:-translate-y-0.5;
+    }
+
+    .kartu-interaktif:hover {
+        box-shadow: var(--shadow-card-hover);
+    }
+
+    .ikon-bulat {
+        @apply inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 ring-1 ring-brand-100;
+    }
+
+    /* Pola geometris bintang delapan (motif tradisional), sangat halus, murni dekoratif. */
+    .pola-geometris {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%2314663c' stroke-opacity='.09' stroke-width='1.2'%3E%3Cpath d='M32 6l7.5 18.5L58 32l-18.5 7.5L32 58l-7.5-18.5L6 32l18.5-7.5z'/%3E%3Cpath d='M13.6 13.6h36.8v36.8H13.6z' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E");
+        background-size: 64px 64px;
+    }
+
+    .pola-geometris-terang {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.08' stroke-width='1.2'%3E%3Cpath d='M32 6l7.5 18.5L58 32l-18.5 7.5L32 58l-7.5-18.5L6 32l18.5-7.5z'/%3E%3Cpath d='M13.6 13.6h36.8v36.8H13.6z' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E");
+        background-size: 64px 64px;
+    }
+
+    .prosa {
+        @apply space-y-4 text-ink;
+        max-width: 70ch;
+    }
+
+    .prosa a {
+        @apply font-medium text-brand-700 underline decoration-2 underline-offset-2 hover:text-brand-900;
+    }
+
+    .prosa h2 { @apply mt-8 text-2xl font-bold; }
+    .prosa h3 { @apply mt-6 text-xl font-semibold; }
+    .prosa ul { @apply ml-5 list-disc space-y-1; }
+    .prosa ol { @apply ml-5 list-decimal space-y-1; }
+    .prosa img { @apply h-auto max-w-full rounded-xl; }
+    .prosa blockquote { @apply border-l-4 border-gold-400 pl-4 text-muted italic; }
+    .prosa table { @apply w-full border-collapse text-sm; }
+    .prosa th, .prosa td { @apply border border-brand-100 px-3 py-2 text-left; }
 }

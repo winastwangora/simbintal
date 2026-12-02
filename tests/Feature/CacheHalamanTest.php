@@ -203,4 +203,23 @@ class CacheHalamanTest extends TestCase
         $this->get('/uji-formulir')->assertHeader('X-Cache', 'BYPASS');
         $this->get('/uji-formulir')->assertHeader('X-Cache', 'BYPASS');
     }
+
+    public function test_build_aset_baru_membatalkan_halaman_tersimpan(): void
+    {
+        $manifest = public_path('build/manifest.json');
+        $cadangan = is_file($manifest) ? file_get_contents($manifest) : null;
+        @mkdir(dirname($manifest), 0777, true);
+
+        try {
+            file_put_contents($manifest, '{"versi":1}');
+            $this->terbit();
+            $this->get('/berita');
+            $this->assertSame('HIT', $this->xcache('/berita'));
+
+            file_put_contents($manifest, '{"versi":2}');
+            $this->assertSame('MISS', $this->xcache('/berita'), 'aset baru: halaman lama tidak boleh disajikan');
+        } finally {
+            $cadangan === null ? @unlink($manifest) : file_put_contents($manifest, $cadangan);
+        }
+    }
 }

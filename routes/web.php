@@ -8,7 +8,7 @@ use App\Modules\Konten\Models\Konten;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    $berita = Konten::tayang()->whereIn('tipe', ['berita', 'artikel', 'pengumuman'])->latest('terbit_pada')->limit(3)->get();
+    $berita = Konten::tayang()->with('gambarUtama')->whereIn('tipe', ['berita', 'artikel', 'pengumuman'])->latest('terbit_pada')->limit(3)->get();
 
     return view('public.beranda', compact('berita'));
 })->middleware('cache.halaman')->name('beranda');
