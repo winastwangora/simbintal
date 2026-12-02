@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Modules\Akun\Console\BuatAdmin;
+use App\Modules\Akun\Listeners\CatatLoginTerakhir;
 use App\Modules\Akun\Policies\UserPolicy;
 use App\Modules\Konten\Console\TerbitkanTerjadwal;
 use App\Modules\Konten\Events\KontenDiterbitkan;
@@ -22,6 +23,7 @@ use App\Modules\Wilayah\Models\DesaKelurahan;
 use App\Modules\Wilayah\Models\Kecamatan;
 use App\Modules\Wilayah\Models\TahunAnggaran;
 use App\Modules\Wilayah\Policies\MasterDataPolicy;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
@@ -40,6 +42,8 @@ class ModuleServiceProvider extends ServiceProvider
             [KontenDiterbitkan::class, KontenDiturunkan::class, KontenDiubah::class, MenuDiubah::class, MediaDiubah::class],
             BersihkanCacheHalaman::class,
         );
+
+        Event::listen(Login::class, CatatLoginTerakhir::class);
 
         Gate::policy(Konten::class, KontenPolicy::class);
         Gate::policy(Menu::class, MenuPolicy::class);
