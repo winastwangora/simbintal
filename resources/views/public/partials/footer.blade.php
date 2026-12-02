@@ -1,4 +1,5 @@
 <footer class="pola-geometris-terang mt-auto bg-brand-950 text-brand-100">
+    <div class="pita-logo" aria-hidden="true"></div>
     <div class="container-page grid gap-10 py-14 md:grid-cols-12">
         <div class="md:col-span-5">
             <a href="{{ route('beranda') }}" class="inline-flex items-center gap-3 rounded-lg">

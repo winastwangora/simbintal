@@ -7,34 +7,39 @@
 
 /*
  * Sistem desain website publik Bagian Kesra.
- * Warna placeholder (hijau dan emas) sampai identitas visual Pemkab disetujui PPTK.
+ * Warna diturunkan dari lambang Kabupaten Tangerang: hijau #2cad42, kuning #fff100, cokelat #ac7732,
+ * merah #e62129, biru #006db8. Hijau digelapkan untuk teks agar kontras memenuhi WCAG.
  * Seluruh pasangan teks/latar di bawah lolos kontras WCAG 2.2 AA (>= 4.5:1 untuk teks biasa).
  */
 @theme {
     --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
     --font-display: 'Plus Jakarta Sans Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
-    --color-brand-50: #eefaf3;
-    --color-brand-100: #d5f2e0;
-    --color-brand-200: #a9e2c1;
-    --color-brand-300: #7dcf9f;
-    --color-brand-500: #1f9d5c;
-    --color-brand-600: #17804a;
-    --color-brand-700: #14663c; /* 7.2:1 di atas putih */
-    --color-brand-800: #10502f;
-    --color-brand-900: #0d3d25; /* 11.6:1 di atas putih */
-    --color-brand-950: #072315;
-    --color-gold-100: #fbf1d6;
-    --color-gold-300: #f0cf73;
-    --color-gold-400: #e5b53d; /* hanya untuk latar/aksen; teks di atasnya brand-900 (7.4:1) */
-    --color-gold-500: #c99a1f;
-    --color-cream: #fbf8f1;
-    --color-ink: #1b2a22; /* 14.8:1 di atas putih */
-    --color-muted: #4f5e55; /* 6.6:1 di atas putih, 6.2:1 di atas cream */
+    --color-brand-50: #effbf1;
+    --color-brand-100: #d6f5dc;
+    --color-brand-200: #aeeab8;
+    --color-brand-300: #75dc86;
+    --color-brand-500: #2cad42;
+    --color-brand-600: #238a35;
+    --color-brand-700: #1c6e2a; /* 6.3:1 di atas putih */
+    --color-brand-800: #165521;
+    --color-brand-900: #103f18; /* 12.0:1 di atas putih */
+    --color-brand-950: #09250e;
+    --color-gold-100: #fffcd6;
+    --color-gold-200: #fff9a8;
+    --color-gold-300: #fff56b;
+    --color-gold-400: #fff100; /* kuning logo: latar/aksen saja; teks di atasnya brand-900 (10.2:1) */
+    --color-gold-500: #ac7732; /* cokelat logo: ikon & garis (>= 3:1) */
+    --color-gold-600: #825a26; /* cokelat untuk teks (6.1:1) */
+    --color-merah: #e62129; /* merah logo: hanya dekoratif */
+    --color-biru: #006db8; /* biru logo (5.4:1) */
+    --color-cream: #fdfbf2;
+    --color-ink: #16251a; /* 15.6:1 di atas putih */
+    --color-muted: #4b5a50; /* 7.3:1 di atas putih, 7.0:1 di atas cream */
 
     --radius-card: 1.25rem;
-    --shadow-card: 0 1px 2px rgb(13 61 37 / 0.06), 0 8px 24px -12px rgb(13 61 37 / 0.18);
-    --shadow-card-hover: 0 2px 4px rgb(13 61 37 / 0.08), 0 16px 32px -12px rgb(13 61 37 / 0.28);
+    --shadow-card: 0 1px 2px rgb(16 63 24 / 0.06), 0 8px 24px -12px rgb(16 63 24 / 0.18);
+    --shadow-card-hover: 0 2px 4px rgb(16 63 24 / 0.08), 0 16px 32px -12px rgb(16 63 24 / 0.28);
 }
 
 @layer base {
@@ -173,9 +178,15 @@
         @apply inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 ring-1 ring-brand-100;
     }
 
+    /* Pita empat warna lambang (merah, hijau, kuning, biru). Dekoratif. */
+    .pita-logo {
+        height: 4px;
+        background: linear-gradient(90deg, var(--color-merah) 0 25%, var(--color-brand-500) 25% 50%, var(--color-gold-400) 50% 75%, var(--color-biru) 75% 100%);
+    }
+
     /* Pola geometris bintang delapan (motif tradisional), sangat halus, murni dekoratif. */
     .pola-geometris {
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%2314663c' stroke-opacity='.09' stroke-width='1.2'%3E%3Cpath d='M32 6l7.5 18.5L58 32l-18.5 7.5L32 58l-7.5-18.5L6 32l18.5-7.5z'/%3E%3Cpath d='M13.6 13.6h36.8v36.8H13.6z' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E");
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%231c6e2a' stroke-opacity='.09' stroke-width='1.2'%3E%3Cpath d='M32 6l7.5 18.5L58 32l-18.5 7.5L32 58l-7.5-18.5L6 32l18.5-7.5z'/%3E%3Cpath d='M13.6 13.6h36.8v36.8H13.6z' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E");
         background-size: 64px 64px;
     }
 
@@ -278,8 +289,8 @@
 }
 
 @keyframes hero-denyut {
-    0% { box-shadow: 0 0 0 0 rgb(229 181 61 / 0.55); }
-    70%, 100% { box-shadow: 0 0 0 10px rgb(229 181 61 / 0); }
+    0% { box-shadow: 0 0 0 0 rgb(255 241 0 / 0.55); }
+    70%, 100% { box-shadow: 0 0 0 10px rgb(255 241 0 / 0); }
 }
 
 @keyframes hero-putar {

@@ -42,9 +42,9 @@
             </p>
             <h1 id="judul-hero" class="judul-hero mt-4">
                 Insentif Guru Ngaji dan Petugas Pemulasaran Jenazah,
-                <span class="relative whitespace-nowrap text-brand-700">
+                <span class="relative z-0 whitespace-nowrap text-brand-700">
                     kini serba daring
-                    <svg aria-hidden="true" viewBox="0 0 220 12" class="absolute -bottom-2 left-0 h-3 w-full text-gold-400" preserveAspectRatio="none"><path d="M2 9c40-6 120-8 216-3" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>
+                    <svg aria-hidden="true" viewBox="0 0 220 20" class="absolute -bottom-1 left-[-2%] -z-10 h-[0.55em] w-[104%] text-gold-400" preserveAspectRatio="none"><path d="M3 12c45-8 140-10 214-4l-2 9C140 12 50 14 5 19z" fill="currentColor"/></svg>
                 </span>
             </h1>
             <p class="teks-lead mt-6 max-w-xl">
@@ -175,7 +175,7 @@
                 <li class="flex items-center gap-4 p-4">
                     <span class="ikon-bulat size-11"><x-dynamic-component :component="$ikon" class="size-6" aria-hidden="true" /></span>
                     <span class="font-medium">{{ $nama }}</span>
-                    <x-heroicon-s-check-circle class="ml-auto size-6 shrink-0 text-brand-500" aria-hidden="true" />
+                    <x-heroicon-s-check-circle class="ml-auto size-6 shrink-0 text-brand-600" aria-hidden="true" />
                 </li>
             @endforeach
         </ul>
