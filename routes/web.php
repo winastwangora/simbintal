@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Konten\Http\Controllers\KontenPublikController;
+use App\Modules\Konten\Http\Controllers\SitemapController;
 use App\Modules\Konten\Models\Konten;
 use Illuminate\Support\Facades\Route;
 
@@ -25,3 +26,6 @@ foreach (['berita', 'agenda', 'galeri', 'unduhan'] as $bagian) {
 }
 
 Route::get('/cari', [KontenPublikController::class, 'cari'])->name('cari');
+
+Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
