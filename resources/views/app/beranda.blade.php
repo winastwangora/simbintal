@@ -35,7 +35,7 @@
         @elseif ($user->status === \App\Modules\Akun\Enums\StatusAkun::PerluPerbaikan)
             <div role="alert" class="flex items-start gap-3 rounded-xl border-2 border-red-700 bg-red-50 p-4">
                 <x-heroicon-s-exclamation-triangle class="mt-0.5 size-6 shrink-0 text-red-800" aria-hidden="true" />
-                <div><p class="font-semibold text-red-900">Akun perlu diperbaiki</p><p class="text-sm text-red-900">Periksa catatan operator desa/kelurahan, lalu perbarui data Anda.</p></div>
+                <div><p class="font-semibold text-red-900">Akun perlu diperbaiki</p><p class="text-sm text-red-900">Periksa catatan operator desa/kelurahan, lalu perbarui data Anda.</p><a href="{{ route('app.akun.perbaiki') }}" class="btn-primary mt-3">Perbaiki akun</a></div>
             </div>
         @elseif ($user->status === \App\Modules\Akun\Enums\StatusAkun::Terverifikasi)
             <div role="status" class="flex items-start gap-3 rounded-xl border-2 border-brand-600 bg-brand-50 p-4">
@@ -47,6 +47,12 @@
     </div>
 @else
     <div class="mt-6 grid gap-4 sm:grid-cols-2">
+        @can('verifikasi-akun-pemohon')
+            <a href="{{ route('app.verifikasi-akun') }}" class="kartu-interaktif flex items-center gap-4 p-5">
+                <span class="ikon-bulat"><x-heroicon-o-identification class="size-6" aria-hidden="true" /></span>
+                <span><span class="block font-display text-lg font-bold text-brand-900">Verifikasi akun pemohon</span><span class="text-sm text-muted">{{ $menunggu }} akun menunggu pemeriksaan</span></span>
+            </a>
+        @endcan
         @if ($user->hasRole('admin_kesra'))
             <a href="{{ url('/admin') }}" class="kartu-interaktif flex items-center gap-4 p-5">
                 <span class="ikon-bulat"><x-heroicon-o-cog-6-tooth class="size-6" aria-hidden="true" /></span>

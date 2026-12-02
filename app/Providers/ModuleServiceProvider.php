@@ -5,9 +5,12 @@ namespace App\Providers;
 use App\Models\User;
 use App\Modules\Akun\Console\BersihkanOtp;
 use App\Modules\Akun\Console\BuatAdmin;
+use App\Modules\Akun\Console\PengingatVerifikasiAkunCommand;
 use App\Modules\Akun\Contracts\OtpChannel;
 use App\Modules\Akun\Listeners\CatatLoginTerakhir;
+use App\Modules\Akun\Models\Pemohon;
 use App\Modules\Akun\Otp\OtpSurel;
+use App\Modules\Akun\Policies\PemohonPolicy;
 use App\Modules\Akun\Policies\UserPolicy;
 use App\Modules\Konten\Console\TerbitkanTerjadwal;
 use App\Modules\Konten\Events\KontenDiterbitkan;
@@ -65,12 +68,13 @@ class ModuleServiceProvider extends ServiceProvider
         Gate::policy(Menu::class, MenuPolicy::class);
         Gate::policy(Media::class, MediaPolicy::class);
         Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(Pemohon::class, PemohonPolicy::class);
         Gate::policy(ParameterAturan::class, ParameterAturanPolicy::class);
         foreach ([Kecamatan::class, DesaKelurahan::class, TahunAnggaran::class, Kuota::class, NominalInsentif::class, Jadwal::class, ImporWilayah::class] as $master) {
             Gate::policy($master, MasterDataPolicy::class);
         }
 
-        $this->commands([TerbitkanTerjadwal::class, BuatAdmin::class, BersihkanOtp::class, ImporWilayahCommand::class]);
+        $this->commands([TerbitkanTerjadwal::class, BuatAdmin::class, BersihkanOtp::class, PengingatVerifikasiAkunCommand::class, ImporWilayahCommand::class]);
 
         foreach (self::MODULES as $module) {
             $migrations = app_path("Modules/{$module}/Database/migrations");

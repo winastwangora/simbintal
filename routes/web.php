@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Akun\Http\Controllers\AktivasiController;
+use App\Modules\Akun\Http\Controllers\BerkasKtpController;
 use App\Modules\Akun\Http\Controllers\MasukController;
 use App\Modules\Akun\Http\Controllers\PendaftaranController;
 use App\Modules\Akun\Http\Controllers\VerifikasiOtpController;
@@ -60,3 +61,6 @@ Route::middleware('guest')->group(function () {
     Route::post('/verifikasi/kirim-ulang', [VerifikasiOtpController::class, 'kirimUlang'])->name('verifikasi.ulang');
 });
 Route::post('/keluar', [MasukController::class, 'keluar'])->middleware('auth')->name('keluar');
+
+// SEC-05: foto KTP lewat tautan bertanda tangan (5 menit) dan sesi berwenang.
+Route::get('/berkas/ktp/{pemohon}', BerkasKtpController::class)->middleware(['auth', 'signed'])->name('berkas.ktp');
