@@ -2,7 +2,7 @@
 
 namespace App\Modules\Konten\Models;
 
-use App\Modules\Konten\Support\MenuPublik;
+use App\Modules\Konten\Events\MenuDiubah;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -23,7 +23,7 @@ class Menu extends Model
 
     protected static function booted(): void
     {
-        $lupa = fn () => MenuPublik::lupakan();
+        $lupa = fn () => event(new MenuDiubah);
         static::saved($lupa);
         static::deleted($lupa);
     }

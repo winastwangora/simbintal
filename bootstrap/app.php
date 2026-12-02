@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\CacheHalamanPublik;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -13,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->alias(['cache.halaman' => CacheHalamanPublik::class]);
+
         $middleware->web(append: [
             SecurityHeaders::class,
         ]);

@@ -4,6 +4,7 @@ namespace App\Modules\Konten\Models;
 
 use App\Modules\Konten\Enums\StatusKonten;
 use App\Modules\Konten\Enums\TipeKonten;
+use App\Modules\Konten\Events\KontenDiubah;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -37,6 +38,13 @@ class Konten extends Model
     protected $table = 'konten';
 
     protected $guarded = [];
+
+    protected static function booted(): void
+    {
+        $segarkan = fn () => event(new KontenDiubah);
+        static::deleted($segarkan);
+        static::restored($segarkan);
+    }
 
     /** @return list<string> */
     public function uniqueIds(): array

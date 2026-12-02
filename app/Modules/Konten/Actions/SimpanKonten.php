@@ -3,6 +3,7 @@
 namespace App\Modules\Konten\Actions;
 
 use App\Modules\Konten\Enums\StatusKonten;
+use App\Modules\Konten\Events\KontenDiubah;
 use App\Modules\Konten\Models\Konten;
 use App\Modules\Konten\Support\SanitasiHtml;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +16,7 @@ class SimpanKonten
      */
     public function jalankan(array $data, ?Konten $konten = null, ?int $penggunaId = null): Konten
     {
-        return DB::transaction(function () use ($data, $konten, $penggunaId) {
+        $hasil = DB::transaction(function () use ($data, $konten, $penggunaId) {
             $isi = SanitasiHtml::bersihkan($data['isi'] ?? null);
 
             $atribut = [
@@ -47,6 +48,13 @@ class SimpanKonten
 
             return $konten;
         });
+
+        // Perubahan pada konten yang sudah tayang harus tampil segera.
+        if (in_array($hasil->status, [StatusKonten::Terbit, StatusKonten::Terjadwal], true)) {
+            event(new KontenDiubah);
+        }
+
+        return $hasil;
     }
 
     private function slugUnik(string $sumber): string

@@ -3,6 +3,8 @@
 namespace App\Modules\Konten\Actions;
 
 use App\Modules\Konten\Enums\StatusKonten;
+use App\Modules\Konten\Events\KontenDiterbitkan;
+use App\Modules\Konten\Events\KontenDiturunkan;
 use App\Modules\Konten\Models\Konten;
 use DomainException;
 use Illuminate\Support\Carbon;
@@ -47,15 +49,21 @@ class UbahStatusKonten
     /** Dipanggil command terjadwal tiap menit (CMS-02). */
     public function terbitkanTerjadwal(): int
     {
-        return Konten::where('status', StatusKonten::Terjadwal->value)
+        $jumlah = Konten::where('status', StatusKonten::Terjadwal->value)
             ->where('terbit_pada', '<=', now())
             ->update(['status' => StatusKonten::Terbit->value]);
+
+        if ($jumlah > 0) {
+            event(new KontenDiterbitkan);
+        }
+
+        return $jumlah;
     }
 
     /** @param  array<string, mixed>  $tambahan */
     private function pindah(Konten $konten, StatusKonten $ke, array $tambahan = []): Konten
     {
-        return DB::transaction(function () use ($konten, $ke, $tambahan) {
+        $hasil = DB::transaction(function () use ($konten, $ke, $tambahan) {
             $konten = Konten::whereKey($konten->getKey())->lockForUpdate()->firstOrFail();
 
             if (! in_array($ke->value, self::TRANSISI[$konten->status->value], true)) {
@@ -66,5 +74,14 @@ class UbahStatusKonten
 
             return $konten;
         });
+
+        // Setelah commit agar cache tidak diisi ulang dengan data lama.
+        match ($ke) {
+            StatusKonten::Terbit, StatusKonten::Terjadwal => event(new KontenDiterbitkan),
+            StatusKonten::Turun, StatusKonten::Arsip => event(new KontenDiturunkan),
+            default => null,
+        };
+
+        return $hasil;
     }
 }

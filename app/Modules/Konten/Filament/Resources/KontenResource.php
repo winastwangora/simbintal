@@ -9,6 +9,7 @@ use App\Modules\Konten\Filament\Resources\KontenResource\Pages\CreateKonten;
 use App\Modules\Konten\Filament\Resources\KontenResource\Pages\EditKonten;
 use App\Modules\Konten\Filament\Resources\KontenResource\Pages\ListKonten;
 use App\Modules\Konten\Filament\Resources\KontenResource\RelationManagers\VersiRelationManager;
+use App\Modules\Konten\Http\Controllers\PratinjauController;
 use App\Modules\Konten\Models\Konten;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -32,6 +33,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\URL;
 
 class KontenResource extends Resource
 {
@@ -101,6 +103,7 @@ class KontenResource extends Resource
             ])
             ->recordActions([
                 EditAction::make(),
+                self::aksiPratinjau(),
                 self::aksiAjukan(),
                 self::aksiTerbitkan(),
                 self::aksiTurunkan(),
@@ -111,6 +114,16 @@ class KontenResource extends Resource
                     RestoreBulkAction::make(),
                 ]),
             ]);
+    }
+
+    public static function aksiPratinjau(): Action
+    {
+        return Action::make('pratinjau')
+            ->label('Pratinjau')
+            ->icon(Heroicon::OutlinedEye)
+            ->authorize('view')
+            ->url(fn (Konten $record) => URL::temporarySignedRoute('pratinjau', now()->addMinutes(PratinjauController::MENIT), ['konten' => $record->ulid]))
+            ->openUrlInNewTab();
     }
 
     public static function aksiAjukan(): Action

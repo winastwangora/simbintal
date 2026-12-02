@@ -2,6 +2,7 @@
 
 namespace App\Modules\Konten\Models;
 
+use App\Modules\Konten\Events\MediaDiubah;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
@@ -27,6 +28,13 @@ class Media extends Model
     protected $table = 'media';
 
     protected $guarded = [];
+
+    protected static function booted(): void
+    {
+        $segarkan = fn () => event(new MediaDiubah);
+        static::saved($segarkan);
+        static::deleted($segarkan);
+    }
 
     /** @return list<string> */
     public function uniqueIds(): array

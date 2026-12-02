@@ -9,6 +9,11 @@ return [
         'alur_terbit' => env('CMS_ALUR_TERBIT', 'dua_tingkat'),
     ],
 
+    'cache_halaman' => [
+        'aktif' => (bool) env('CACHE_HALAMAN', true),
+        'ttl' => (int) env('CACHE_HALAMAN_TTL', 600),
+    ],
+
     'media' => [
         'disk' => env('MEDIA_DISK', 'public'),
         // Lebar varian WebP yang dibuat (px); tidak pernah memperbesar gambar.

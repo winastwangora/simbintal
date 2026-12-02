@@ -4,12 +4,19 @@ namespace App\Providers;
 
 use App\Modules\Akun\Console\BuatAdmin;
 use App\Modules\Konten\Console\TerbitkanTerjadwal;
+use App\Modules\Konten\Events\KontenDiterbitkan;
+use App\Modules\Konten\Events\KontenDiturunkan;
+use App\Modules\Konten\Events\KontenDiubah;
+use App\Modules\Konten\Events\MediaDiubah;
+use App\Modules\Konten\Events\MenuDiubah;
+use App\Modules\Konten\Listeners\BersihkanCacheHalaman;
 use App\Modules\Konten\Models\Konten;
 use App\Modules\Konten\Models\Media;
 use App\Modules\Konten\Models\Menu;
 use App\Modules\Konten\Policies\KontenPolicy;
 use App\Modules\Konten\Policies\MediaPolicy;
 use App\Modules\Konten\Policies\MenuPolicy;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -23,6 +30,11 @@ class ModuleServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Event::listen(
+            [KontenDiterbitkan::class, KontenDiturunkan::class, KontenDiubah::class, MenuDiubah::class, MediaDiubah::class],
+            BersihkanCacheHalaman::class,
+        );
+
         Gate::policy(Konten::class, KontenPolicy::class);
         Gate::policy(Menu::class, MenuPolicy::class);
         Gate::policy(Media::class, MediaPolicy::class);

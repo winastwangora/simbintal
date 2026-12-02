@@ -17,6 +17,7 @@ class EditKonten extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            KontenResource::aksiPratinjau(),
             KontenResource::aksiAjukan(),
             KontenResource::aksiTerbitkan(),
             KontenResource::aksiTurunkan(),

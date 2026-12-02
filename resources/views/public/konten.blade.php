@@ -7,7 +7,14 @@
     @section('og_image', $konten->gambarUtama->url(1200))
 @endif
 
+@isset($pratinjau)
+    @push('head')<meta name="robots" content="noindex, nofollow">@endpush
+@endisset
+
 @section('content')
+@isset($pratinjau)
+<div role="status" class="bg-gold-400 px-4 py-2 text-center text-sm font-semibold text-brand-900">Pratinjau. Status: {{ $konten->status->label() }}. Belum tentu tampil di website.</div>
+@endisset
 <article class="container-page max-w-3xl py-12">
     <h1 class="mb-2 text-3xl font-bold text-brand-900">{{ $konten->judul }}</h1>
     @if ($konten->terbit_pada)<p class="mb-6 text-sm text-muted">{{ $konten->terbit_pada->translatedFormat('j F Y') }}</p>@endif
