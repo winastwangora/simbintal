@@ -16,6 +16,10 @@ use App\Modules\Konten\Models\Menu;
 use App\Modules\Konten\Policies\KontenPolicy;
 use App\Modules\Konten\Policies\MediaPolicy;
 use App\Modules\Konten\Policies\MenuPolicy;
+use App\Modules\Wilayah\Models\DesaKelurahan;
+use App\Modules\Wilayah\Models\Kecamatan;
+use App\Modules\Wilayah\Models\TahunAnggaran;
+use App\Modules\Wilayah\Policies\MasterDataPolicy;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
@@ -38,6 +42,9 @@ class ModuleServiceProvider extends ServiceProvider
         Gate::policy(Konten::class, KontenPolicy::class);
         Gate::policy(Menu::class, MenuPolicy::class);
         Gate::policy(Media::class, MediaPolicy::class);
+        foreach ([Kecamatan::class, DesaKelurahan::class, TahunAnggaran::class] as $master) {
+            Gate::policy($master, MasterDataPolicy::class);
+        }
 
         $this->commands([TerbitkanTerjadwal::class, BuatAdmin::class]);
 
