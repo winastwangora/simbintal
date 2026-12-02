@@ -1,0 +1,40 @@
+<?php
+
+namespace Tests\Feature;
+
+use Tests\TestCase;
+
+class WebPublikTest extends TestCase
+{
+    public function test_halaman_publik_tampil(): void
+    {
+        foreach (['/', '/profil', '/program', '/layanan', '/berita', '/agenda', '/galeri', '/unduhan'] as $url) {
+            $this->get($url)->assertOk();
+        }
+    }
+
+    public function test_beranda_memuat_meta_dan_bahasa_indonesia(): void
+    {
+        $this->get('/')
+            ->assertSee('<html lang="id"', false)
+            ->assertSee('og:title', false)
+            ->assertSee('Insentif Guru Ngaji');
+    }
+
+    public function test_tombol_pendaftaran_mengikuti_flag(): void
+    {
+        config(['simbintal.pendaftaran_aktif' => false]);
+        $this->get('/')->assertSee('Pendaftaran segera dibuka')->assertDontSee('Daftar SIMBINTAL');
+
+        config(['simbintal.pendaftaran_aktif' => true]);
+        $this->get('/')->assertSee('Daftar SIMBINTAL');
+    }
+
+    public function test_header_keamanan_terpasang(): void
+    {
+        $this->get('/')
+            ->assertHeader('X-Frame-Options', 'DENY')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    }
+}
