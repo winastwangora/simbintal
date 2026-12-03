@@ -2,6 +2,7 @@
 
 namespace App\Modules\Validasi\Jobs;
 
+use App\Modules\Nominatif\Models\DaftarNominatif;
 use App\Modules\Usulan\Enums\StatusUsulan;
 use App\Modules\Usulan\Models\Usulan;
 use App\Modules\Validasi\Enums\TahapValidasi;
@@ -58,6 +59,8 @@ class ValidasiMassal implements ShouldQueue
             Cache::put($kunci, ['total' => $total, 'selesai' => $selesai, 'status' => 'berjalan'], 3600);
         });
 
+        // VKB-04: kunci nominatif membutuhkan validasi massal yang lebih baru daripada perubahan usulan terakhir.
+        DaftarNominatif::updateOrCreate(['tahun_anggaran_id' => $this->tahunAnggaranId, 'program' => $this->program], ['validasi_massal_pada' => now()]);
         Cache::put($kunci, ['total' => $total, 'selesai' => $selesai, 'status' => 'selesai'], 3600);
     }
 

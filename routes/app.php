@@ -6,6 +6,7 @@ use App\Modules\Akun\Http\Controllers\PerbaikiAkunController;
 use App\Modules\Akun\Http\Controllers\VerifikasiAkunController;
 use App\Modules\Usulan\Http\Controllers\UsulanController;
 use App\Modules\Verifikasi\Http\Controllers\VerifikasiDesaController;
+use App\Modules\Verifikasi\Http\Controllers\VerifikasiKabupatenController;
 use App\Modules\Verifikasi\Http\Controllers\VerifikasiKecamatanController;
 use Illuminate\Support\Facades\Route;
 
@@ -46,6 +47,21 @@ Route::middleware(['auth', 'dua.faktor'])->group(function () {
         Route::get('/{usulan}', [VerifikasiKecamatanController::class, 'tampil'])->name('app.verifikasi-kecamatan.tampil');
         Route::post('/{usulan}/putuskan', [VerifikasiKecamatanController::class, 'putuskan'])->name('app.verifikasi-kecamatan.putuskan');
         Route::post('/{usulan}/rekomendasi', [VerifikasiKecamatanController::class, 'rekomendasi'])->name('app.verifikasi-kecamatan.rekomendasi');
+    });
+
+    // E10: validasi kabupaten (Admin Kesra), persetujuan MUI Kabupaten, validasi massal, kunci nominatif.
+    Route::prefix('verifikasi-kabupaten')->group(function () {
+        Route::get('/', [VerifikasiKabupatenController::class, 'index'])->name('app.verifikasi-kabupaten');
+        Route::post('/massal', [VerifikasiKabupatenController::class, 'setujuiMassal'])->name('app.verifikasi-kabupaten.massal');
+        Route::get('/nominatif/{program}', [VerifikasiKabupatenController::class, 'nominatif'])->name('app.verifikasi-kabupaten.nominatif');
+        Route::get('/nominatif/{program}/progres', [VerifikasiKabupatenController::class, 'progres'])->name('app.verifikasi-kabupaten.progres');
+        Route::post('/nominatif/{program}/validasi-massal', [VerifikasiKabupatenController::class, 'jalankanValidasiMassal'])->name('app.verifikasi-kabupaten.validasi-massal');
+        Route::post('/nominatif/{program}/kunci', [VerifikasiKabupatenController::class, 'kunci'])->name('app.verifikasi-kabupaten.kunci');
+        Route::post('/nominatif/{program}/buka-kunci', [VerifikasiKabupatenController::class, 'bukaKunci'])->name('app.verifikasi-kabupaten.buka-kunci');
+        Route::get('/{usulan}', [VerifikasiKabupatenController::class, 'tampil'])->name('app.verifikasi-kabupaten.tampil');
+        Route::post('/{usulan}/putuskan', [VerifikasiKabupatenController::class, 'putuskan'])->name('app.verifikasi-kabupaten.putuskan');
+        Route::post('/{usulan}/mui', [VerifikasiKabupatenController::class, 'setujuiMui'])->name('app.verifikasi-kabupaten.mui');
+        Route::post('/{usulan}/klarifikasi', [VerifikasiKabupatenController::class, 'klarifikasi'])->name('app.verifikasi-kabupaten.klarifikasi');
     });
 
     // Pemohon memperbaiki akun yang ditandai perlu_perbaikan.
