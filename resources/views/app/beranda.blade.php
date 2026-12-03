@@ -76,6 +76,18 @@
                 <span><span class="block font-display text-lg font-bold text-brand-900">Validasi kabupaten</span><span class="text-sm text-muted">Validasi, persetujuan MUI, daftar nominatif</span></span>
             </a>
         @endif
+        @can('lihat-laporan')
+            <a href="{{ route('app.laporan') }}" class="kartu-interaktif flex items-center gap-4 p-5">
+                <span class="ikon-bulat"><x-heroicon-o-chart-bar class="size-6" aria-hidden="true" /></span>
+                <span><span class="block font-display text-lg font-bold text-brand-900">Laporan</span><span class="text-sm text-muted">Rekap usulan dan ekspor</span></span>
+            </a>
+        @endcan
+        @can('lihat-dasbor-pimpinan')
+            <a href="{{ route('app.dasbor') }}" class="kartu-interaktif flex items-center gap-4 p-5">
+                <span class="ikon-bulat"><x-heroicon-o-presentation-chart-line class="size-6" aria-hidden="true" /></span>
+                <span><span class="block font-display text-lg font-bold text-brand-900">Dasbor pimpinan</span><span class="text-sm text-muted">Ringkasan seluruh kabupaten</span></span>
+            </a>
+        @endcan
         @if ($user->hasRole('admin_kesra'))
             <a href="{{ url('/admin') }}" class="kartu-interaktif flex items-center gap-4 p-5">
                 <span class="ikon-bulat"><x-heroicon-o-cog-6-tooth class="size-6" aria-hidden="true" /></span>

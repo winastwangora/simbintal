@@ -4,6 +4,7 @@ use App\Modules\Akun\Http\Controllers\BerandaAppController;
 use App\Modules\Akun\Http\Controllers\DuaFaktorController;
 use App\Modules\Akun\Http\Controllers\PerbaikiAkunController;
 use App\Modules\Akun\Http\Controllers\VerifikasiAkunController;
+use App\Modules\Laporan\Http\Controllers\LaporanController;
 use App\Modules\Notifikasi\Http\Controllers\NotifikasiController;
 use App\Modules\Sk\Http\Controllers\SkController;
 use App\Modules\Usulan\Http\Controllers\UsulanController;
@@ -50,6 +51,11 @@ Route::middleware(['auth', 'dua.faktor'])->group(function () {
         Route::post('/{usulan}/putuskan', [VerifikasiKecamatanController::class, 'putuskan'])->name('app.verifikasi-kecamatan.putuskan');
         Route::post('/{usulan}/rekomendasi', [VerifikasiKecamatanController::class, 'rekomendasi'])->name('app.verifikasi-kecamatan.rekomendasi');
     });
+
+    // E12: laporan rekap, dasbor pimpinan, ekspor (otorisasi di controller dan Action).
+    Route::get('/laporan', [LaporanController::class, 'index'])->name('app.laporan');
+    Route::post('/laporan/ekspor', [LaporanController::class, 'ekspor'])->name('app.laporan.ekspor');
+    Route::get('/dasbor', [LaporanController::class, 'dasbor'])->name('app.dasbor');
 
     // E12: pemberitahuan dalam aplikasi (lonceng).
     Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('app.notifikasi');
