@@ -27,6 +27,7 @@ use App\Modules\Konten\Models\Menu;
 use App\Modules\Konten\Policies\KontenPolicy;
 use App\Modules\Konten\Policies\MediaPolicy;
 use App\Modules\Konten\Policies\MenuPolicy;
+use App\Modules\Nominatif\Console\BuatTokenApi;
 use App\Modules\Notifikasi\Listeners\PemberitahuanPetugas;
 use App\Modules\Usulan\Events\StatusUsulanBerubah;
 use App\Modules\Usulan\Listeners\CatatStatusUsulan;
@@ -41,7 +42,9 @@ use App\Modules\Wilayah\Models\ParameterAturan;
 use App\Modules\Wilayah\Models\TahunAnggaran;
 use App\Modules\Wilayah\Policies\MasterDataPolicy;
 use App\Modules\Wilayah\Policies\ParameterAturanPolicy;
+use Dedoc\Scramble\Scramble;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
@@ -70,6 +73,11 @@ class ModuleServiceProvider extends ServiceProvider
         Event::listen(Login::class, CatatLoginTerakhir::class);
         Event::listen(StatusUsulanBerubah::class, CatatStatusUsulan::class);
         Event::listen(StatusUsulanBerubah::class, PemberitahuanPetugas::class);
+        // US-12.5: dokumentasi API di /api/docs hanya untuk Admin Kesra yang masuk.
+        Gate::define('viewApiDocs', fn (?User $user) => $user?->hasRole('admin_kesra') === true);
+        Scramble::configure()->routes(fn (Route $route) => str_starts_with($route->uri(), 'api/v1'));
+        Scramble::registerUiRoute('api/docs');
+        Scramble::registerJsonSpecificationRoute('api/docs.json');
         Gate::policy(AuditLog::class, AuditLogPolicy::class);
 
         Gate::policy(Konten::class, KontenPolicy::class);
@@ -82,7 +90,7 @@ class ModuleServiceProvider extends ServiceProvider
             Gate::policy($master, MasterDataPolicy::class);
         }
 
-        $this->commands([TerbitkanTerjadwal::class, BuatAdmin::class, BersihkanOtp::class, PengingatVerifikasiAkunCommand::class, ImporWilayahCommand::class]);
+        $this->commands([TerbitkanTerjadwal::class, BuatAdmin::class, BersihkanOtp::class, PengingatVerifikasiAkunCommand::class, ImporWilayahCommand::class, BuatTokenApi::class]);
 
         foreach (self::MODULES as $module) {
             $migrations = app_path("Modules/{$module}/Database/migrations");
