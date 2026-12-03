@@ -5,6 +5,7 @@ use App\Modules\Akun\Http\Controllers\DuaFaktorController;
 use App\Modules\Akun\Http\Controllers\PerbaikiAkunController;
 use App\Modules\Akun\Http\Controllers\VerifikasiAkunController;
 use App\Modules\Usulan\Http\Controllers\UsulanController;
+use App\Modules\Verifikasi\Http\Controllers\VerifikasiDesaController;
 use Illuminate\Support\Facades\Route;
 
 // Prefix /app dan middleware 'web' dipasang di bootstrap/app.php.
@@ -19,6 +20,19 @@ Route::middleware(['auth', 'dua.faktor'])->group(function () {
         Route::get('/', [VerifikasiAkunController::class, 'index'])->name('app.verifikasi-akun');
         Route::get('/{pemohon}', [VerifikasiAkunController::class, 'tampil'])->name('app.verifikasi-akun.tampil');
         Route::post('/{pemohon}', [VerifikasiAkunController::class, 'putuskan'])->name('app.verifikasi-akun.putuskan');
+    });
+
+    // E8: verifikasi desa/kelurahan (pilih sesuai kuota, surat pengantar, ajukan).
+    Route::middleware('can:verifikasi-desa')->prefix('verifikasi-desa')->group(function () {
+        Route::get('/', [VerifikasiDesaController::class, 'index'])->name('app.verifikasi-desa');
+        Route::get('/surat/{program}', [VerifikasiDesaController::class, 'surat'])->name('app.verifikasi-desa.surat');
+        Route::post('/surat/{program}/buat', [VerifikasiDesaController::class, 'buatSurat'])->name('app.verifikasi-desa.surat.buat');
+        Route::post('/surat/{program}/unggah', [VerifikasiDesaController::class, 'unggahSurat'])->name('app.verifikasi-desa.surat.unggah');
+        Route::post('/surat/{program}/ajukan', [VerifikasiDesaController::class, 'ajukan'])->name('app.verifikasi-desa.ajukan');
+        Route::post('/surat/{program}/tutup', [VerifikasiDesaController::class, 'tutup'])->name('app.verifikasi-desa.tutup');
+        Route::get('/{usulan}', [VerifikasiDesaController::class, 'tampil'])->name('app.verifikasi-desa.tampil');
+        Route::post('/{usulan}/pilih', [VerifikasiDesaController::class, 'pilih'])->name('app.verifikasi-desa.pilih');
+        Route::post('/{usulan}/batal', [VerifikasiDesaController::class, 'batalPilih'])->name('app.verifikasi-desa.batal');
     });
 
     // Pemohon memperbaiki akun yang ditandai perlu_perbaikan.

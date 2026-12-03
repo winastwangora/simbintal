@@ -58,6 +58,12 @@
                 <span><span class="block font-display text-lg font-bold text-brand-900">Verifikasi akun pemohon</span><span class="text-sm text-muted">{{ $menunggu }} akun menunggu pemeriksaan</span></span>
             </a>
         @endcan
+        @can('verifikasi-desa')
+            <a href="{{ route('app.verifikasi-desa') }}" class="kartu-interaktif flex items-center gap-4 p-5">
+                <span class="ikon-bulat"><x-heroicon-o-clipboard-document-check class="size-6" aria-hidden="true" /></span>
+                <span><span class="block font-display text-lg font-bold text-brand-900">Verifikasi usulan</span><span class="text-sm text-muted">Pilih sesuai kuota, surat pengantar, ajukan</span></span>
+            </a>
+        @endcan
         @if ($user->hasRole('admin_kesra'))
             <a href="{{ url('/admin') }}" class="kartu-interaktif flex items-center gap-4 p-5">
                 <span class="ikon-bulat"><x-heroicon-o-cog-6-tooth class="size-6" aria-hidden="true" /></span>
