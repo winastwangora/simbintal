@@ -12,6 +12,8 @@ use App\Modules\Akun\Models\Pemohon;
 use App\Modules\Akun\Otp\OtpSurel;
 use App\Modules\Akun\Policies\PemohonPolicy;
 use App\Modules\Akun\Policies\UserPolicy;
+use App\Modules\Audit\Models\AuditLog;
+use App\Modules\Audit\Policies\AuditLogPolicy;
 use App\Modules\Konten\Console\TerbitkanTerjadwal;
 use App\Modules\Konten\Events\KontenDiterbitkan;
 use App\Modules\Konten\Events\KontenDiturunkan;
@@ -25,6 +27,7 @@ use App\Modules\Konten\Models\Menu;
 use App\Modules\Konten\Policies\KontenPolicy;
 use App\Modules\Konten\Policies\MediaPolicy;
 use App\Modules\Konten\Policies\MenuPolicy;
+use App\Modules\Notifikasi\Listeners\PemberitahuanPetugas;
 use App\Modules\Usulan\Events\StatusUsulanBerubah;
 use App\Modules\Usulan\Listeners\CatatStatusUsulan;
 use App\Modules\Wilayah\Console\ImporWilayahCommand;
@@ -66,6 +69,8 @@ class ModuleServiceProvider extends ServiceProvider
 
         Event::listen(Login::class, CatatLoginTerakhir::class);
         Event::listen(StatusUsulanBerubah::class, CatatStatusUsulan::class);
+        Event::listen(StatusUsulanBerubah::class, PemberitahuanPetugas::class);
+        Gate::policy(AuditLog::class, AuditLogPolicy::class);
 
         Gate::policy(Konten::class, KontenPolicy::class);
         Gate::policy(Menu::class, MenuPolicy::class);

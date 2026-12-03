@@ -20,6 +20,11 @@
                 <span class="leading-tight"><span class="block font-display font-bold text-brand-900">SIMBINTAL</span><span class="block text-xs text-muted">Bagian Kesra Kab. Tangerang</span></span>
             </a>
             <div class="flex items-center gap-3">
+                @php($belumBaca = auth()->user()?->unreadNotifications()->count() ?? 0)
+                <a href="{{ route('app.notifikasi') }}" class="relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-brand-900 hover:bg-brand-50" aria-label="Pemberitahuan, {{ $belumBaca }} belum dibaca">
+                    <x-heroicon-o-bell class="size-6" aria-hidden="true" />
+                    @if ($belumBaca > 0)<span class="absolute top-1 right-1 min-w-5 rounded-full bg-red-700 px-1 text-center text-xs font-bold text-white" aria-hidden="true">{{ $belumBaca > 99 ? '99+' : $belumBaca }}</span>@endif
+                </a>
                 <span class="hidden text-sm text-muted sm:inline">{{ auth()->user()?->name }}</span>
                 <form method="post" action="{{ route('keluar') }}">
                     @csrf

@@ -21,7 +21,13 @@ class StatusUsulanDiubah extends Notification implements ShouldQueue
     /** @return list<string> */
     public function via(object $notifiable): array
     {
-        return ['mail'];
+        return ['mail', 'database'];
+    }
+
+    /** @return array{judul: string, isi: string, tautan: string} */
+    public function toArray(object $notifiable): array
+    {
+        return ['judul' => 'Status usulan berubah', 'isi' => $this->status->label().($this->catatan ? '. Catatan: '.$this->catatan : ''), 'tautan' => '/app/usulan'];
     }
 
     public function toMail(object $notifiable): MailMessage

@@ -4,6 +4,7 @@ use App\Modules\Akun\Http\Controllers\BerandaAppController;
 use App\Modules\Akun\Http\Controllers\DuaFaktorController;
 use App\Modules\Akun\Http\Controllers\PerbaikiAkunController;
 use App\Modules\Akun\Http\Controllers\VerifikasiAkunController;
+use App\Modules\Notifikasi\Http\Controllers\NotifikasiController;
 use App\Modules\Sk\Http\Controllers\SkController;
 use App\Modules\Usulan\Http\Controllers\UsulanController;
 use App\Modules\Verifikasi\Http\Controllers\VerifikasiDesaController;
@@ -49,6 +50,11 @@ Route::middleware(['auth', 'dua.faktor'])->group(function () {
         Route::post('/{usulan}/putuskan', [VerifikasiKecamatanController::class, 'putuskan'])->name('app.verifikasi-kecamatan.putuskan');
         Route::post('/{usulan}/rekomendasi', [VerifikasiKecamatanController::class, 'rekomendasi'])->name('app.verifikasi-kecamatan.rekomendasi');
     });
+
+    // E12: pemberitahuan dalam aplikasi (lonceng).
+    Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('app.notifikasi');
+    Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('app.notifikasi.baca-semua');
+    Route::post('/notifikasi/{id}/baca', [NotifikasiController::class, 'baca'])->name('app.notifikasi.baca');
 
     // E11: draf SK, templat, SK bertanda tangan (Admin Kesra; otorisasi di controller dan Action).
     Route::prefix('sk')->group(function () {
