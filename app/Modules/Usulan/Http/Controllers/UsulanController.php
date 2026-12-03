@@ -13,6 +13,9 @@ use App\Modules\Usulan\Actions\UnggahBerkasUsulan;
 use App\Modules\Usulan\Enums\JenisBerkas;
 use App\Modules\Usulan\Enums\JenisPernyataan;
 use App\Modules\Usulan\Models\Usulan;
+use App\Modules\Validasi\Enums\TahapValidasi;
+use App\Modules\Validasi\Models\HasilValidasi;
+use App\Modules\Validasi\Support\MesinValidasi;
 use App\Modules\Wilayah\Enums\TahapJadwal;
 use App\Modules\Wilayah\Models\Jadwal;
 use DomainException;
@@ -40,8 +43,13 @@ class UsulanController
         $pemohon = Pemohon::withoutGlobalScopes()->findOrFail($usulan->pemohon_id);
         $jadwal = Jadwal::where('tahun_anggaran_id', $usulan->tahun_anggaran_id)->where('program', $usulan->program->value)->where('tahap', TahapJadwal::Pendaftaran->value)->first();
 
+        $validasi = $usulan->status->bisaDiubahPemohon()
+            ? app(MesinValidasi::class)->jalankan($usulan, TahapValidasi::Input)
+            : HasilValidasi::where('usulan_id', $usulan->id)->orderBy('kode_aturan')->get();
+
         return view('app.usulan.tampil', [
             'usulan' => $usulan,
+            'validasi' => $validasi,
             'pemohon' => $pemohon,
             'jadwal' => $jadwal,
             'jadwalBuka' => $jadwal?->sedangBerlangsung() ?? false,

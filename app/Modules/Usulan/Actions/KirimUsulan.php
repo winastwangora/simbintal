@@ -10,6 +10,9 @@ use App\Modules\Usulan\Enums\JenisPernyataan;
 use App\Modules\Usulan\Enums\StatusUsulan;
 use App\Modules\Usulan\Models\Usulan;
 use App\Modules\Usulan\Support\AturanFormulir;
+use App\Modules\Validasi\Enums\StatusHasil;
+use App\Modules\Validasi\Enums\TahapValidasi;
+use App\Modules\Validasi\Support\MesinValidasi;
 use App\Modules\Wilayah\Enums\TahapJadwal;
 use App\Modules\Wilayah\Models\Jadwal;
 use DomainException;
@@ -70,6 +73,12 @@ class KirimUsulan
                 if (! in_array($p->value, $disetujui, true)) {
                     throw new DomainException('Setujui "'.$p->judul().'" terlebih dahulu.');
                 }
+            }
+
+            $hasil = app(MesinValidasi::class)->jalankan($kunci, TahapValidasi::Kirim);
+
+            if (MesinValidasi::adaBlokir($hasil)) {
+                throw new DomainException('Usulan belum dapat dikirim: '.$hasil->filter(fn ($h) => $h->hasil === StatusHasil::Diblokir)->pluck('pesan')->implode(' '));
             }
 
             try {
