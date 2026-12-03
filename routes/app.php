@@ -6,6 +6,7 @@ use App\Modules\Akun\Http\Controllers\PerbaikiAkunController;
 use App\Modules\Akun\Http\Controllers\VerifikasiAkunController;
 use App\Modules\Usulan\Http\Controllers\UsulanController;
 use App\Modules\Verifikasi\Http\Controllers\VerifikasiDesaController;
+use App\Modules\Verifikasi\Http\Controllers\VerifikasiKecamatanController;
 use Illuminate\Support\Facades\Route;
 
 // Prefix /app dan middleware 'web' dipasang di bootstrap/app.php.
@@ -35,6 +36,18 @@ Route::middleware(['auth', 'dua.faktor'])->group(function () {
         Route::post('/{usulan}/batal', [VerifikasiDesaController::class, 'batalPilih'])->name('app.verifikasi-desa.batal');
     });
 
+    // E9: verifikasi kecamatan (Kasi PMD, Camat, MUI Kecamatan); otorisasi per peran di controller dan Action.
+    Route::prefix('verifikasi-kecamatan')->group(function () {
+        Route::get('/', [VerifikasiKecamatanController::class, 'index'])->name('app.verifikasi-kecamatan');
+        Route::get('/rekap/{program}', [VerifikasiKecamatanController::class, 'rekap'])->name('app.verifikasi-kecamatan.rekap');
+        Route::post('/rekap/{program}/berita-acara', [VerifikasiKecamatanController::class, 'buatBa'])->name('app.verifikasi-kecamatan.ba.buat');
+        Route::post('/rekap/{program}/berita-acara/unggah', [VerifikasiKecamatanController::class, 'unggahBa'])->name('app.verifikasi-kecamatan.ba.unggah');
+        Route::post('/rekap/{program}/tutup', [VerifikasiKecamatanController::class, 'tutupRekap'])->name('app.verifikasi-kecamatan.tutup');
+        Route::get('/{usulan}', [VerifikasiKecamatanController::class, 'tampil'])->name('app.verifikasi-kecamatan.tampil');
+        Route::post('/{usulan}/putuskan', [VerifikasiKecamatanController::class, 'putuskan'])->name('app.verifikasi-kecamatan.putuskan');
+        Route::post('/{usulan}/rekomendasi', [VerifikasiKecamatanController::class, 'rekomendasi'])->name('app.verifikasi-kecamatan.rekomendasi');
+    });
+
     // Pemohon memperbaiki akun yang ditandai perlu_perbaikan.
     Route::get('/akun/perbaiki', [PerbaikiAkunController::class, 'form'])->name('app.akun.perbaiki');
     Route::post('/akun/perbaiki', [PerbaikiAkunController::class, 'simpan'])->name('app.akun.perbaiki.simpan');
@@ -46,5 +59,6 @@ Route::middleware(['auth', 'dua.faktor'])->group(function () {
         Route::post('/berkas/{jenis}', [UsulanController::class, 'unggah'])->name('app.usulan.berkas');
         Route::post('/pernyataan', [UsulanController::class, 'setuju'])->name('app.usulan.pernyataan');
         Route::post('/kirim', [UsulanController::class, 'kirim'])->name('app.usulan.kirim');
+        Route::post('/ajukan-ulang', [UsulanController::class, 'ajukanUlang'])->name('app.usulan.ajukan-ulang');
     });
 });

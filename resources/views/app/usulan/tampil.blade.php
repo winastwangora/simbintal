@@ -121,7 +121,15 @@
         </section>
     @endif
 
-    @if ($boleh)
+    @if ($usulan->status === \App\Modules\Usulan\Enums\StatusUsulan::PerluRevisi)
+        <section aria-labelledby="judul-ulang" class="kartu p-5 sm:p-6">
+            <h2 id="judul-ulang" class="font-display text-lg font-bold text-brand-900">Ajukan ulang setelah revisi</h2>
+            <p class="mt-2 text-muted">Perbaiki isian atau berkas sesuai catatan di atas, lalu ajukan ulang.</p>
+            <form method="post" action="{{ route('app.usulan.ajukan-ulang') }}" class="mt-4">@csrf<button class="btn-primary">Ajukan ulang</button></form>
+        </section>
+    @endif
+
+    @if ($boleh && $usulan->status === \App\Modules\Usulan\Enums\StatusUsulan::Draf)
         <section aria-labelledby="judul-kirim" class="kartu p-5 sm:p-6">
             <h2 id="judul-kirim" class="font-display text-lg font-bold text-brand-900">Kirim usulan</h2>
             @if (! $bisaKirim)

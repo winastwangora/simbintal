@@ -64,6 +64,12 @@
                 <span><span class="block font-display text-lg font-bold text-brand-900">Verifikasi usulan</span><span class="text-sm text-muted">Pilih sesuai kuota, surat pengantar, ajukan</span></span>
             </a>
         @endcan
+        @if ($user->hasAnyRole(['kasi_kecamatan', 'camat', 'mui_kecamatan']))
+            <a href="{{ route('app.verifikasi-kecamatan') }}" class="kartu-interaktif flex items-center gap-4 p-5">
+                <span class="ikon-bulat"><x-heroicon-o-clipboard-document-check class="size-6" aria-hidden="true" /></span>
+                <span><span class="block font-display text-lg font-bold text-brand-900">Verifikasi kecamatan</span><span class="text-sm text-muted">Verifikasi, rekomendasi, rekap dan Berita Acara</span></span>
+            </a>
+        @endif
         @if ($user->hasRole('admin_kesra'))
             <a href="{{ url('/admin') }}" class="kartu-interaktif flex items-center gap-4 p-5">
                 <span class="ikon-bulat"><x-heroicon-o-cog-6-tooth class="size-6" aria-hidden="true" /></span>

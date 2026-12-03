@@ -5,6 +5,7 @@ namespace App\Modules\Usulan\Http\Controllers;
 use App\Models\User;
 use App\Modules\Akun\Enums\StatusAkun;
 use App\Modules\Akun\Models\Pemohon;
+use App\Modules\Usulan\Actions\AjukanUlangRevisi;
 use App\Modules\Usulan\Actions\KirimUsulan;
 use App\Modules\Usulan\Actions\SetujuiPernyataan;
 use App\Modules\Usulan\Actions\SiapkanDrafUsulan;
@@ -127,6 +128,21 @@ class UsulanController
         }
 
         return redirect()->route('app.usulan')->with('status', 'Usulan terkirim. Pantau statusnya di halaman ini.');
+    }
+
+    /** Pemohon mengajukan ulang usulan perlu_revisi setelah memperbaiki data. */
+    public function ajukanUlang(Request $request): RedirectResponse
+    {
+        $user = $this->pengguna($request);
+        $usulan = Usulan::where('user_id', $user->id)->latest('id')->firstOrFail();
+
+        try {
+            app(AjukanUlangRevisi::class)->jalankan($usulan, $user);
+        } catch (DomainException $e) {
+            return back()->with('galat', $e->getMessage());
+        }
+
+        return back()->with('status', 'Usulan diajukan ulang.');
     }
 
     private function pengguna(Request $request): User
