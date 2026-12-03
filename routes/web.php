@@ -10,6 +10,7 @@ use App\Modules\Konten\Http\Controllers\KontenPublikController;
 use App\Modules\Konten\Http\Controllers\PratinjauController;
 use App\Modules\Konten\Http\Controllers\SitemapController;
 use App\Modules\Konten\Models\Konten;
+use App\Modules\Sk\Http\Controllers\SkController;
 use App\Modules\Usulan\Http\Controllers\BerkasUsulanController;
 use App\Modules\Verifikasi\Http\Controllers\VerifikasiDesaController;
 use App\Modules\Verifikasi\Http\Controllers\VerifikasiKecamatanController;
@@ -75,4 +76,5 @@ Route::get('/berkas/ktp/{pemohon}', BerkasKtpController::class)->middleware(['au
 
 Route::get('/berkas/berita-acara/{tahun}/{program}/{jenis}', [VerifikasiKecamatanController::class, 'berkasBa'])->middleware(['auth', 'signed'])->name('berkas.berita-acara');
 Route::get('/berkas/surat/{tahun}/{program}/{jenis}', [VerifikasiDesaController::class, 'berkasSurat'])->middleware(['auth', 'signed'])->name('berkas.surat');
+Route::get('/berkas/sk/{draf}/{jenis}', [SkController::class, 'berkas'])->middleware(['auth', 'signed'])->name('berkas.sk');
 Route::get('/berkas/usulan/{berkas}', BerkasUsulanController::class)->middleware(['auth', 'signed'])->name('berkas.usulan');

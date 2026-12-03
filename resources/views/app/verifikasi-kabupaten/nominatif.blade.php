@@ -29,6 +29,7 @@
                 @endif
             </div>
             @if ($daftar?->terkunci)
+                <p class="mt-4"><a class="btn-outline" href="{{ route('app.sk', $program->value) }}">Draf SK</a></p>
                 <form method="post" action="{{ route('app.verifikasi-kabupaten.buka-kunci', $program->value) }}" class="mt-4 space-y-3">
                     @csrf
                     <label class="block"><span class="font-semibold">Alasan membuka kunci</span><textarea name="alasan" rows="2" maxlength="1000" required class="mt-1 w-full rounded-lg border-2 border-gray-500 p-2"></textarea></label>

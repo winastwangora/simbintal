@@ -5,6 +5,7 @@ namespace App\Modules\Nominatif\Actions;
 use App\Models\User;
 use App\Modules\Audit\Actions\CatatAudit;
 use App\Modules\Nominatif\Models\DaftarNominatif;
+use App\Modules\Sk\Models\DrafSk;
 use App\Modules\Usulan\Actions\UbahStatusUsulan;
 use App\Modules\Usulan\Enums\StatusUsulan;
 use App\Modules\Usulan\Models\Usulan;
@@ -14,7 +15,7 @@ use App\Modules\Wilayah\Models\TahunAnggaran;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
-/** US-10.4, VKB-05: buka kunci dengan alasan wajib dan tercatat audit. Draf SK usang akan ditandai di E11. */
+/** US-10.4, VKB-05: buka kunci dengan alasan wajib dan tercatat audit. Draf SK yang ada ditandai usang. */
 class BukaKunciNominatif
 {
     /** @return int jumlah usulan dikembalikan */
@@ -47,6 +48,7 @@ class BukaKunciNominatif
                 $n++;
             }
 
+            DrafSk::where('daftar_nominatif_id', $daftar->id)->update(['usang' => true]);
             $daftar->forceFill(['terkunci' => false, 'dikunci_oleh' => null, 'dikunci_pada' => null, 'validasi_massal_pada' => null])->save();
             app(CatatAudit::class)->jalankan('nominatif.buka_kunci', $daftar, null, ['program' => $program->value, 'alasan' => trim($alasan), 'jumlah' => $n], $user->getKey());
 

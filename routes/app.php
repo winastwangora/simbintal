@@ -4,6 +4,7 @@ use App\Modules\Akun\Http\Controllers\BerandaAppController;
 use App\Modules\Akun\Http\Controllers\DuaFaktorController;
 use App\Modules\Akun\Http\Controllers\PerbaikiAkunController;
 use App\Modules\Akun\Http\Controllers\VerifikasiAkunController;
+use App\Modules\Sk\Http\Controllers\SkController;
 use App\Modules\Usulan\Http\Controllers\UsulanController;
 use App\Modules\Verifikasi\Http\Controllers\VerifikasiDesaController;
 use App\Modules\Verifikasi\Http\Controllers\VerifikasiKabupatenController;
@@ -47,6 +48,14 @@ Route::middleware(['auth', 'dua.faktor'])->group(function () {
         Route::get('/{usulan}', [VerifikasiKecamatanController::class, 'tampil'])->name('app.verifikasi-kecamatan.tampil');
         Route::post('/{usulan}/putuskan', [VerifikasiKecamatanController::class, 'putuskan'])->name('app.verifikasi-kecamatan.putuskan');
         Route::post('/{usulan}/rekomendasi', [VerifikasiKecamatanController::class, 'rekomendasi'])->name('app.verifikasi-kecamatan.rekomendasi');
+    });
+
+    // E11: draf SK, templat, SK bertanda tangan (Admin Kesra; otorisasi di controller dan Action).
+    Route::prefix('sk')->group(function () {
+        Route::get('/{program}', [SkController::class, 'index'])->name('app.sk');
+        Route::post('/{program}/draf', [SkController::class, 'buat'])->name('app.sk.buat');
+        Route::post('/{program}/templat', [SkController::class, 'unggahTemplat'])->name('app.sk.templat');
+        Route::post('/draf/{draf}/unggah', [SkController::class, 'unggahSk'])->name('app.sk.unggah-sk');
     });
 
     // E10: validasi kabupaten (Admin Kesra), persetujuan MUI Kabupaten, validasi massal, kunci nominatif.
