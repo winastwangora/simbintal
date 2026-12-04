@@ -6,3 +6,8 @@ Schedule::command('konten:terbitkan-terjadwal')->everyMinute()->withoutOverlappi
 Schedule::command('otp:bersihkan')->hourly();
 Schedule::command('pengingat:verifikasi-akun')->dailyAt('08:00')->timezone('Asia/Jakarta');
 Schedule::command('usulan:tutup-pemilihan-desa')->hourly();
+
+// E13: cadangan harian terenkripsi, retensi 30 hari, uji pemulihan mingguan.
+Schedule::command('cadangan:buat')->dailyAt('02:00')->timezone('Asia/Jakarta')->withoutOverlapping();
+Schedule::command('cadangan:bersihkan')->dailyAt('03:00')->timezone('Asia/Jakarta');
+Schedule::command('cadangan:uji')->weeklyOn(0, '04:00')->timezone('Asia/Jakarta');

@@ -12,8 +12,13 @@ use App\Modules\Akun\Models\Pemohon;
 use App\Modules\Akun\Otp\OtpSurel;
 use App\Modules\Akun\Policies\PemohonPolicy;
 use App\Modules\Akun\Policies\UserPolicy;
+use App\Modules\Audit\Console\PeriksaKeamanan;
 use App\Modules\Audit\Models\AuditLog;
 use App\Modules\Audit\Policies\AuditLogPolicy;
+use App\Modules\Cadangan\Console\CadanganBersihkan;
+use App\Modules\Cadangan\Console\CadanganBuat;
+use App\Modules\Cadangan\Console\CadanganPulihkan;
+use App\Modules\Cadangan\Console\CadanganUji;
 use App\Modules\Konten\Console\TerbitkanTerjadwal;
 use App\Modules\Konten\Events\KontenDiterbitkan;
 use App\Modules\Konten\Events\KontenDiturunkan;
@@ -90,7 +95,7 @@ class ModuleServiceProvider extends ServiceProvider
             Gate::policy($master, MasterDataPolicy::class);
         }
 
-        $this->commands([TerbitkanTerjadwal::class, BuatAdmin::class, BersihkanOtp::class, PengingatVerifikasiAkunCommand::class, ImporWilayahCommand::class, BuatTokenApi::class]);
+        $this->commands([TerbitkanTerjadwal::class, BuatAdmin::class, BersihkanOtp::class, PengingatVerifikasiAkunCommand::class, ImporWilayahCommand::class, BuatTokenApi::class, CadanganBuat::class, CadanganBersihkan::class, CadanganUji::class, CadanganPulihkan::class, PeriksaKeamanan::class]);
 
         foreach (self::MODULES as $module) {
             $migrations = app_path("Modules/{$module}/Database/migrations");

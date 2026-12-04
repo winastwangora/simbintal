@@ -30,6 +30,14 @@ return [
 
     'disks' => [
 
+        // E13: tujuan cadangan; di produksi arahkan ke volume/penyimpanan terpisah dari server aplikasi.
+        'cadangan' => [
+            'driver' => 'local',
+            'root' => env('BACKUP_PATH', storage_path('app/cadangan')),
+            'throw' => true,
+            'report' => false,
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

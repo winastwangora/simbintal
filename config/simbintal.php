@@ -53,6 +53,17 @@ return [
         'mime_diizinkan' => ['image/jpeg', 'image/png', 'image/webp'],
     ],
 
+    // E13: cadangan terenkripsi harian. BACKUP_KEY = base64 dari 32 byte acak, disimpan terpisah dari cadangan dan APP_KEY.
+    'cadangan' => [
+        'kunci' => env('BACKUP_KEY'),
+        'retensi_hari' => (int) env('BACKUP_RETENSI_HARI', 30),
+        // Nama koneksi basis data yang dicadangkan; kosong = koneksi bawaan.
+        'koneksi' => env('BACKUP_DB_CONNECTION'),
+    ],
+
+    // E13: batas ekspor langsung sebelum diantrekan (baris).
+    'ekspor_ambang_antrean' => (int) env('EKSPOR_AMBANG_ANTREAN', 5000),
+
     'instansi' => [
         'nama' => 'Bagian Kesejahteraan Rakyat',
         'induk' => 'Sekretariat Daerah Kabupaten Tangerang',
