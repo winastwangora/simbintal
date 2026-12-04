@@ -73,6 +73,8 @@ jobs:
       - name: Ekstensi PHP terpasang
         run: |
           docker run --rm --entrypoint sh simbintal-app:ci -c 'php -m | grep -E "^(redis|pdo_mysql|gd|intl|zip|sodium|pcntl|posix)$" | sort | tr "\n" " "'
+      - name: mysqldump tersedia (cadangan E13)
+        run: docker run --rm --entrypoint sh simbintal-app:ci -c 'command -v mysqldump'
       - name: Entrypoint membuat tautan storage
         run: |
           docker run --rm -v "$PWD":/var/www/html simbintal-app:ci true
