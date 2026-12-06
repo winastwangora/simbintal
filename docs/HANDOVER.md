@@ -92,8 +92,8 @@ Data demo:
 
 ## 6. Git dan alur kerja
 
-- Branch kerja/utama saat ini: `claude/beautiful-clarke-f68109` (default repo; belum ada `main`). CI `pull_request` hanya untuk target `main`; push ke branch apa pun tetap menjalankan CI.
-- Buat branch fitur dari branch tersebut, lalu buka PR ke sana.
+- `main` dibuat dari `claude/beautiful-clarke-f68109` pada 6 Desember 2026. Branch default repo di GitHub masih `claude/beautiful-clarke-f68109` sampai diubah di Settings.
+- Buat branch fitur dari `main`, lalu buka PR ke `main`. CI berjalan pada setiap push dan pada PR ke `main`.
 - Ada branch Dependabot (GitHub Actions) yang belum ditinjau.
 
 ## 7. Kunci dan konfigurasi sensitif
