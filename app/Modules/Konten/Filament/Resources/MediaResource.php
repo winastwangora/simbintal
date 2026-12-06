@@ -24,6 +24,10 @@ class MediaResource extends Resource
 {
     protected static ?string $model = Media::class;
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Konten website';
+
+    protected static ?int $navigationSort = 2;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
 
     protected static ?string $recordTitleAttribute = 'nama';

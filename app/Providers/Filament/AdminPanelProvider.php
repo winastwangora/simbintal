@@ -3,16 +3,20 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Support\AvatarInisial;
+use App\Filament\Widgets\RingkasanSimbintal;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationGroup;
+use Filament\Navigation\NavigationItem;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Icons\Heroicon;
 use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -41,6 +45,22 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogo(fn () => view('filament.brand'))
             ->brandLogoHeight('2.5rem')
             ->favicon(asset('favicon.png'))
+            // Tema khusus (resources/css/filament/admin/theme.css); mode gelap dimatikan agar kontras yang diuji berlaku.
+            ->viteTheme('resources/css/filament/admin/theme.css')
+            ->darkMode(false)
+            ->sidebarCollapsibleOnDesktop()
+            ->navigationGroups([
+                NavigationGroup::make('Konten website'),
+                NavigationGroup::make('Master data'),
+                NavigationGroup::make('Pengaturan'),
+                NavigationGroup::make('Akun'),
+            ])
+            ->navigationItems([
+                NavigationItem::make('Aplikasi SIMBINTAL')
+                    ->url(fn () => route('app.beranda'))
+                    ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                    ->sort(-10),
+            ])
             ->defaultAvatarProvider(AvatarInisial::class)
             // Font di-host sendiri (bawaan Filament memuat dari CDN pihak ketiga).
             ->font('Poppins', url: fn () => Vite::asset('resources/css/fonts.css'), provider: LocalFontProvider::class)
@@ -65,6 +85,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
+                RingkasanSimbintal::class,
                 AccountWidget::class,
             ])
             ->middleware([
@@ -84,7 +105,7 @@ class AdminPanelProvider extends PanelProvider
     }
 
     /**
-     * Skala hijau lambang. Hijau lambang (#2cad42) = 400; 500 dan 600 cukup gelap agar Filament memilih teks
+     * Skala magenta web resmi Pemkab Tangerang (#a72583 = 500); 500 dan 600 cukup gelap agar Filament memilih teks
      * terang di tombol (Filament mensyaratkan >= 4.5:1 untuk latar dan hover).
      *
      * @return array<int, string>

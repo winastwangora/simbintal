@@ -26,7 +26,6 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -120,12 +119,22 @@ class AkunPetugasResource extends Resource
                         StatusAkun::Nonaktif => 'gray',
                         default => 'info',
                     }),
-                IconColumn::make('dua_faktor')
+                // Teks + ikon (bukan ikon saja) agar tautan baris punya nama yang terbaca pembaca layar.
+                TextColumn::make('dua_faktor')
                     ->label('2FA')
-                    ->state(fn (User $r) => $r->wajibDuaFaktor() ? $r->punyaDuaFaktor() : null)
-                    ->boolean()
-                    ->tooltip('Wajib untuk Admin Kesra dan MUI Kabupaten')
-                    ->default(null),
+                    ->state(fn (User $r) => $r->wajibDuaFaktor() ? ($r->punyaDuaFaktor() ? 'Aktif' : 'Belum aktif') : 'Tidak wajib')
+                    ->badge()
+                    ->color(fn (string $state) => match ($state) {
+                        'Aktif' => 'success',
+                        'Belum aktif' => 'danger',
+                        default => 'gray',
+                    })
+                    ->icon(fn (string $state) => match ($state) {
+                        'Aktif' => Heroicon::OutlinedCheckCircle,
+                        'Belum aktif' => Heroicon::OutlinedXCircle,
+                        default => Heroicon::OutlinedMinusCircle,
+                    })
+                    ->tooltip('Wajib untuk Admin Kesra dan MUI Kabupaten'),
                 TextColumn::make('last_login_at')
                     ->label('Login terakhir')
                     // Teks biasa, bukan placeholder: gaya placeholder Filament tidak lolos kontras WCAG AA.

@@ -25,6 +25,10 @@ class MenuResource extends Resource
 {
     protected static ?string $model = Menu::class;
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Konten website';
+
+    protected static ?int $navigationSort = 3;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBars3;
 
     protected static ?string $recordTitleAttribute = 'label';

@@ -94,7 +94,8 @@ class MasukDanDaftarWebTest extends TestCase
     {
         $this->get('/daftar')->assertOk()
             ->assertSee('Kecamatan Balaraja')->assertSee('Cangkudu (Desa)')->assertSee('Guru Ngaji')->assertSee('Petugas Pemulasaran Jenazah')
-            ->assertSee('capture="environment"', false)->assertSee('enctype="multipart/form-data"', false);
+            ->assertSee('capture="environment"', false)->assertSee('enctype="multipart/form-data"', false)
+            ->assertSee('Mengajar mengaji di desa/kelurahan Anda.')->assertSee('Melayani pemulasaran jenazah di lingkungan Anda.');
     }
 
     public function test_daftar_tidak_tersedia_bila_pendaftaran_belum_dibuka(): void

@@ -1,0 +1,202 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../app/Modules/**/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+/*
+ * Tema panel admin SIMBINTAL: identitas web resmi Pemkab Tangerang (primary = magenta #a72583).
+ * Bilah samping magenta gelap seperti aplikasi /app; kontras teks >= 7:1 di semua keadaan.
+ * Mode gelap dimatikan di panel agar pasangan warna yang diuji tetap berlaku.
+ */
+
+.fi-body {
+    @apply bg-primary-50/60;
+}
+
+/* ---- Bilah atas ---- */
+.fi-topbar {
+    @apply border-b border-primary-100 shadow-[0_1px_8px_-4px_rgb(79_17_61/0.25)];
+}
+
+/* ---- Bilah samping ---- */
+.fi-sidebar,
+.fi-sidebar.fi-sidebar-open {
+    @apply bg-gradient-to-b from-primary-950 via-primary-900 to-primary-950 lg:bg-gradient-to-b;
+}
+
+.fi-sidebar-header,
+.fi-body-has-topbar .fi-sidebar-header {
+    @apply bg-primary-950 ring-white/10;
+}
+
+.fi-sidebar .merek-simbintal .nama {
+    color: #ffffff;
+}
+
+.fi-sidebar .merek-simbintal .sub {
+    color: var(--color-primary-100);
+}
+
+.fi-sidebar .merek-simbintal img {
+    @apply rounded-md bg-white p-0.5;
+}
+
+.fi-sidebar-nav {
+    @apply py-6;
+}
+
+.fi-sidebar-group-label {
+    @apply text-[0.7rem] font-semibold tracking-[0.14em] text-primary-200 uppercase;
+}
+
+.fi-sidebar-group-btn .fi-icon,
+.fi-sidebar-group-collapse-btn .fi-icon,
+.fi-sidebar-group-dropdown-trigger-btn .fi-icon {
+    @apply text-primary-200;
+}
+
+.fi-sidebar-group-collapse-btn,
+.fi-sidebar-group-dropdown-trigger-btn {
+    @apply hover:bg-white/10 focus-visible:bg-white/10;
+}
+
+.fi-sidebar-item-btn {
+    @apply rounded-xl hover:bg-white/10 focus-visible:bg-white/10;
+
+    & > .fi-icon {
+        @apply text-primary-200;
+    }
+}
+
+.fi-sidebar-item-label {
+    @apply text-primary-50;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    @apply bg-white shadow-sm hover:bg-white;
+
+    & > .fi-icon {
+        @apply text-primary-600;
+    }
+
+    & > .fi-sidebar-item-label {
+        @apply font-semibold text-primary-900;
+    }
+}
+
+.fi-sidebar-item-grouped-border-part,
+.fi-sidebar-item-grouped-border-part-not-first,
+.fi-sidebar-item-grouped-border-part-not-last {
+    @apply bg-white/25;
+}
+
+.fi-sidebar .fi-badge {
+    @apply bg-white/15 text-white ring-white/20;
+}
+
+.fi-sidebar-close-sidebar-btn .fi-icon,
+.fi-sidebar-close-collapse-sidebar-btn .fi-icon,
+.fi-sidebar-open-collapse-sidebar-btn .fi-icon {
+    @apply text-primary-100;
+}
+
+/* ---- Kepala halaman ---- */
+.fi-header-heading {
+    @apply font-bold tracking-tight text-primary-900;
+}
+
+.fi-header-subheading {
+    @apply text-gray-600;
+}
+
+.fi-breadcrumbs-item-label {
+    @apply text-gray-600;
+}
+
+/* ---- Kartu/section ---- */
+.fi-section:not(.fi-section-not-contained),
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat,
+.fi-fo-tabs:not(.fi-contained-false) {
+    @apply rounded-2xl ring-primary-100 shadow-[0_1px_2px_rgb(79_17_61/0.06),0_8px_24px_-12px_rgb(79_17_61/0.18)];
+}
+
+.fi-section:not(.fi-section-not-contained) > .fi-section-header {
+    @apply rounded-t-2xl border-b border-primary-100 bg-gradient-to-r from-primary-50 to-white;
+}
+
+.fi-section-header-heading {
+    @apply font-semibold text-primary-900;
+}
+
+/* ---- Tabel ---- */
+.fi-ta-header-cell {
+    @apply bg-primary-50 text-xs font-semibold tracking-wide text-primary-900 uppercase;
+}
+
+.fi-ta-header-cell .fi-ta-header-cell-sort-btn {
+    @apply tracking-wide uppercase;
+}
+
+.fi-ta-row {
+    @apply transition-colors hover:bg-primary-50/70;
+}
+
+.fi-ta-row:nth-child(even of .fi-ta-row) {
+    @apply bg-primary-50/40;
+}
+
+.fi-ta-header {
+    @apply bg-white;
+}
+
+.fi-ta-header-heading {
+    @apply font-semibold text-primary-900;
+}
+
+.fi-ta-empty-state-icon-bg {
+    @apply bg-primary-100;
+}
+
+.fi-ta-empty-state-icon-bg .fi-icon {
+    @apply text-primary-600;
+}
+
+/* ---- Widget statistik ---- */
+.fi-wi-stats-overview-stat {
+    @apply relative overflow-hidden;
+}
+
+.fi-wi-stats-overview-stat::before {
+    content: '';
+    @apply absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-primary-500 to-primary-700;
+}
+
+.fi-wi-stats-overview-stat-value {
+    @apply text-primary-900;
+}
+
+/* ---- Halaman masuk / 2FA (tata letak sederhana) ---- */
+.fi-simple-layout {
+    @apply bg-gradient-to-br from-primary-50 via-white to-primary-100;
+}
+
+.fi-simple-main {
+    @apply relative overflow-hidden rounded-2xl ring-primary-100 shadow-[0_2px_4px_rgb(79_17_61/0.08),0_24px_48px_-16px_rgb(79_17_61/0.30)];
+}
+
+.fi-simple-main::before {
+    content: '';
+    @apply absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-primary-700 via-primary-500 to-[#0c226f];
+}
+
+.fi-simple-header-heading {
+    @apply font-bold text-primary-900;
+}
+
+/* Fokus keyboard tegas (biru tua, beda dari warna utama). */
+.fi-body :focus-visible {
+    outline: 3px solid #0c226f;
+    outline-offset: 2px;
+}

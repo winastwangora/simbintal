@@ -27,6 +27,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Exceptions\Halt;
 use Filament\Support\Icons\Heroicon;
@@ -44,6 +45,10 @@ class KontenResource extends Resource
 {
     protected static ?string $model = Konten::class;
 
+    protected static string|\UnitEnum|null $navigationGroup = 'Konten website';
+
+    protected static ?int $navigationSort = 1;
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedNewspaper;
 
     protected static ?string $recordTitleAttribute = 'judul';
@@ -58,49 +63,65 @@ class KontenResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->components([
-            Select::make('tipe')
-                ->label('Tipe')
-                ->options(collect(TipeKonten::cases())->mapWithKeys(fn (TipeKonten $t) => [$t->value => ucfirst($t->value)])->all())
-                ->required()
-                ->disabledOn('edit'),
-            TextInput::make('judul')->label('Judul')->required()->maxLength(255),
-            TextInput::make('slug')
-                ->label('Slug (alamat)')
-                ->helperText('Kosongkan untuk dibuat otomatis dari judul.')
-                ->maxLength(255)
-                ->disabledOn('edit'),
-            Select::make('gambar_utama_id')
-                ->label('Gambar utama')
-                ->relationship('gambarUtama', 'nama')
-                ->searchable()
-                ->preload()
-                ->helperText('Tampil di kartu daftar, beranda, hasil pencarian, dan pratinjau media sosial. Pilih dari pustaka atau unggah baru (ikon +).')
-                ->createOptionForm([
-                    FileUpload::make('berkas')
-                        ->label('Berkas gambar (JPEG, PNG, atau WebP)')
-                        ->image()
-                        ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-                        ->maxSize((int) config('simbintal.media.maks_ukuran_kb'))
-                        ->storeFiles(false)
-                        ->required(),
-                    TextInput::make('alt')
-                        ->label('Teks alternatif')
-                        ->helperText('Jelaskan isi gambar untuk pembaca layar.')
+        return $schema->columns(3)->components([
+            Section::make('Informasi dasar')
+                ->icon(Heroicon::OutlinedDocumentText)
+                ->columnSpan(['default' => 3, 'lg' => 2])
+                ->columns(2)
+                ->schema([
+                    Select::make('tipe')
+                        ->label('Tipe')
+                        ->options(collect(TipeKonten::cases())->mapWithKeys(fn (TipeKonten $t) => [$t->value => $t->label()])->all())
                         ->required()
-                        ->maxLength(255),
-                ])
-                ->createOptionUsing(function (array $data): int {
-                    try {
-                        return app(UnggahMedia::class)->jalankan($data['berkas']->get(), $data['berkas']->getClientOriginalName(), $data['alt'], auth()->id())->id;
-                    } catch (DomainException $e) {
-                        Notification::make()->title($e->getMessage())->danger()->send();
+                        ->disabledOn('edit'),
+                    TextInput::make('judul')->label('Judul')->required()->maxLength(255),
+                    TextInput::make('slug')
+                        ->label('Slug (alamat)')
+                        ->helperText('Kosongkan untuk dibuat otomatis dari judul.')
+                        ->maxLength(255)
+                        ->disabledOn('edit'),
+                    Textarea::make('ringkasan')->label('Ringkasan')->helperText('Tampil di kartu daftar dan hasil pencarian. Maksimal 500 karakter.')->rows(3)->maxLength(500)->columnSpanFull(),
+                ]),
+            Section::make('Gambar unggulan')
+                ->icon(Heroicon::OutlinedPhoto)
+                ->columnSpan(['default' => 3, 'lg' => 1])
+                ->schema([
+                    Select::make('gambar_utama_id')
+                        ->label('Gambar utama')
+                        ->relationship('gambarUtama', 'nama')
+                        ->searchable()
+                        ->preload()
+                        ->helperText('Tampil di kartu daftar, beranda, hasil pencarian, dan pratinjau media sosial. Pilih dari pustaka atau unggah baru (ikon +).')
+                        ->createOptionForm([
+                            FileUpload::make('berkas')
+                                ->label('Berkas gambar (JPEG, PNG, atau WebP)')
+                                ->image()
+                                ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                ->maxSize((int) config('simbintal.media.maks_ukuran_kb'))
+                                ->storeFiles(false)
+                                ->required(),
+                            TextInput::make('alt')
+                                ->label('Teks alternatif')
+                                ->helperText('Jelaskan isi gambar untuk pembaca layar.')
+                                ->required()
+                                ->maxLength(255),
+                        ])
+                        ->createOptionUsing(function (array $data): int {
+                            try {
+                                return app(UnggahMedia::class)->jalankan($data['berkas']->get(), $data['berkas']->getClientOriginalName(), $data['alt'], auth()->id())->id;
+                            } catch (DomainException $e) {
+                                Notification::make()->title($e->getMessage())->danger()->send();
 
-                        throw new Halt;
-                    }
-                }),
-            Textarea::make('ringkasan')->label('Ringkasan')->rows(3)->maxLength(500),
-            RichEditor::make('isi')->label('Isi')->columnSpanFull(),
+                                throw new Halt;
+                            }
+                        }),
+                ]),
+            Section::make('Isi konten')
+                ->icon(Heroicon::OutlinedPencilSquare)
+                ->columnSpanFull()
+                ->schema([
+                    RichEditor::make('isi')->label('Isi')->columnSpanFull(),
+                ]),
         ]);
     }
 
@@ -119,7 +140,7 @@ class KontenResource extends Resource
                     ->extraImgAttributes(['class' => 'rounded-md object-cover'])
                     ->defaultImageUrl(null),
                 TextColumn::make('judul')->label('Judul')->searchable()->limit(60),
-                TextColumn::make('tipe')->label('Tipe')->badge(),
+                TextColumn::make('tipe')->label('Tipe')->badge()->formatStateUsing(fn (TipeKonten $state) => $state->label())->icon(fn (TipeKonten $state) => 'heroicon-o-'.$state->ikon())->color('primary'),
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
@@ -134,7 +155,7 @@ class KontenResource extends Resource
             ])
             ->filters([
                 SelectFilter::make('status')->options(collect(StatusKonten::cases())->mapWithKeys(fn (StatusKonten $s) => [$s->value => $s->label()])->all()),
-                SelectFilter::make('tipe')->options(collect(TipeKonten::cases())->mapWithKeys(fn (TipeKonten $t) => [$t->value => ucfirst($t->value)])->all()),
+                SelectFilter::make('tipe')->options(collect(TipeKonten::cases())->mapWithKeys(fn (TipeKonten $t) => [$t->value => $t->label()])->all()),
                 TrashedFilter::make(),
             ])
             ->recordActions([
