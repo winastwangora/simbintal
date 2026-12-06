@@ -4,45 +4,62 @@
 
 @section('content')
 <x-status-sesi />
-<h1 class="judul-bagian">Laporan</h1>
-<p class="mt-1 text-muted">Tahun anggaran {{ $tahun?->tahun ?? '-' }}. Data dibatasi sesuai wilayah Anda.</p>
+<x-app.kepala judul="Laporan" ikon="chart-bar" :jejak="[['Laporan', null]]" :sub="'Tahun anggaran '.($tahun?->tahun ?? '-').'. Data dibatasi sesuai wilayah Anda.'" />
 
-<form method="get" class="mt-4 flex flex-wrap items-end gap-3">
-    <label class="block"><span class="font-semibold">Program</span>
-        <select name="program" class="mt-1 block rounded-lg border-2 border-gray-500 p-2">
-            <option value="">Semua</option>
+<form method="get" class="panel mb-6 flex flex-wrap items-end gap-3 p-5">
+    <div>
+        <label for="saring-program" class="label-isian">Program</label>
+        <select id="saring-program" name="program" class="kendali">
+            <option value="">Semua program</option>
             @foreach (\App\Modules\Wilayah\Enums\ProgramInsentif::cases() as $p)<option value="{{ $p->value }}" @selected($program === $p)>{{ $p->label() }}</option>@endforeach
         </select>
-    </label>
-    <button class="btn-outline">Terapkan</button>
+    </div>
+    <button class="btn-outline min-h-11 px-4 py-2 text-[0.95rem]"><x-heroicon-o-funnel class="size-5" aria-hidden="true" />Terapkan</button>
 </form>
 
 @if ($rekap)
-    <p class="mt-4 font-semibold text-brand-900">Total usulan: {{ number_format($rekap['total'], 0, ',', '.') }}</p>
-    <div class="mt-4 space-y-6">
-        @include('app.laporan._rekap')
-
-        @if ($ekspor)
-            <section class="kartu p-5 sm:p-6" aria-labelledby="j-ekspor">
-                <h2 id="j-ekspor" class="font-display text-lg font-bold text-brand-900">Ekspor</h2>
-                <p class="mt-1 text-sm text-muted">Berisi NIK tersamar; alamat, rekening, dan NPWP tidak diekspor. Ekspor di atas 5.000 baris diproses di latar belakang.</p>
-                <form method="post" action="{{ route('app.laporan.ekspor') }}" class="mt-3 flex flex-wrap items-end gap-3">
-                    @csrf
-                    <input type="hidden" name="program" value="{{ $program?->value }}">
-                    <label class="block"><span class="font-semibold">Format</span><select name="format" class="mt-1 block rounded-lg border-2 border-gray-500 p-2"><option value="xlsx">XLSX</option><option value="csv">CSV</option></select></label>
-                    <button class="btn-primary">Buat ekspor</button>
-                </form>
-                <ul class="mt-3 text-sm">
-                    @foreach ($riwayat as $r)
-                        <li class="border-t py-1">#{{ $r['model']->id }} · {{ strtoupper($r['model']->format) }} · {{ $r['model']->status }}@if ($r['model']->jumlah !== null) · {{ $r['model']->jumlah }} baris @endif
-                            @if ($r['url'])· <a class="underline" href="{{ $r['url'] }}">Unduh</a>@endif
-                            @if ($r['model']->pesan_galat)<span class="text-red-800" role="alert">{{ $r['model']->pesan_galat }}</span>@endif</li>
-                    @endforeach
-                </ul>
-            </section>
-        @endif
+    <div class="mb-6 grid gap-4 sm:grid-cols-3">
+        <x-app.stat label="Total usulan" :nilai="number_format($rekap['total'], 0, ',', '.')" ikon="document-duplicate" nada="merek" />
+        <x-app.stat label="Status berbeda" :nilai="count($rekap['status'])" ikon="flag" nada="proses" />
+        <x-app.stat label="Kecamatan" :nilai="count($rekap['kecamatan'])" ikon="map-pin" nada="sukses" />
     </div>
+    <p class="sr-only">Total usulan: {{ number_format($rekap['total'], 0, ',', '.') }}</p>
+    @include('app.laporan._rekap')
+
+    @if ($ekspor)
+        <x-app.panel judul="Ekspor" ikon="arrow-down-tray" id="j-ekspor" class="mt-6">
+            <p class="text-sm text-muted">Berisi NIK tersamar; alamat, rekening, dan NPWP tidak diekspor. Ekspor di atas 5.000 baris diproses di latar belakang.</p>
+            <form method="post" action="{{ route('app.laporan.ekspor') }}" class="mt-4 flex flex-wrap items-end gap-3">
+                @csrf
+                <input type="hidden" name="program" value="{{ $program?->value }}">
+                <div>
+                    <label for="format-ekspor" class="label-isian">Format</label>
+                    <select id="format-ekspor" name="format" class="kendali"><option value="xlsx">XLSX</option><option value="csv">CSV</option></select>
+                </div>
+                <button class="btn-primary min-h-11 px-4 py-2 text-[0.95rem]"><x-heroicon-o-document-arrow-down class="size-5" aria-hidden="true" />Buat ekspor</button>
+            </form>
+            @if (count($riwayat))
+                <div class="tabel-bungkus mt-5" role="region" tabindex="0" aria-label="Riwayat ekspor">
+                    <table class="tabel-data">
+                        <caption>Riwayat ekspor</caption>
+                        <thead><tr><th scope="col">No.</th><th scope="col">Format</th><th scope="col">Status</th><th scope="col" class="text-right">Baris</th><th scope="col"><span class="sr-only">Tindakan</span></th></tr></thead>
+                        <tbody>
+                            @foreach ($riwayat as $r)
+                                <tr>
+                                    <th scope="row">#{{ $r['model']->id }}</th>
+                                    <td>{{ strtoupper($r['model']->format) }}</td>
+                                    <td>{{ $r['model']->status }}@if ($r['model']->pesan_galat)<span class="block text-sm text-red-800" role="alert">{{ $r['model']->pesan_galat }}</span>@endif</td>
+                                    <td class="text-right tabular-nums">{{ $r['model']->jumlah ?? '-' }}</td>
+                                    <td>@if ($r['url'])<a href="{{ $r['url'] }}" class="inline-flex min-h-11 items-center gap-1"><x-heroicon-o-arrow-down-tray class="size-4" aria-hidden="true" />Unduh</a>@endif</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </x-app.panel>
+    @endif
 @else
-    <p class="mt-4 text-muted">Belum ada tahun anggaran aktif.</p>
+    <x-app.kosong ikon="calendar" judul="Belum ada tahun anggaran aktif" />
 @endif
 @endsection

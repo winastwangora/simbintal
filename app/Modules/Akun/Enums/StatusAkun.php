@@ -28,6 +28,27 @@ enum StatusAkun: string
         };
     }
 
+    /** Nada visual lencana (lihat StatusUsulan::nada). */
+    public function nada(): string
+    {
+        return match ($this) {
+            self::Terverifikasi, self::Aktif => 'sukses',
+            self::PerluPerbaikan => 'peringatan',
+            self::Ditolak, self::Nonaktif => 'bahaya',
+            default => 'proses',
+        };
+    }
+
+    public function ikon(): string
+    {
+        return match ($this->nada()) {
+            'sukses' => 'check-circle',
+            'peringatan' => 'exclamation-triangle',
+            'bahaya' => 'x-circle',
+            default => 'clock',
+        };
+    }
+
     /**
      * Status yang boleh memiliki sesi. Pemohon yang belum terverifikasi tetap boleh masuk untuk menyiapkan
      * draf (AUTH-11, REG-12); yang ditolak, belum aktivasi/OTP, atau nonaktif tidak.

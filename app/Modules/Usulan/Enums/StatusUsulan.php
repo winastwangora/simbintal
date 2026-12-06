@@ -39,6 +39,30 @@ enum StatusUsulan: string
         };
     }
 
+    /** Nada visual lencana: netral, proses, sukses, peringatan, bahaya. Warna selalu disertai ikon dan teks. */
+    public function nada(): string
+    {
+        return match ($this) {
+            self::Draf => 'netral',
+            self::Dikirim, self::DiajukanDesa, self::DiverifikasiKecamatan, self::DirekomendasikanKecamatan, self::DivalidasiKesra => 'proses',
+            self::DisetujuiMuiKabupaten, self::Nominatif, self::SkDitetapkan => 'sukses',
+            self::PerluRevisi, self::TidakDiajukan => 'peringatan',
+            self::Ditolak => 'bahaya',
+        };
+    }
+
+    /** Nama Heroicon (mini) untuk lencana status. */
+    public function ikon(): string
+    {
+        return match ($this->nada()) {
+            'netral' => 'pencil-square',
+            'proses' => 'arrow-path',
+            'sukses' => 'check-circle',
+            'peringatan' => 'exclamation-triangle',
+            default => 'x-circle',
+        };
+    }
+
     /**
      * Status yang bisa dituju secara langsung dari status ini (tanpa memandang aktor).
      *

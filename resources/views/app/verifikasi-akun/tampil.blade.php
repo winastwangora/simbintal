@@ -3,13 +3,16 @@
 @section('title', 'Periksa akun '.$pemohon->pengguna->name.' | SIMBINTAL')
 
 @section('content')
-<nav aria-label="Remah roti" class="mb-2 text-sm"><a href="{{ route('app.verifikasi-akun') }}" class="inline-flex min-h-11 items-center text-muted hover:text-brand-800 hover:underline">&larr; Verifikasi akun pemohon</a></nav>
-<h1 class="judul-bagian">{{ $pemohon->pengguna->name }}</h1>
-<p class="mt-1 text-muted">Status: <strong class="text-ink">{{ $pemohon->pengguna->status->label() }}</strong></p>
+<x-app.kepala ikon="identification" :jejak="[['Verifikasi akun pemohon', route('app.verifikasi-akun')], ['Detail akun', null]]">
+    <x-slot:judul>{{ $pemohon->pengguna->name }}</x-slot:judul>
+    <x-slot:sub>NIK {{ $pemohon->nikTersamar() }}</x-slot:sub>
+    <x-slot:info><div class="mt-3"><x-app.lencana :status="$pemohon->pengguna->status" /></div></x-slot:info>
+</x-app.kepala>
 
-<div class="mt-6 grid gap-6 lg:grid-cols-2">
-    <section aria-labelledby="judul-data" class="kartu p-5 sm:p-6">
-        <h2 id="judul-data" class="font-display text-lg font-bold text-brand-900">Data pemohon</h2>
+<div class="grid gap-6 lg:grid-cols-2">
+    <section class="panel" aria-labelledby="judul-data">
+        <div class="panel-kepala"><h2 id="judul-data" class="font-display text-lg font-semibold text-brand-900">Data pemohon</h2></div>
+        <div class="panel-isi">
         <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 text-[0.95rem]">
             <dt class="text-muted">NIK</dt><dd class="font-mono">{{ $pemohon->nik }}</dd>
             <dt class="text-muted">Surel</dt><dd class="break-all">{{ $pemohon->pengguna->email }}</dd>
@@ -28,16 +31,19 @@
                 @endforeach
             </ol>
         @endif
+        </div>
     </section>
 
-    <section aria-labelledby="judul-ktp" class="kartu p-5 sm:p-6">
-        <h2 id="judul-ktp" class="font-display text-lg font-bold text-brand-900">Foto KTP-el</h2>
+    <section class="panel" aria-labelledby="judul-ktp">
+        <div class="panel-kepala"><h2 id="judul-ktp" class="font-display text-lg font-semibold text-brand-900">Foto KTP-el</h2></div>
+        <div class="panel-isi">
         @if ($urlKtp)
             <img src="{{ $urlKtp }}" alt="Foto KTP-el {{ $pemohon->pengguna->name }}" class="mt-4 h-auto w-full rounded-xl ring-1 ring-brand-100" loading="lazy">
             <p class="petunjuk-isian">Tautan foto berlaku 5 menit dan setiap pembukaan dicatat.</p>
         @else
             <p class="mt-4 text-muted">Belum ada foto KTP.</p>
         @endif
+        </div>
     </section>
 </div>
 

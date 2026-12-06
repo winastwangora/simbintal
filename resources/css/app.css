@@ -22,6 +22,7 @@
     --color-brand-100: #f3e5f5;
     --color-brand-200: #e6c6ea;
     --color-brand-300: #d498d6;
+    --color-brand-400: #cd5fb4;
     --color-brand-500: #c23a9e;
     --color-brand-600: #a72583; /* warna utama web resmi; 6.9:1 di atas putih */
     --color-brand-700: #8a1e6a; /* 9.0:1 di atas putih */
@@ -88,6 +89,14 @@
 
     .no-js [data-menu-tombol] {
         display: none !important;
+    }
+
+    input[type='checkbox'],
+    input[type='radio'] {
+        accent-color: var(--color-brand-700);
+        width: 1.25rem;
+        height: 1.25rem;
+        flex-shrink: 0;
     }
 
     ::selection {
@@ -242,11 +251,11 @@
     }
 
     .tabel-data tbody th {
-        @apply px-4 py-3 text-left font-medium text-ink;
+        @apply px-4 py-3 text-left align-middle font-medium text-ink;
     }
 
     .tabel-data tbody td {
-        @apply px-4 py-3 text-ink;
+        @apply px-4 py-3 align-middle text-ink;
     }
 
     .tabel-data tbody tr + tr {
@@ -261,14 +270,188 @@
         @apply bg-brand-100/60;
     }
 
-    /* Lencana status. */
+    /* ===== Sistem informasi (/app) ===== */
+
+    /* Lencana status: warna + ikon + teks (tidak bergantung warna saja, WCAG 1.4.1). Semua >= 7:1. */
     .lencana {
-        @apply inline-flex items-center gap-1.5 rounded-full bg-brand-100 px-3 py-1 text-sm font-semibold text-brand-900;
+        @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.8125rem] leading-tight font-semibold;
     }
 
-    /* Header aplikasi (/app): gradasi magenta, teks putih. */
-    .header-app {
-        @apply bg-gradient-to-r from-brand-800 via-brand-700 to-brand-600 text-white;
+    .lencana-netral { @apply border-gray-300 bg-gray-100 text-gray-800; }
+    .lencana-proses { @apply border-[#c3cdf0] bg-[#eef1fb] text-aksen-600; }
+    .lencana-sukses { @apply border-emerald-200 bg-emerald-50 text-emerald-900; }
+    .lencana-peringatan { @apply border-amber-300 bg-amber-50 text-amber-900; }
+    .lencana-bahaya { @apply border-red-200 bg-red-50 text-red-800; }
+    .lencana-merek { @apply border-brand-200 bg-brand-50 text-brand-800; }
+
+    /* Kerangka aplikasi: bilah samping gelap (desktop), bilah atas putih. */
+    .sidebar-app {
+        @apply sticky top-0 hidden h-screen w-72 shrink-0 flex-col overflow-y-auto bg-gradient-to-b from-brand-950 via-brand-900 to-brand-950 text-brand-100 xl:flex;
+    }
+
+    .nav-judul {
+        @apply px-3 pt-5 pb-2 text-[0.7rem] font-semibold tracking-[0.14em] text-brand-200 uppercase;
+    }
+
+    .nav-item {
+        @apply relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-[0.95rem] font-medium text-brand-100 transition-colors hover:bg-white/10 hover:text-white;
+    }
+
+    .nav-item[aria-current='page'] {
+        @apply bg-white font-semibold text-brand-900 shadow-sm hover:bg-white hover:text-brand-900;
+    }
+
+    .nav-item[aria-current='page'] svg {
+        @apply text-brand-600;
+    }
+
+    .nav-jumlah {
+        @apply ml-auto min-w-6 rounded-full bg-aksen-300 px-1.5 text-center text-xs font-bold text-brand-950;
+    }
+
+    /* Navigasi ponsel: varian terang dari .nav-item. */
+    .menu-ponsel-app .nav-item { @apply text-ink hover:bg-brand-50 hover:text-brand-900; }
+    .menu-ponsel-app .nav-item[aria-current='page'] { @apply bg-brand-700 text-white hover:bg-brand-700 hover:text-white; }
+    .menu-ponsel-app .nav-item[aria-current='page'] svg { @apply text-white; }
+    .menu-ponsel-app .nav-judul { @apply text-muted; }
+
+    .topbar-app {
+        @apply sticky top-0 z-30 border-b border-brand-100 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85;
+    }
+
+    .avatar-inisial {
+        @apply inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-600 to-brand-800 font-display text-sm font-semibold text-white;
+    }
+
+    /* Kepala halaman. */
+    .kepala-halaman {
+        @apply mb-8;
+    }
+
+    .judul-halaman {
+        @apply font-display font-bold text-brand-900;
+        font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
+        line-height: 1.2;
+    }
+
+    .ikon-kepala {
+        @apply hidden size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-md sm:inline-flex;
+    }
+
+    /* Saringan berbentuk cip. */
+    .chip {
+        @apply inline-flex min-h-11 items-center gap-1.5 rounded-full border border-brand-200 bg-white px-4 text-[0.9rem] font-medium text-ink transition-colors hover:border-brand-400 hover:bg-brand-50;
+    }
+
+    .chip-aktif {
+        @apply border-brand-700 bg-brand-700 font-semibold text-white hover:border-brand-800 hover:bg-brand-800;
+    }
+
+    /* Panel isi. */
+    .panel {
+        @apply overflow-hidden rounded-[var(--radius-card)] border border-brand-100 bg-white;
+        box-shadow: var(--shadow-card);
+    }
+
+    .panel-kepala {
+        @apply flex flex-wrap items-center justify-between gap-3 border-b border-brand-100 bg-gradient-to-r from-brand-50 to-white px-5 py-4 sm:px-6;
+    }
+
+    .panel-isi {
+        @apply p-5 sm:p-6;
+    }
+
+    .panel-isi:has(> .tabel-bungkus:only-child) {
+        @apply p-0;
+    }
+
+    .panel-isi > .tabel-bungkus:only-child {
+        @apply rounded-none border-0;
+    }
+
+    /* Kartu statistik. */
+    .stat {
+        @apply flex items-center gap-4 rounded-[var(--radius-card)] border border-brand-100 bg-white p-5;
+        box-shadow: var(--shadow-card);
+    }
+
+    .stat-ikon {
+        @apply inline-flex size-12 shrink-0 items-center justify-center rounded-xl;
+    }
+
+    .stat-proses .stat-ikon { @apply bg-[#eef1fb] text-aksen-600; }
+    .stat-sukses .stat-ikon { @apply bg-emerald-50 text-emerald-800; }
+    .stat-peringatan .stat-ikon { @apply bg-amber-50 text-amber-800; }
+    .stat-bahaya .stat-ikon { @apply bg-red-50 text-red-800; }
+    .stat-merek .stat-ikon, .stat-netral .stat-ikon { @apply bg-brand-50 text-brand-700; }
+
+    /* Keadaan kosong. */
+    .kosong {
+        @apply flex flex-col items-center rounded-[var(--radius-card)] border-2 border-dashed border-brand-200 bg-white px-6 py-12 text-center;
+    }
+
+    .ikon-kosong {
+        @apply mb-3 inline-flex size-16 items-center justify-center rounded-full bg-brand-50 text-brand-500;
+    }
+
+    /* Daftar keterangan (dl) dua kolom. */
+    .daftar-data {
+        @apply grid gap-x-6 gap-y-4 sm:grid-cols-2;
+    }
+
+    .daftar-data dt {
+        @apply text-xs font-semibold tracking-wide text-muted uppercase;
+    }
+
+    .daftar-data dd {
+        @apply mt-0.5 font-medium break-words text-ink;
+    }
+
+    /* Linimasa riwayat. */
+    .linimasa {
+        @apply relative space-y-5;
+    }
+
+    .linimasa > li {
+        @apply relative pl-8;
+    }
+
+    .linimasa > li::before {
+        content: '';
+        @apply absolute top-1.5 left-[0.4rem] size-3 rounded-full border-2 border-white bg-brand-600 ring-2 ring-brand-200;
+    }
+
+    .linimasa > li:not(:last-child)::after {
+        content: '';
+        @apply absolute top-5 bottom-[-1.25rem] left-[0.8rem] w-0.5 bg-brand-100;
+    }
+
+    /* Baris berkas / tautan dengan ikon. */
+    .baris-tautan {
+        @apply flex min-h-12 items-center gap-3 rounded-xl border border-brand-100 px-4 py-2 font-medium text-brand-800 transition-colors hover:border-brand-300 hover:bg-brand-50;
+    }
+
+    /* Batang proporsi pada tabel rekap (dekoratif; angka tetap tertulis). */
+    .batang {
+        @apply h-2 overflow-hidden rounded-full bg-brand-100;
+    }
+
+    .batang > span {
+        @apply block h-full rounded-full bg-gradient-to-r from-brand-500 to-brand-700;
+    }
+
+    /* Kendali formulir sederhana (select, textarea, input) di /app. */
+    .kendali {
+        @apply min-h-11 rounded-xl border-2 border-gray-500 bg-white px-3 py-2 text-base text-ink transition-colors focus:border-brand-700;
+    }
+
+    /* Pilihan radio berbentuk kartu: target besar, keadaan terpilih jelas. */
+    .pilihan {
+        @apply mr-2 mb-2 inline-flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-2 border-gray-500 bg-white px-4 py-2 font-medium text-ink transition-colors hover:bg-brand-50 has-[:checked]:border-brand-700 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-900 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-aksen-500;
+    }
+
+    .tabel-data a {
+        @apply font-semibold text-brand-800 underline-offset-2 hover:text-brand-600 hover:underline;
     }
 
     .prosa {

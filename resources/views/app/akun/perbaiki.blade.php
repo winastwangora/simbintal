@@ -3,8 +3,10 @@
 @section('title', 'Perbaiki akun | SIMBINTAL')
 
 @section('content')
-<div class="mx-auto max-w-xl">
-    <h1 class="judul-bagian">Perbaiki akun</h1>
+<div class="mx-auto max-w-2xl">
+    <x-app.kepala ikon="pencil-square">
+        <x-slot:judul>Perbaiki akun</x-slot:judul>
+    </x-app.kepala>
     <div role="note" class="mt-4 rounded-xl border-2 border-aksen-500 bg-aksen-100 p-4">
         <p class="font-semibold text-brand-900">Catatan operator desa/kelurahan</p>
         <p class="mt-1 text-ink">{{ $catatan ?? 'Tidak ada catatan.' }}</p>

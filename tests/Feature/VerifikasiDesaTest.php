@@ -422,6 +422,17 @@ class VerifikasiDesaTest extends TestCase
             ->assertSee('0 / 2');
     }
 
+    public function test_beranda_operator_meringkas_usulan_hanya_di_desanya(): void
+    {
+        $this->usulanDikirim('3603011501900001', 'x@contoh.test');
+        $this->usulanDikirim('3603011501900003', 'y@contoh.test');
+        $this->usulanDikirim('3603011501900009', 'z@contoh.test', $this->desaLain);
+
+        $this->actingAs($this->op)->get('/app')->assertOk()
+            ->assertSeeInOrder(['Total usulan', 'tabular-nums">2</p>', 'Dalam proses', 'tabular-nums">2</p>', 'Disetujui', 'tabular-nums">0</p>'], false)
+            ->assertSee('aria-current="page"', false);
+    }
+
     public function test_detail_menampilkan_nik_penuh_mengaudit_dan_menyembunyikan_usulan_desa_lain(): void
     {
         [$a] = $this->tiga();
