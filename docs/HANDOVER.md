@@ -92,7 +92,7 @@ Data demo:
 
 ## 6. Git dan alur kerja
 
-- `main` dibuat dari `claude/beautiful-clarke-f68109` pada 6 Desember 2026. Branch default repo di GitHub masih `claude/beautiful-clarke-f68109` sampai diubah di Settings.
+- `main` adalah branch default (dibuat dari `claude/beautiful-clarke-f68109` pada 6 Desember 2026).
 - Buat branch fitur dari `main`, lalu buka PR ke `main`. CI berjalan pada setiap push dan pada PR ke `main`.
 - Ada branch Dependabot (GitHub Actions) yang belum ditinjau.
 
