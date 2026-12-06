@@ -7,6 +7,7 @@
     <meta name="theme-color" content="#a72583">
     <title>@yield('title', 'SIMBINTAL')</title>
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     <script>document.documentElement.classList.remove('no-js')</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

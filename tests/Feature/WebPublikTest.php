@@ -38,6 +38,19 @@ class WebPublikTest extends TestCase
         $this->assertFileExists(public_path('images/logo-tangerang-gemilang.png'));
     }
 
+    public function test_ikon_situs_memakai_ikon_persegi_gemilang(): void
+    {
+        foreach (['favicon.png' => 64, 'apple-touch-icon.png' => 180] as $berkas => $sisi) {
+            $this->assertFileExists(public_path($berkas));
+            [$lebar, $tinggi] = getimagesize(public_path($berkas)) ?: [0, 0];
+            $this->assertSame([$sisi, $sisi], [$lebar, $tinggi], $berkas);
+        }
+
+        $this->get('/')->assertSee('<link rel="apple-touch-icon" href="'.asset('apple-touch-icon.png').'">', false)
+            ->assertDontSee('logo-kab-tangerang.png">', false);
+        $this->get('/admin/login')->assertSee('<link rel="apple-touch-icon" href="'.asset('apple-touch-icon.png').'">', false);
+    }
+
     public function test_tombol_pendaftaran_mengikuti_flag(): void
     {
         config(['simbintal.pendaftaran_aktif' => false]);

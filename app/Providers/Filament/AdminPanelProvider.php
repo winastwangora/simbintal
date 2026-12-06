@@ -74,6 +74,7 @@ class AdminPanelProvider extends PanelProvider
                 'gray' => Color::Stone,
             ])
             // Pita gradasi magenta ke biru tua di atas panel.
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => new HtmlString('<link rel="apple-touch-icon" href="'.e(asset('apple-touch-icon.png')).'">'))
             ->renderHook(PanelsRenderHook::BODY_START, fn () => new HtmlString('<div aria-hidden="true" style="height:4px;background:linear-gradient(90deg,#8a1e6a,#a72583 40%,#f08cd0 75%,#0c226f)"></div>'))
             ->discoverResources(in: app_path('Modules/Konten/Filament/Resources'), for: 'App\\Modules\\Konten\\Filament\\Resources')
             ->discoverResources(in: app_path('Modules/Wilayah/Filament/Resources'), for: 'App\\Modules\\Wilayah\\Filament\\Resources')
