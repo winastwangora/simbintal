@@ -60,7 +60,7 @@
         <div class="overflow-hidden rounded-[1.9rem] bg-white">
             <div class="flex items-center justify-between bg-brand-800 px-4 pt-3 pb-3 text-white">
                 <span class="flex items-center gap-2">
-                    <img src="{{ asset('images/logo-kab-tangerang.webp') }}" alt="" class="h-6 w-auto rounded-sm bg-white p-0.5" width="20" height="24">
+                    <img src="{{ asset('images/logo-tangerang-gemilang.png') }}" alt="" class="h-6 w-auto rounded-sm bg-white px-1 py-0.5" width="360" height="182">
                     <span class="font-display text-sm font-bold tracking-wide">SIMBINTAL</span>
                 </span>
                 <span class="rounded-full bg-white/15 px-2 py-0.5 text-[0.7rem] font-semibold">Contoh tampilan</span>

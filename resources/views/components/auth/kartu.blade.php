@@ -22,7 +22,7 @@
             <div class="relative hidden flex-col justify-between gap-10 bg-gradient-to-br from-brand-700 via-brand-800 to-brand-950 p-10 text-white lg:flex">
                 <div class="pola-geometris-terang pointer-events-none absolute inset-0" aria-hidden="true"></div>
                 <div class="relative flex items-center gap-3">
-                    <span class="rounded-xl bg-white p-1.5">@include('public.partials.logo', ['kelas' => 'h-11', 'alt' => ''])</span>
+                    <span class="shrink-0 rounded-xl bg-white px-2.5 py-2 shadow-sm">@include('public.partials.logo-gemilang', ['kelas' => 'h-10', 'alt' => ''])</span>
                     <span class="leading-tight">
                         <span class="block font-display text-lg font-bold">SIMBINTAL</span>
                         <span class="block text-sm text-brand-100">Bagian Kesra Kab. Tangerang</span>

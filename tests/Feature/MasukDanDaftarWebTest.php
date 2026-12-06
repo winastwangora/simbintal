@@ -369,6 +369,22 @@ class MasukDanDaftarWebTest extends TestCase
         }
     }
 
+    public function test_logo_gemilang_di_kartu_masuk_login_admin_dan_app(): void
+    {
+        $logo = 'images/logo-tangerang-gemilang.png';
+
+        // Kartu masuk (di luar header publik).
+        [, $isi] = explode('</header>', $this->get('/masuk')->assertOk()->getContent(), 2);
+        [$isi] = explode('<footer', $isi, 2);
+        $this->assertStringContainsString($logo, $isi);
+        $this->assertStringNotContainsString('logo-kab-tangerang', $isi);
+
+        $this->get('/admin/login')->assertOk()->assertSee($logo, false)->assertDontSee('logo-kab-tangerang', false);
+
+        $u = $this->petugas('pimpinan', 'pim2@contoh.test');
+        $this->actingAs($u)->get('/app')->assertOk()->assertSee($logo, false)->assertDontSee('logo-kab-tangerang', false);
+    }
+
     public function test_peran_lain_tidak_dipaksa_2fa(): void
     {
         $u = $this->petugas('pimpinan', 'pim@contoh.test');

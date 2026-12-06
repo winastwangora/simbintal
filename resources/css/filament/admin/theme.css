@@ -39,7 +39,7 @@
 }
 
 .fi-sidebar .merek-simbintal img {
-    @apply rounded-md bg-white p-0.5;
+    @apply rounded-lg bg-white px-1.5 py-1;
 }
 
 .fi-sidebar-nav {

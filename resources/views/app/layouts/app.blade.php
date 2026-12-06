@@ -24,9 +24,9 @@
     <div class="flex min-h-screen">
         {{-- Bilah samping (desktop) --}}
         <aside class="sidebar-app" aria-label="Navigasi utama">
-            <a href="{{ route('app.beranda') }}" class="flex items-center gap-3 px-6 pt-6 pb-4">
-                <span class="rounded-xl bg-white p-1.5 shadow">@include('public.partials.logo', ['kelas' => 'h-9', 'alt' => ''])</span>
-                <span class="leading-tight"><span class="block font-display text-xl font-bold tracking-wide text-white">SIMBINTAL</span><span class="block text-xs text-brand-200">Bagian Kesra Kab. Tangerang</span></span>
+            <a href="{{ route('app.beranda') }}" class="mx-4 mt-5 mb-4 flex items-center gap-3 rounded-2xl bg-white px-3 py-2.5 shadow-lg shadow-black/20 ring-1 ring-white/40 transition-shadow hover:shadow-xl">
+                @include('public.partials.logo-gemilang', ['kelas' => 'h-11', 'alt' => ''])
+                <span class="min-w-0 border-l border-brand-100 pl-3 leading-tight"><span class="block font-display text-lg font-bold tracking-wide text-brand-900">SIMBINTAL</span><span class="block text-xs text-muted">Bagian Kesra</span></span>
             </a>
             <div class="mx-6 mb-2 h-px bg-white/10" aria-hidden="true"></div>
             @if ($pengguna)@include('app.layouts.navigasi')@endif
@@ -41,7 +41,7 @@
                             <x-heroicon-o-bars-3 class="size-6" aria-hidden="true" /><span>Menu</span>
                         </button>
                         <a href="{{ route('app.beranda') }}" class="flex items-center gap-2 rounded-lg xl:hidden">
-                            @include('public.partials.logo', ['kelas' => 'h-9', 'alt' => ''])
+                            @include('public.partials.logo-gemilang', ['kelas' => 'h-8 sm:h-9', 'alt' => ''])
                             <span class="sr-only font-display text-lg font-bold text-brand-900 sm:not-sr-only">SIMBINTAL<span class="sr-only">, beranda</span></span>
                         </a>
                     </div>

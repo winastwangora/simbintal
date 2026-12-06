@@ -1,4 +1,4 @@
-{{-- Merek panel admin: lambang Kabupaten Tangerang + nama aplikasi (warna menyesuaikan mode gelap). --}}
+{{-- Merek panel admin: logo Kabupaten Tangerang Gemilang + nama aplikasi (warna menyesuaikan mode gelap). --}}
 <style>
     .merek-simbintal{display:inline-flex;align-items:center;gap:.6rem}
     .merek-simbintal img{height:2.5rem;width:auto}
@@ -8,7 +8,7 @@
     .dark .merek-simbintal .sub{color:#f3e5f5}
 </style>
 <span class="merek-simbintal">
-    <img src="{{ asset('images/logo-kab-tangerang.webp') }}" alt="" width="34" height="40">
+    <img src="{{ asset('images/logo-tangerang-gemilang.png') }}" alt="" width="360" height="182">
     <span style="display:flex;flex-direction:column">
         <span class="nama">SIMBINTAL</span>
         <span class="sub">Bagian Kesra Kab. Tangerang</span>
