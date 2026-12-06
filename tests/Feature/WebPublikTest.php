@@ -24,6 +24,20 @@ class WebPublikTest extends TestCase
             ->assertSee('Insentif Guru Ngaji');
     }
 
+    public function test_logo_gemilang_di_header_dan_lambang_di_footer(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+        [, $setelahHead] = explode('<header', $html, 2);
+        [$kepala, $sisa] = explode('</header>', $setelahHead, 2);
+        [, $kaki] = explode('<footer', $sisa, 2);
+
+        $this->assertStringContainsString('images/logo-tangerang-gemilang.png', $kepala);
+        $this->assertStringContainsString('alt="Kabupaten Tangerang Gemilang"', $kepala);
+        $this->assertStringNotContainsString('logo-kab-tangerang', $kepala);
+        $this->assertStringContainsString('logo-kab-tangerang', $kaki);
+        $this->assertFileExists(public_path('images/logo-tangerang-gemilang.png'));
+    }
+
     public function test_tombol_pendaftaran_mengikuti_flag(): void
     {
         config(['simbintal.pendaftaran_aktif' => false]);

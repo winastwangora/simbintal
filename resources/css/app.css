@@ -47,10 +47,16 @@
 }
 
 @layer base {
+    /* Header lengket: jangkar (#id) tidak tertutup header. */
     html {
+        scroll-padding-top: 5.5rem;
         scroll-behavior: smooth;
         -webkit-text-size-adjust: 100%;
         text-rendering: optimizeLegibility;
+
+        @media (width >= 80rem) {
+            scroll-padding-top: 9rem;
+        }
     }
 
     body {
