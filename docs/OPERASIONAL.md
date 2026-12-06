@@ -36,3 +36,15 @@ Kunci yang tidak boleh berubah tanpa prosedur: `BLIND_INDEX_KEY` (mengubahnya me
 ## 5. API
 
 Token: `php artisan api:buat-token {email} {nama}` (Admin Kesra/Pimpinan, ability `nominatif:read`, 90 hari). Dokumentasi: `/api/docs` (Admin Kesra). Cabut semua token pengguna: `CabutSesi`.
+
+## QA browser /app (lokal)
+
+`npm run qa:app` login per peran (360 & 1280 px) dan cek status 200, axe-core WCAG 2.2 AA, galat konsol, luapan horizontal. Butuh server dengan data demo:
+
+```
+DB_DATABASE=/tmp/qa.sqlite php artisan migrate --force
+DB_DATABASE=/tmp/qa.sqlite php artisan db:seed --class=AplikasiDemoSeeder --force   # ditolak di production
+CHROME_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm run qa:app
+```
+
+Catatan: tombol filter bawaan Filament (`button[title="Filter"]`) dikecualikan dari axe. Belum dijalankan di CI.

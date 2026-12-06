@@ -14,7 +14,7 @@
         @if ($daftar?->terkunci)
             <form method="post" action="{{ route('app.sk.buat', $program->value) }}" class="mt-3 flex flex-wrap items-end gap-3">
                 @csrf
-                <label class="block"><span class="font-semibold">Nomor SK</span><input name="nomor_sk" maxlength="100" required class="mt-1 block w-72 rounded-lg border-2 border-gray-500 p-2"></label>
+                <label class="block"><span class="font-semibold">Nomor SK</span><input name="nomor_sk" maxlength="100" required class="mt-1 block w-full max-w-full rounded-lg sm:w-72 border-2 border-gray-500 p-2"></label>
                 <button class="btn-primary">Buat draf versi baru</button>
             </form>
         @else
@@ -38,7 +38,7 @@
                 @if ($m->status === 'selesai' && ! $m->usang && ! $m->path_sk_ttd)
                     <form method="post" action="{{ route('app.sk.unggah-sk', $m->id) }}" enctype="multipart/form-data" class="mt-2 flex flex-wrap items-end gap-3">
                         @csrf
-                        <label class="block"><span class="text-sm font-semibold">Unggah SK bertanda tangan (PDF)</span><input type="file" name="sk" accept="application/pdf" required class="mt-1 block"></label>
+                        <label class="block min-w-0 max-w-full"><span class="text-sm font-semibold">Unggah SK bertanda tangan (PDF)</span><input type="file" name="sk" accept="application/pdf" required class="mt-1 block max-w-full text-sm"></label>
                         <button class="btn-outline" onclick="return confirm('Tetapkan SK? Seluruh usulan pada daftar berstatus SK ditetapkan.')">Unggah dan tetapkan</button>
                     </form>
                 @endif
@@ -55,7 +55,7 @@
         <form method="post" action="{{ route('app.sk.templat', $program->value) }}" enctype="multipart/form-data" class="mt-3 flex flex-wrap items-end gap-3">
             @csrf
             <label class="block"><span class="font-semibold">Format</span><select name="format" class="mt-1 block rounded-lg border-2 border-gray-500 p-2"><option value="docx">DOCX</option><option value="xlsx">XLSX</option></select></label>
-            <label class="block"><span class="font-semibold">Berkas</span><input type="file" name="templat" required class="mt-1 block"></label>
+            <label class="block min-w-0 max-w-full"><span class="font-semibold">Berkas</span><input type="file" name="templat" required class="mt-1 block max-w-full text-sm"></label>
             <button class="btn-outline">Unggah templat</button>
         </form>
     </section>

@@ -8,7 +8,8 @@
         "qa:360": "node scripts/qa/cek-360.mjs",
         "qa:lighthouse": "node scripts/qa/lighthouse.mjs",
         "qa:web": "npm run qa:360 && npm run qa:a11y && npm run qa:lighthouse",
-        "qa:a11y": "node scripts/qa/aksesibilitas.mjs"
+        "qa:a11y": "node scripts/qa/aksesibilitas.mjs",
+        "qa:app": "node scripts/qa/aplikasi.mjs"
     },
     "devDependencies": {
         "@axe-core/playwright": "^4.14.1",

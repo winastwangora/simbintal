@@ -34,7 +34,7 @@
                     <form method="post" enctype="multipart/form-data" action="{{ route('app.verifikasi-desa.surat.unggah', $program->value) }}" class="mt-2 flex flex-wrap items-center gap-3">
                         @csrf
                         <label for="surat" class="sr-only">Berkas surat bertanda tangan</label>
-                        <input id="surat" type="file" name="surat" accept="application/pdf" required>
+                        <input id="surat" type="file" name="surat" accept="application/pdf" required class="max-w-full text-sm">
                         <button class="btn-outline">Unggah</button>
                     </form>
                     @if ($ttd)<p class="mt-2 text-sm text-brand-900">Surat bertanda tangan sesuai daftar saat ini. <a href="{{ $urlTtd }}" target="_blank" rel="noopener" class="underline">Buka</a></p>@endif

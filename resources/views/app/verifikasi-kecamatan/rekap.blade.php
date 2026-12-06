@@ -35,7 +35,7 @@
                     <form method="post" enctype="multipart/form-data" action="{{ route('app.verifikasi-kecamatan.ba.unggah', $program->value) }}" class="mt-2 flex flex-wrap items-center gap-3">
                         @csrf
                         <label for="ba" class="sr-only">Berkas Berita Acara bertanda tangan</label>
-                        <input id="ba" type="file" name="berita_acara" accept="application/pdf" required>
+                        <input id="ba" type="file" name="berita_acara" accept="application/pdf" required class="max-w-full text-sm">
                         <button class="btn-outline">Unggah</button>
                     </form>
                     @if ($ttd)<p class="mt-2 text-sm text-brand-900">Sesuai daftar saat ini. <a href="{{ $urlTtd }}" target="_blank" rel="noopener" class="underline">Buka</a></p>@endif
