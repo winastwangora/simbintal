@@ -31,20 +31,20 @@
 @section('content')
 {{-- HERO --}}
 <section aria-labelledby="judul-hero" class="pola-geometris relative overflow-hidden bg-cream">
-    <div aria-hidden="true" class="pointer-events-none absolute -top-32 -right-32 size-[28rem] rounded-full bg-gold-300/30 blur-3xl"></div>
+    <div aria-hidden="true" class="pointer-events-none absolute -top-32 -right-32 size-[28rem] rounded-full bg-aksen-300/30 blur-3xl"></div>
     <div aria-hidden="true" class="pointer-events-none absolute -bottom-40 -left-24 size-[26rem] rounded-full bg-brand-200/40 blur-3xl"></div>
 
     <div class="container-page relative grid items-center gap-12 py-14 md:py-20 lg:grid-cols-12 lg:py-24">
         <div class="lg:col-span-7">
             <p class="label-bagian">
-                <span class="inline-block size-2 rounded-full bg-gold-500" aria-hidden="true"></span>
+                <span class="inline-block size-2 rounded-full bg-aksen-500" aria-hidden="true"></span>
                 SIMBINTAL &middot; Layanan daring Bagian Kesra
             </p>
             <h1 id="judul-hero" class="judul-hero mt-4">
                 Insentif Guru Ngaji dan Petugas Pemulasaran Jenazah,
                 <span class="relative z-0 whitespace-nowrap text-brand-700">
                     kini serba daring
-                    <svg aria-hidden="true" viewBox="0 0 220 20" class="absolute -bottom-1 left-[-2%] -z-10 h-[0.55em] w-[104%] text-gold-400" preserveAspectRatio="none"><path d="M3 12c45-8 140-10 214-4l-2 9C140 12 50 14 5 19z" fill="currentColor"/></svg>
+                    <svg aria-hidden="true" viewBox="0 0 220 20" class="absolute -bottom-1 left-[-2%] -z-10 h-[0.55em] w-[104%] text-aksen-400" preserveAspectRatio="none"><path d="M3 12c45-8 140-10 214-4l-2 9C140 12 50 14 5 19z" fill="currentColor"/></svg>
                 </span>
             </h1>
             <p class="teks-lead mt-6 max-w-xl">
@@ -112,7 +112,7 @@
 
             <article class="kartu-interaktif flex flex-col p-6 sm:p-8">
                 <div class="flex items-start gap-4">
-                    <span class="ikon-bulat size-14 bg-gold-100 text-gold-500 ring-gold-300/50"><x-heroicon-o-hand-raised class="size-7" aria-hidden="true" /></span>
+                    <span class="ikon-bulat size-14 bg-aksen-100 text-aksen-500 ring-aksen-300/50"><x-heroicon-o-hand-raised class="size-7" aria-hidden="true" /></span>
                     <div>
                         <h3 class="text-xl font-bold sm:text-2xl">Petugas Pemulasaran Jenazah</h3>
                         <p class="mt-1 text-sm font-medium text-brand-700">Ditetapkan dengan Keputusan Bupati</p>
@@ -141,12 +141,12 @@
             <p class="teks-lead mt-3">Setiap tahap tercatat, sehingga Anda selalu tahu usulan sedang berada di mana.</p>
         </div>
 
-        <ol class="relative mt-12 grid gap-6 lg:grid-cols-5 lg:gap-4 lg:before:absolute lg:before:top-7 lg:before:right-[10%] lg:before:left-[10%] lg:before:h-0.5 lg:before:bg-gradient-to-r lg:before:from-brand-200 lg:before:via-gold-300 lg:before:to-brand-200 lg:before:content-[''] md:grid-cols-2">
+        <ol class="relative mt-12 grid gap-6 lg:grid-cols-5 lg:gap-4 lg:before:absolute lg:before:top-7 lg:before:right-[10%] lg:before:left-[10%] lg:before:h-0.5 lg:before:bg-gradient-to-r lg:before:from-brand-200 lg:before:via-aksen-300 lg:before:to-brand-200 lg:before:content-[''] md:grid-cols-2">
             @foreach ($alur as $i => [$ikon, $judul, $teks])
                 <li class="relative flex gap-4 lg:flex-col lg:items-center lg:text-center">
                     <span class="relative z-10 inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white text-brand-700 shadow-md ring-1 ring-brand-100">
                         <x-dynamic-component :component="$ikon" class="size-7" aria-hidden="true" />
-                        <span class="absolute -top-2 -right-2 inline-flex size-6 items-center justify-center rounded-full bg-gold-400 text-xs font-bold text-brand-950">{{ $i + 1 }}</span>
+                        <span class="absolute -top-2 -right-2 inline-flex size-6 items-center justify-center rounded-full bg-aksen-400 text-xs font-bold text-brand-950">{{ $i + 1 }}</span>
                     </span>
                     <div>
                         <h3 class="text-lg font-bold lg:mt-4"><span class="sr-only">Langkah {{ $i + 1 }}: </span>{{ $judul }}</h3>
@@ -202,15 +202,7 @@
                 @foreach ($berita as $b)
                     <li>
                         <article class="kartu-interaktif group relative flex h-full flex-col overflow-hidden">
-                            <div class="aspect-[16/9] overflow-hidden bg-brand-100">
-                                @if ($b->gambarUtama)
-                                    <x-gambar :media="$b->gambarUtama" sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" class="size-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-105" />
-                                @else
-                                    <div class="pola-geometris flex size-full items-center justify-center bg-brand-50" aria-hidden="true">
-                                        <x-heroicon-o-newspaper class="size-12 text-brand-200" />
-                                    </div>
-                                @endif
-                            </div>
+                            <x-konten.gambar-kartu :konten="$b" />
                             <div class="flex flex-1 flex-col p-5">
                                 <p class="text-sm text-muted"><time datetime="{{ $b->terbit_pada?->toDateString() }}">{{ $b->terbit_pada?->translatedFormat('j F Y') }}</time></p>
                                 <h3 class="mt-2 text-lg font-bold leading-snug">
@@ -254,14 +246,14 @@
 <section aria-labelledby="judul-ajakan" class="pb-16 md:pb-24">
     <div class="container-page">
         <div class="pola-geometris-terang relative overflow-hidden rounded-3xl bg-brand-800 px-6 py-12 text-center sm:px-12 md:py-16">
-            <div aria-hidden="true" class="pointer-events-none absolute -top-24 left-1/2 size-80 -translate-x-1/2 rounded-full bg-gold-400/25 blur-3xl"></div>
+            <div aria-hidden="true" class="pointer-events-none absolute -top-24 left-1/2 size-80 -translate-x-1/2 rounded-full bg-aksen-400/25 blur-3xl"></div>
             <h2 id="judul-ajakan" class="relative mx-auto max-w-2xl font-display text-3xl font-bold text-white md:text-4xl">Siap mengajukan insentif?</h2>
             <p class="relative mx-auto mt-4 max-w-xl text-lg text-brand-100">Siapkan berkas Anda, lalu daftar sendiri dari ponsel. Prosesnya dapat dipantau sampai penetapan.</p>
             <div class="relative mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                 @if (config('simbintal.pendaftaran_aktif'))
-                    <a href="{{ url('/daftar') }}" class="btn-gold"><x-heroicon-o-user-plus class="size-5" aria-hidden="true" />Daftar sekarang</a>
+                    <a href="{{ url('/daftar') }}" class="btn-aksen"><x-heroicon-o-user-plus class="size-5" aria-hidden="true" />Daftar sekarang</a>
                 @else
-                    <a href="{{ route('layanan') }}#pendaftaran" class="btn-gold"><x-heroicon-o-calendar-days class="size-5" aria-hidden="true" />Lihat jadwal pendaftaran</a>
+                    <a href="{{ route('layanan') }}#pendaftaran" class="btn-aksen"><x-heroicon-o-calendar-days class="size-5" aria-hidden="true" />Lihat jadwal pendaftaran</a>
                 @endif
                 <a href="{{ route('layanan') }}" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-white/40 px-5 py-3 font-semibold text-white hover:bg-white/10">Baca panduan</a>
             </div>

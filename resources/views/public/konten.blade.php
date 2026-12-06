@@ -13,7 +13,7 @@
 
 @section('content')
 @isset($pratinjau)
-<div role="status" class="bg-gold-400 px-4 py-2 text-center text-sm font-semibold text-brand-900">Pratinjau. Status: {{ $konten->status->label() }}. Belum tentu tampil di website.</div>
+<div role="status" class="bg-aksen-400 px-4 py-2 text-center text-sm font-semibold text-brand-900">Pratinjau. Status: {{ $konten->status->label() }}. Belum tentu tampil di website.</div>
 @endisset
 <article>
     @include('public.partials.kepala-halaman', ['judul' => $konten->judul, 'keterangan' => $konten->ringkasan, 'jejak' => [[$konten->judul, null]]])

@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#1c6e2a">
+    <meta name="theme-color" content="#a72583">
     <title>@yield('title', 'Bagian Kesra Kabupaten Tangerang')</title>
     <meta name="description" content="@yield('description', 'Informasi, program, dan layanan SIMBINTAL Bagian Kesejahteraan Rakyat Sekretariat Daerah Kabupaten Tangerang.')">
     <meta property="og:title" content="@yield('title', 'Bagian Kesra Kabupaten Tangerang')">

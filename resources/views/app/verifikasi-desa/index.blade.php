@@ -39,7 +39,7 @@
                     </div>
                     <span class="flex flex-wrap items-center gap-2">
                         @if ($u->terpilih_desa)<span class="rounded-full border-2 border-brand-600 px-3 py-1 text-sm font-semibold text-brand-900">Terpilih</span>@endif
-                        <span class="rounded-full bg-gold-100 px-3 py-1 text-sm font-semibold text-brand-900">{{ $u->status->label() }}</span>
+                        <span class="rounded-full bg-aksen-100 px-3 py-1 text-sm font-semibold text-brand-900">{{ $u->status->label() }}</span>
                     </span>
                 </article>
             </li>

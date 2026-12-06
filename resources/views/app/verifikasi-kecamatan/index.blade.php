@@ -33,7 +33,7 @@
                         <h2 class="text-lg font-bold"><a href="{{ route('app.verifikasi-kecamatan.tampil', $u->ulid) }}" class="after:absolute after:inset-0 hover:text-brand-700">{{ $u->pemohon->pengguna->name }}</a></h2>
                         <p class="text-sm text-muted">{{ $u->desaKelurahan->nama }} &middot; {{ $u->program->label() }} &middot; NIK {{ $u->pemohon->nikTersamar() }}</p>
                     </div>
-                    <span class="rounded-full bg-gold-100 px-3 py-1 text-sm font-semibold text-brand-900">{{ $u->status->label() }}</span>
+                    <span class="rounded-full bg-aksen-100 px-3 py-1 text-sm font-semibold text-brand-900">{{ $u->status->label() }}</span>
                 </article>
             </li>
         @endforeach

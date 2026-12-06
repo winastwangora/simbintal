@@ -27,7 +27,7 @@
                         <p class="text-sm text-muted">{{ $p->desaKelurahan->nama }} &middot; {{ $p->program->label() }} &middot; NIK {{ $p->nikTersamar() }}</p>
                         <p class="text-sm text-muted">Mendaftar <time datetime="{{ $p->created_at?->toIso8601String() }}">{{ $p->created_at?->translatedFormat('j F Y H:i') }}</time></p>
                     </div>
-                    <span class="rounded-full bg-gold-100 px-3 py-1 text-sm font-semibold text-brand-900">{{ $p->pengguna->status->label() }}</span>
+                    <span class="rounded-full bg-aksen-100 px-3 py-1 text-sm font-semibold text-brand-900">{{ $p->pengguna->status->label() }}</span>
                 </article>
             </li>
         @endforeach

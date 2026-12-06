@@ -281,6 +281,42 @@ class MediaTest extends TestCase
         $this->assertSame($m->id, Konten::where('judul', 'Dengan Gambar')->value('gambar_utama_id'));
     }
 
+    public function test_unggah_gambar_unggulan_langsung_dari_form_konten(): void
+    {
+        $this->actingAs($this->admin());
+
+        Livewire::test(CreateKonten::class)
+            ->fillForm(['tipe' => 'pengumuman', 'judul' => 'Unggah Langsung'])
+            ->callAction(TestAction::make('createOption')->schemaComponent('gambar_utama_id'), [
+                'berkas' => UploadedFile::fake()->image('spanduk.jpg', 1600, 900),
+                'alt' => 'Spanduk kegiatan',
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $media = Media::where('alt', 'Spanduk kegiatan')->first();
+        $this->assertNotNull($media);
+        $this->assertSame($media->id, Konten::where('judul', 'Unggah Langsung')->value('gambar_utama_id'));
+    }
+
+    public function test_kartu_publik_menampilkan_gambar_atau_pengganti_bertipe(): void
+    {
+        $m = $this->unggah($this->gambar());
+        $simpan = app(SimpanKonten::class);
+        $ubah = app(UbahStatusKonten::class);
+        $ubah->terbitkan($simpan->jalankan(['tipe' => 'agenda', 'judul' => 'Agenda Bergambar', 'isi' => 'x', 'gambar_utama_id' => $m->id]));
+        $ubah->terbitkan($simpan->jalankan(['tipe' => 'agenda', 'judul' => 'Agenda Polos', 'isi' => 'x']));
+
+        $this->get('/agenda')
+            ->assertOk()
+            ->assertSee('Agenda Bergambar')
+            ->assertSee('Agenda Polos')
+            ->assertSee('alt="'.$m->alt.'"', false)
+            ->assertSee('shadow-sm">Agenda</span>', false);
+
+        $this->get('/cari?q=Agenda')->assertOk()->assertSee('alt="'.$m->alt.'"', false);
+    }
+
     public function test_editor_boleh_unggah_tetapi_tidak_boleh_menghapus(): void
     {
         $editor = User::factory()->create();

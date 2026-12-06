@@ -1,4 +1,7 @@
-@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource/poppins/500.css';
+@import '@fontsource/poppins/600.css';
+@import '@fontsource/poppins/700.css';
+@import '@fontsource/poppins/800.css';
 @import '@fontsource-variable/inter';
 @import 'tailwindcss';
 
@@ -6,40 +9,40 @@
 @source '../views/**/*.blade.php';
 
 /*
- * Sistem desain website publik Bagian Kesra.
- * Warna diturunkan dari lambang Kabupaten Tangerang: hijau #2cad42, kuning #fff100, cokelat #ac7732,
- * merah #e62129, biru #006db8. Hijau digelapkan untuk teks agar kontras memenuhi WCAG.
+ * Sistem desain SIMBINTAL. Warna mengikuti identitas web resmi Pemkab Tangerang (tangerangkab.go.id):
+ * magenta #a72583 (utama), #8a1e6a (gelap), tint #f3e5f5 / #faf4fb, aksen biru tua #0c226f dan merah muda #e51bad.
  * Seluruh pasangan teks/latar di bawah lolos kontras WCAG 2.2 AA (>= 4.5:1 untuk teks biasa).
+ * Font: Poppins (judul, sama dengan web resmi) + Inter (isi), keduanya di-host sendiri.
  */
 @theme {
     --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-    --font-display: 'Plus Jakarta Sans Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Poppins', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
-    --color-brand-50: #effbf1;
-    --color-brand-100: #d6f5dc;
-    --color-brand-200: #aeeab8;
-    --color-brand-300: #75dc86;
-    --color-brand-500: #2cad42;
-    --color-brand-600: #238a35;
-    --color-brand-700: #1c6e2a; /* 6.3:1 di atas putih */
-    --color-brand-800: #165521;
-    --color-brand-900: #103f18; /* 12.0:1 di atas putih */
-    --color-brand-950: #09250e;
-    --color-gold-100: #fffcd6;
-    --color-gold-200: #fff9a8;
-    --color-gold-300: #fff56b;
-    --color-gold-400: #fff100; /* kuning logo: latar/aksen saja; teks di atasnya brand-900 (10.2:1) */
-    --color-gold-500: #ac7732; /* cokelat logo: ikon & garis (>= 3:1) */
-    --color-gold-600: #825a26; /* cokelat untuk teks (6.1:1) */
-    --color-merah: #e62129; /* merah logo: hanya dekoratif */
-    --color-biru: #006db8; /* biru logo (5.4:1) */
-    --color-cream: #fdfbf2;
-    --color-ink: #16251a; /* 15.6:1 di atas putih */
-    --color-muted: #4b5a50; /* 7.3:1 di atas putih, 7.0:1 di atas cream */
+    --color-brand-50: #faf4fb;
+    --color-brand-100: #f3e5f5;
+    --color-brand-200: #e6c6ea;
+    --color-brand-300: #d498d6;
+    --color-brand-500: #c23a9e;
+    --color-brand-600: #a72583; /* warna utama web resmi; 6.9:1 di atas putih */
+    --color-brand-700: #8a1e6a; /* 9.0:1 di atas putih */
+    --color-brand-800: #6e1855;
+    --color-brand-900: #4f113d; /* 13.6:1 di atas putih */
+    --color-brand-950: #320a27;
+    --color-aksen-100: #fdf2fa;
+    --color-aksen-200: #fbd9f0;
+    --color-aksen-300: #f7b3e1;
+    --color-aksen-400: #f08cd0; /* latar/aksen saja; teks di atasnya brand-950 (>= 7:1) */
+    --color-aksen-500: #0c226f; /* biru tua web resmi: cincin fokus, ikon & garis (15:1) */
+    --color-aksen-600: #0c226f;
+    --color-merah: #d93737; /* dekoratif */
+    --color-biru: #0c226f;
+    --color-cream: #faf4fb;
+    --color-ink: #211a24; /* 16.5:1 di atas putih */
+    --color-muted: #5a4b5c; /* 8.0:1 di atas putih, 7.4:1 di atas cream */
 
     --radius-card: 1.25rem;
-    --shadow-card: 0 1px 2px rgb(16 63 24 / 0.06), 0 8px 24px -12px rgb(16 63 24 / 0.18);
-    --shadow-card-hover: 0 2px 4px rgb(16 63 24 / 0.08), 0 16px 32px -12px rgb(16 63 24 / 0.28);
+    --shadow-card: 0 1px 2px rgb(79 17 61 / 0.06), 0 8px 24px -12px rgb(79 17 61 / 0.18);
+    --shadow-card-hover: 0 2px 4px rgb(79 17 61 / 0.08), 0 16px 32px -12px rgb(79 17 61 / 0.28);
 }
 
 @layer base {
@@ -67,7 +70,7 @@
     }
 
     :focus-visible {
-        @apply rounded-sm outline-3 outline-offset-2 outline-gold-500;
+        @apply rounded-sm outline-3 outline-offset-2 outline-aksen-500;
     }
 
     /* Target sentuh minimal 44x44 px untuk tautan di navigasi dan tombol (WCAG 2.5.8). */
@@ -88,7 +91,7 @@
     }
 
     ::selection {
-        @apply bg-gold-300 text-brand-950;
+        @apply bg-aksen-300 text-brand-950;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -134,7 +137,7 @@
 
     .btn-primary,
     .btn-outline,
-    .btn-gold,
+    .btn-aksen,
     .btn-ghost,
     .btn-disabled {
         @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 py-3 text-base font-semibold transition-[background-color,box-shadow,transform,color] duration-200;
@@ -144,8 +147,8 @@
         @apply bg-brand-700 text-white shadow-sm hover:bg-brand-800 hover:shadow-md active:translate-y-px;
     }
 
-    .btn-gold {
-        @apply bg-gold-400 text-brand-950 shadow-sm hover:bg-gold-300 hover:shadow-md active:translate-y-px;
+    .btn-aksen {
+        @apply bg-aksen-400 text-brand-950 shadow-sm hover:bg-aksen-300 hover:shadow-md active:translate-y-px;
     }
 
     .btn-outline {
@@ -178,15 +181,15 @@
         @apply inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 ring-1 ring-brand-100;
     }
 
-    /* Pita empat warna lambang (merah, hijau, kuning, biru). Dekoratif. */
+    /* Pita gradasi magenta ke biru tua (palet web resmi). Dekoratif. */
     .pita-logo {
         height: 4px;
-        background: linear-gradient(90deg, var(--color-merah) 0 25%, var(--color-brand-500) 25% 50%, var(--color-gold-400) 50% 75%, var(--color-biru) 75% 100%);
+        background: linear-gradient(90deg, var(--color-brand-700), var(--color-brand-600) 40%, var(--color-aksen-400) 75%, var(--color-biru));
     }
 
     /* Pola geometris bintang delapan (motif tradisional), sangat halus, murni dekoratif. */
     .pola-geometris {
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%231c6e2a' stroke-opacity='.09' stroke-width='1.2'%3E%3Cpath d='M32 6l7.5 18.5L58 32l-18.5 7.5L32 58l-7.5-18.5L6 32l18.5-7.5z'/%3E%3Cpath d='M13.6 13.6h36.8v36.8H13.6z' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E");
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23a72583' stroke-opacity='.09' stroke-width='1.2'%3E%3Cpath d='M32 6l7.5 18.5L58 32l-18.5 7.5L32 58l-7.5-18.5L6 32l18.5-7.5z'/%3E%3Cpath d='M13.6 13.6h36.8v36.8H13.6z' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E");
         background-size: 64px 64px;
     }
 
@@ -221,6 +224,53 @@
         box-shadow: var(--shadow-card);
     }
 
+.tabel-bungkus {
+        @apply overflow-x-auto rounded-xl border border-brand-100 bg-white;
+    }
+
+    /* Tabel data: kepala berwarna, baris selang-seling, sorotan saat disorot; bergulir horizontal di layar sempit. */
+    .tabel-data {
+        @apply w-full min-w-full border-collapse text-left text-[0.95rem];
+    }
+
+    .tabel-data caption {
+        @apply sr-only;
+    }
+
+    .tabel-data thead th {
+        @apply border-b border-brand-200 bg-brand-50 px-4 py-3 text-xs font-semibold tracking-wide whitespace-nowrap text-brand-900 uppercase;
+    }
+
+    .tabel-data tbody th {
+        @apply px-4 py-3 text-left font-medium text-ink;
+    }
+
+    .tabel-data tbody td {
+        @apply px-4 py-3 text-ink;
+    }
+
+    .tabel-data tbody tr + tr {
+        @apply border-t border-brand-100;
+    }
+
+    .tabel-data tbody tr:nth-child(even) {
+        @apply bg-brand-50/60;
+    }
+
+    .tabel-data tbody tr:hover {
+        @apply bg-brand-100/60;
+    }
+
+    /* Lencana status. */
+    .lencana {
+        @apply inline-flex items-center gap-1.5 rounded-full bg-brand-100 px-3 py-1 text-sm font-semibold text-brand-900;
+    }
+
+    /* Header aplikasi (/app): gradasi magenta, teks putih. */
+    .header-app {
+        @apply bg-gradient-to-r from-brand-800 via-brand-700 to-brand-600 text-white;
+    }
+
     .prosa {
         @apply space-y-4 text-ink;
         max-width: 70ch;
@@ -235,7 +285,7 @@
     .prosa ul { @apply ml-5 list-disc space-y-1; }
     .prosa ol { @apply ml-5 list-decimal space-y-1; }
     .prosa img { @apply h-auto max-w-full rounded-xl; }
-    .prosa blockquote { @apply border-l-4 border-gold-400 pl-4 text-muted italic; }
+    .prosa blockquote { @apply border-l-4 border-aksen-400 pl-4 text-muted italic; }
     .prosa table { @apply w-full border-collapse text-sm; }
     .prosa th, .prosa td { @apply border border-brand-100 px-3 py-2 text-left; }
 
@@ -279,11 +329,11 @@
     }
 
     .hero-tahap[data-keadaan='aktif'] {
-        @apply bg-gold-100;
+        @apply bg-aksen-100;
     }
 
     .hero-tahap[data-keadaan='aktif'] .hero-tahap-ikon {
-        @apply bg-gold-400 text-brand-950 ring-gold-400;
+        @apply bg-aksen-400 text-brand-950 ring-aksen-400;
         animation: hero-denyut 2s ease-out infinite;
     }
 
@@ -315,8 +365,8 @@
 }
 
 @keyframes hero-denyut {
-    0% { box-shadow: 0 0 0 0 rgb(255 241 0 / 0.55); }
-    70%, 100% { box-shadow: 0 0 0 10px rgb(255 241 0 / 0); }
+    0% { box-shadow: 0 0 0 0 rgb(240 140 208 / 0.55); }
+    70%, 100% { box-shadow: 0 0 0 10px rgb(240 140 208 / 0); }
 }
 
 @keyframes hero-putar {

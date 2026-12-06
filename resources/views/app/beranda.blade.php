@@ -13,7 +13,7 @@
 <x-status-sesi />
 
 @if (session('kode_pemulihan'))
-    <section aria-labelledby="judul-pemulihan" class="mb-8 rounded-2xl border-2 border-gold-500 bg-gold-100 p-6">
+    <section aria-labelledby="judul-pemulihan" class="mb-8 rounded-2xl border-2 border-aksen-500 bg-aksen-100 p-6">
         <h2 id="judul-pemulihan" class="font-display text-xl font-bold text-brand-900">Simpan kode pemulihan Anda</h2>
         <p class="mt-1 text-ink">Kode ini dipakai bila Anda kehilangan akses ke aplikasi autentikator. <strong>Hanya tampil sekali.</strong> Setiap kode hanya berlaku satu kali.</p>
         <ul class="mt-4 grid gap-2 font-mono text-lg sm:grid-cols-2">
@@ -28,8 +28,8 @@
 @if ($peran === 'pemohon')
     <div class="mt-6 space-y-4">
         @if ($user->status === \App\Modules\Akun\Enums\StatusAkun::MenungguVerifikasi)
-            <div role="status" class="flex items-start gap-3 rounded-xl border-2 border-gold-500 bg-gold-100 p-4">
-                <x-heroicon-s-clock class="mt-0.5 size-6 shrink-0 text-gold-600" aria-hidden="true" />
+            <div role="status" class="flex items-start gap-3 rounded-xl border-2 border-aksen-500 bg-aksen-100 p-4">
+                <x-heroicon-s-clock class="mt-0.5 size-6 shrink-0 text-aksen-600" aria-hidden="true" />
                 <div><p class="font-semibold text-brand-900">Akun menunggu verifikasi desa/kelurahan</p><p class="text-sm text-ink">Operator desa/kelurahan Anda akan memeriksa data dan foto KTP-el. Anda dapat menyiapkan draf usulan, tetapi belum dapat mengirimnya.</p></div>
             </div>
         @elseif ($user->status === \App\Modules\Akun\Enums\StatusAkun::PerluPerbaikan)

@@ -3,6 +3,7 @@
 namespace App\Modules\Konten\Filament\Resources;
 
 use App\Modules\Konten\Actions\UbahStatusKonten;
+use App\Modules\Konten\Actions\UnggahMedia;
 use App\Modules\Konten\Enums\StatusKonten;
 use App\Modules\Konten\Enums\TipeKonten;
 use App\Modules\Konten\Filament\Resources\KontenResource\Pages\CreateKonten;
@@ -12,12 +13,14 @@ use App\Modules\Konten\Filament\Resources\KontenResource\RelationManagers\VersiR
 use App\Modules\Konten\Http\Controllers\PratinjauController;
 use App\Modules\Konten\Models\Konten;
 use BackedEnum;
+use DomainException;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -25,7 +28,9 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
+use Filament\Support\Exceptions\Halt;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
@@ -70,7 +75,30 @@ class KontenResource extends Resource
                 ->relationship('gambarUtama', 'nama')
                 ->searchable()
                 ->preload()
-                ->helperText('Pilih dari pustaka media.'),
+                ->helperText('Tampil di kartu daftar, beranda, hasil pencarian, dan pratinjau media sosial. Pilih dari pustaka atau unggah baru (ikon +).')
+                ->createOptionForm([
+                    FileUpload::make('berkas')
+                        ->label('Berkas gambar (JPEG, PNG, atau WebP)')
+                        ->image()
+                        ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                        ->maxSize((int) config('simbintal.media.maks_ukuran_kb'))
+                        ->storeFiles(false)
+                        ->required(),
+                    TextInput::make('alt')
+                        ->label('Teks alternatif')
+                        ->helperText('Jelaskan isi gambar untuk pembaca layar.')
+                        ->required()
+                        ->maxLength(255),
+                ])
+                ->createOptionUsing(function (array $data): int {
+                    try {
+                        return app(UnggahMedia::class)->jalankan($data['berkas']->get(), $data['berkas']->getClientOriginalName(), $data['alt'], auth()->id())->id;
+                    } catch (DomainException $e) {
+                        Notification::make()->title($e->getMessage())->danger()->send();
+
+                        throw new Halt;
+                    }
+                }),
             Textarea::make('ringkasan')->label('Ringkasan')->rows(3)->maxLength(500),
             RichEditor::make('isi')->label('Isi')->columnSpanFull(),
         ]);
@@ -80,8 +108,16 @@ class KontenResource extends Resource
     {
         return $table
             ->recordTitleAttribute('judul')
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('gambarUtama'))
             ->defaultSort('updated_at', 'desc')
             ->columns([
+                ImageColumn::make('gambar')
+                    ->label('Gambar')
+                    ->getStateUsing(fn (Konten $record) => $record->gambarUtama?->url(160))
+                    ->imageHeight('2.75rem')
+                    ->imageWidth('4.5rem')
+                    ->extraImgAttributes(['class' => 'rounded-md object-cover'])
+                    ->defaultImageUrl(null),
                 TextColumn::make('judul')->label('Judul')->searchable()->limit(60),
                 TextColumn::make('tipe')->label('Tipe')->badge(),
                 TextColumn::make('status')

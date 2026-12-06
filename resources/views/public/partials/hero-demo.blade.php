@@ -20,12 +20,12 @@
     <svg aria-hidden="true" focusable="false" viewBox="0 0 480 620" class="pointer-events-none absolute inset-0 hidden h-full w-full sm:block">
         <defs>
             <linearGradient id="hl-lengkung" x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stop-color="#2cad42"/>
-                <stop offset="1" stop-color="#103f18"/>
+                <stop offset="0" stop-color="#c23a9e"/>
+                <stop offset="1" stop-color="#4f113d"/>
             </linearGradient>
             <radialGradient id="hl-cahaya" cx=".5" cy=".5" r=".5">
-                <stop offset="0" stop-color="#fff56b" stop-opacity=".6"/>
-                <stop offset="1" stop-color="#fff56b" stop-opacity="0"/>
+                <stop offset="0" stop-color="#f7b3e1" stop-opacity=".6"/>
+                <stop offset="1" stop-color="#f7b3e1" stop-opacity="0"/>
             </radialGradient>
             <pattern id="hl-pola" width="28" height="28" patternUnits="userSpaceOnUse">
                 <path d="M14 3l3.3 7.7L25 14l-7.7 3.3L14 25l-3.3-7.7L3 14l7.7-3.3z" fill="none" stroke="#ffffff" stroke-opacity=".1" stroke-width="1"/>
@@ -35,11 +35,11 @@
         <circle cx="160" cy="220" r="190" fill="url(#hl-cahaya)"/>
         <path d="M18 620V260C18 160 80 86 160 86s142 74 142 174v360z" fill="url(#hl-lengkung)"/>
         <rect x="0" y="80" width="320" height="540" fill="url(#hl-pola)" clip-path="url(#hl-potong)"/>
-        <path d="M44 620V266c0-84 52-150 116-150s116 66 116 150v354" fill="none" stroke="#fff100" stroke-opacity=".6" stroke-width="2.5"/>
-        <g class="hero-bintang" fill="#fff100">
+        <path d="M44 620V266c0-84 52-150 116-150s116 66 116 150v354" fill="none" stroke="#f08cd0" stroke-opacity=".6" stroke-width="2.5"/>
+        <g class="hero-bintang" fill="#f08cd0">
             <path d="M160 150l9 21 21 9-21 9-9 21-9-21-21-9 21-9z"/>
         </g>
-        <g fill="#fff56b">
+        <g fill="#f7b3e1">
             <circle class="hero-kerlip" cx="88" cy="214" r="3"/>
             <circle class="hero-kerlip [animation-delay:1.2s]" cx="226" cy="196" r="2.5"/>
             <circle class="hero-kerlip [animation-delay:2.1s]" cx="214" cy="262" r="2"/>
@@ -47,11 +47,11 @@
         </g>
         {{-- Rehal (penyangga kitab) dengan kitab terbuka --}}
         <g transform="translate(66 498)">
-            <path d="M94 6C72-6 36-8 4 0v42c32-8 68-6 90 8z" fill="#fffcd6"/>
+            <path d="M94 6C72-6 36-8 4 0v42c32-8 68-6 90 8z" fill="#fdf2fa"/>
             <path d="M94 6c22-12 58-14 90-6v42c-32-8-68-6-90 8z" fill="#ffffff"/>
-            <path d="M94 6v44" stroke="#ac7732" stroke-width="2.5"/>
-            <g stroke="#aeeab8" stroke-width="3" stroke-linecap="round"><path d="M20 16h52M20 28h46M116 16h52M122 28h46"/></g>
-            <path d="M16 56l78 32 78-32M54 72l-26 22M134 72l26 22" fill="none" stroke="#ac7732" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M94 6v44" stroke="#0c226f" stroke-width="2.5"/>
+            <g stroke="#e6c6ea" stroke-width="3" stroke-linecap="round"><path d="M20 16h52M20 28h46M116 16h52M122 28h46"/></g>
+            <path d="M16 56l78 32 78-32M54 72l-26 22M134 72l26 22" fill="none" stroke="#0c226f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
         </g>
     </svg>
 
@@ -80,7 +80,7 @@
                 {{-- Kartu pemohon --}}
                 @foreach ($program as $kunci => [$nama, $inisial, $orang, $detail, $ikon])
                     <div data-program-kartu="{{ $kunci }}" @if ($kunci !== 'guru_ngaji') hidden @endif class="flex items-center gap-3 rounded-xl border border-brand-100 p-3">
-                        <span class="relative inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-gold-100 font-display text-sm font-bold text-brand-900">
+                        <span class="relative inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-aksen-100 font-display text-sm font-bold text-brand-900">
                             {{ $inisial }}
                             <span class="absolute -right-1 -bottom-1 inline-flex size-5 items-center justify-center rounded-full bg-brand-700 text-white ring-2 ring-white">
                                 <x-dynamic-component :component="$ikon" class="size-3" aria-hidden="true" />
@@ -100,7 +100,7 @@
                         <span class="text-muted"><span data-tahap-nomor>{{ $awal + 1 }}</span>/{{ count($tahap) }}</span>
                     </div>
                     <div class="mt-1.5 h-2 overflow-hidden rounded-full bg-brand-100">
-                        <div data-tahap-bilah class="h-full rounded-full bg-gradient-to-r from-brand-500 to-gold-400 transition-[width] duration-700 ease-out" style="width: {{ (($awal + 1) / count($tahap)) * 100 }}%"></div>
+                        <div data-tahap-bilah class="h-full rounded-full bg-gradient-to-r from-brand-500 to-aksen-400 transition-[width] duration-700 ease-out" style="width: {{ (($awal + 1) / count($tahap)) * 100 }}%"></div>
                     </div>
                 </div>
 
@@ -141,7 +141,7 @@
     </div>
     <div aria-hidden="true" class="hero-melayang kartu absolute top-[66%] left-0 z-20 hidden w-[34%] p-3 [animation-delay:1.5s] lg:block">
         <div class="flex items-center gap-3">
-            <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-gold-100 text-gold-500"><x-heroicon-s-camera class="size-5" /></span>
+            <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-aksen-100 text-aksen-500"><x-heroicon-s-camera class="size-5" /></span>
             <span class="text-sm leading-tight">
                 <span class="block font-semibold text-brand-900">5 berkas</span>
                 <span class="block text-muted">difoto dari ponsel</span>

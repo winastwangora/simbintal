@@ -20,9 +20,12 @@
         @forelse ($hasil as $k)
             @if ($loop->first)<ul class="mt-6 space-y-3">@endif
             <li>
-                <article class="kartu-interaktif relative p-5">
+                <article class="kartu-interaktif group relative flex flex-col gap-4 overflow-hidden p-4 sm:flex-row sm:items-center">
+                    <x-konten.gambar-kartu :konten="$k" sizes="(min-width: 640px) 192px, 100vw" class="w-full flex-none rounded-xl sm:w-48" />
+                    <div class="min-w-0">
                     <h3 class="text-lg font-semibold"><a class="after:absolute after:inset-0 hover:text-brand-700" href="{{ $k->tipe->value === 'halaman' ? url('/'.$k->slug) : url('/'.($k->tipe->value === 'dokumen' ? 'unduhan' : (in_array($k->tipe->value, ['agenda', 'galeri']) ? $k->tipe->value : 'berita')).'/'.$k->slug) }}">{{ $k->judul }}</a></h3>
-                    @if ($k->ringkasan)<p class="mt-1 text-muted">{{ $k->ringkasan }}</p>@endif
+                    @if ($k->ringkasan)<p class="mt-1 line-clamp-2 text-muted">{{ $k->ringkasan }}</p>@endif
+                    </div>
                 </article>
             </li>
             @if ($loop->last)</ul>@endif

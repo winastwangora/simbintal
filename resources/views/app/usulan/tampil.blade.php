@@ -24,7 +24,7 @@
 </p>
 
 @if (! $jadwalBuka && $boleh)
-    <div role="status" class="mt-4 rounded-xl border-2 border-gold-500 bg-gold-100 p-4 text-ink">
+    <div role="status" class="mt-4 rounded-xl border-2 border-aksen-500 bg-aksen-100 p-4 text-ink">
         @if ($jadwal)
             Pendaftaran {{ $usulan->program->label() }} dibuka {{ $jadwal->mulai->translatedFormat('j F Y H:i') }} sampai {{ $jadwal->selesai->translatedFormat('j F Y H:i') }}. Anda tetap dapat menyiapkan draf.
         @else
@@ -72,7 +72,7 @@
                 <li id="berkas-{{ $jenis->value }}" class="border-t border-brand-100 pt-4 first:border-0 first:pt-0">
                     <p class="font-semibold text-brand-900">{{ $jenis->label() }}
                         @if ($ada)<span class="ml-2 rounded-full bg-brand-50 px-2 py-0.5 text-sm font-medium text-brand-800">Terunggah ({{ number_format($ada->ukuran / 1024, 0) }} KB)</span>
-                        @else<span class="ml-2 rounded-full bg-gold-100 px-2 py-0.5 text-sm font-medium text-ink">Belum ada</span>@endif
+                        @else<span class="ml-2 rounded-full bg-aksen-100 px-2 py-0.5 text-sm font-medium text-ink">Belum ada</span>@endif
                     </p>
                     @if ($ada)<a href="{{ $urlBerkas[$jenis->value] }}" target="_blank" rel="noopener" class="text-sm font-semibold text-brand-700 underline underline-offset-2">Lihat berkas</a>@endif
                     @if ($galatBerkas->has($jenis->value))<p role="alert" class="mt-1 text-sm font-medium text-red-800">{{ $galatBerkas->first($jenis->value) }}</p>@endif
@@ -113,7 +113,7 @@
             <ul class="mt-3 space-y-2">
                 @foreach ($validasi as $h)
                     <li class="flex items-start gap-2 text-sm">
-                        <span class="shrink-0 rounded-full border-2 px-2 py-0.5 font-semibold {{ $h->hasil->value === 'diblokir' ? 'border-red-700 text-red-800' : ($h->hasil->value === 'lolos' ? 'border-brand-600 text-brand-900' : 'border-gold-500 text-ink') }}">{{ $h->hasil->label() }}</span>
+                        <span class="shrink-0 rounded-full border-2 px-2 py-0.5 font-semibold {{ $h->hasil->value === 'diblokir' ? 'border-red-700 text-red-800' : ($h->hasil->value === 'lolos' ? 'border-brand-600 text-brand-900' : 'border-aksen-500 text-ink') }}">{{ $h->hasil->label() }}</span>
                         <span>{{ $h->pesan }}</span>
                     </li>
                 @endforeach

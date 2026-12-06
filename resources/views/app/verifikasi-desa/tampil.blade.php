@@ -37,7 +37,7 @@
             <ul class="mt-3 space-y-2">
                 @foreach ($validasi as $h)
                     <li class="flex items-start gap-2 text-sm">
-                        <span class="shrink-0 rounded-full border-2 px-2 py-0.5 font-semibold {{ $h->hasil->value === 'diblokir' ? 'border-red-700 text-red-800' : ($h->hasil->value === 'lolos' ? 'border-brand-600 text-brand-900' : 'border-gold-500 text-ink') }}">{{ $h->hasil->label() }}</span>
+                        <span class="shrink-0 rounded-full border-2 px-2 py-0.5 font-semibold {{ $h->hasil->value === 'diblokir' ? 'border-red-700 text-red-800' : ($h->hasil->value === 'lolos' ? 'border-brand-600 text-brand-900' : 'border-aksen-500 text-ink') }}">{{ $h->hasil->label() }}</span>
                         <span>{{ $h->pesan }}</span>
                     </li>
                 @endforeach

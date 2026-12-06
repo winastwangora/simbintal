@@ -10,15 +10,15 @@ use Filament\FontProviders\LocalFontProvider;
 use Filament\Support\Colors\Color;
 use Tests\TestCase;
 
-/** Tema panel admin dari warna lambang; tanpa layanan pihak ketiga. */
+/** Tema panel admin dari warna web resmi Pemkab Tangerang; tanpa layanan pihak ketiga. */
 class PanelTemaTest extends TestCase
 {
-    public function test_hijau_lambang_ada_di_palet_dan_tombol_kontras_aa(): void
+    public function test_magenta_web_resmi_ada_di_palet_dan_tombol_kontras_aa(): void
     {
-        $p = AdminPanelProvider::paletHijau();
+        $p = AdminPanelProvider::paletMagenta();
 
-        $this->assertSame(Color::convertToOklch('#2cad42'), $p[400], 'hijau lambang');
-        foreach ([500, 600] as $shade) {
+        $this->assertSame(Color::convertToOklch('#a72583'), $p[500], 'magenta web resmi');
+        foreach ([500, 600, 700] as $shade) {
             $this->assertGreaterThanOrEqual(4.5, Color::calculateContrastRatio($p[$shade], $p[50]), "teks terang di atas shade {$shade}");
         }
     }

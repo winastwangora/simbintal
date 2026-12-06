@@ -43,18 +43,18 @@ class AdminPanelProvider extends PanelProvider
             ->favicon(asset('favicon.png'))
             ->defaultAvatarProvider(AvatarInisial::class)
             // Font di-host sendiri (bawaan Filament memuat dari CDN pihak ketiga).
-            ->font('Inter Variable', url: fn () => Vite::asset('resources/css/fonts.css'), provider: LocalFontProvider::class)
-            // Warna dari lambang Kabupaten Tangerang; shade 600 (tombol) dijaga kontrasnya >= 4.5:1 dengan putih.
+            ->font('Poppins', url: fn () => Vite::asset('resources/css/fonts.css'), provider: LocalFontProvider::class)
+            // Warna mengikuti web resmi Pemkab Tangerang (magenta #a72583); shade 600 (tombol) dijaga kontrasnya >= 4.5:1 dengan putih.
             ->colors([
-                'primary' => self::paletHijau(),
-                'success' => self::paletHijau(),
-                'warning' => Color::hex('#ac7732'),
-                'danger' => Color::hex('#e62129'),
-                'info' => Color::hex('#006db8'),
+                'primary' => self::paletMagenta(),
+                'success' => Color::Emerald,
+                'warning' => Color::Amber,
+                'danger' => Color::hex('#d93737'),
+                'info' => Color::hex('#0c226f'),
                 'gray' => Color::Stone,
             ])
-            // Pita empat warna lambang di atas panel.
-            ->renderHook(PanelsRenderHook::BODY_START, fn () => new HtmlString('<div aria-hidden="true" style="height:4px;background:linear-gradient(90deg,#e62129 0 25%,#2cad42 25% 50%,#fff100 50% 75%,#006db8 75% 100%)"></div>'))
+            // Pita gradasi magenta ke biru tua di atas panel.
+            ->renderHook(PanelsRenderHook::BODY_START, fn () => new HtmlString('<div aria-hidden="true" style="height:4px;background:linear-gradient(90deg,#8a1e6a,#a72583 40%,#f08cd0 75%,#0c226f)"></div>'))
             ->discoverResources(in: app_path('Modules/Konten/Filament/Resources'), for: 'App\\Modules\\Konten\\Filament\\Resources')
             ->discoverResources(in: app_path('Modules/Wilayah/Filament/Resources'), for: 'App\\Modules\\Wilayah\\Filament\\Resources')
             ->discoverResources(in: app_path('Modules/Akun/Filament/Resources'), for: 'App\\Modules\\Akun\\Filament\\Resources')
@@ -89,11 +89,11 @@ class AdminPanelProvider extends PanelProvider
      *
      * @return array<int, string>
      */
-    public static function paletHijau(): array
+    public static function paletMagenta(): array
     {
         $hex = [
-            50 => '#effbf1', 100 => '#d6f5dc', 200 => '#aeeab8', 300 => '#75dc86', 400 => '#2cad42',
-            500 => '#1f7d30', 600 => '#1c6e2a', 700 => '#165521', 800 => '#103f18', 900 => '#0c3212', 950 => '#09250e',
+            50 => '#faf4fb', 100 => '#f3e5f5', 200 => '#e6c6ea', 300 => '#d498d6', 400 => '#c23a9e',
+            500 => '#a72583', 600 => '#8a1e6a', 700 => '#6e1855', 800 => '#4f113d', 900 => '#3c0d2f', 950 => '#320a27',
         ];
 
         return array_map(fn (string $h) => Color::convertToOklch($h), $hex);

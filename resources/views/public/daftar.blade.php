@@ -11,10 +11,8 @@
         <ul class="space-y-4">
             @foreach ($daftar as $k)
                 <li>
-                    <article class="kartu-interaktif relative flex flex-col gap-5 overflow-hidden p-4 sm:flex-row sm:items-center sm:p-5">
-                        @if ($k->gambarUtama)
-                            <x-gambar :media="$k->gambarUtama" sizes="(min-width: 640px) 224px, 100vw" class="aspect-[16/9] w-full flex-none rounded-xl object-cover sm:w-56" />
-                        @endif
+                    <article class="kartu-interaktif group relative flex flex-col gap-5 overflow-hidden p-4 sm:flex-row sm:items-center sm:p-5">
+                        <x-konten.gambar-kartu :konten="$k" sizes="(min-width: 640px) 256px, 100vw" class="w-full flex-none rounded-xl sm:w-64" />
                         <div class="min-w-0">
                             <p class="text-sm text-muted"><time datetime="{{ $k->terbit_pada?->toDateString() }}">{{ $k->terbit_pada?->translatedFormat('j F Y') }}</time></p>
                             <h2 class="mt-1 text-xl font-bold leading-snug">

@@ -56,7 +56,7 @@ class KontenPublikController
         $q = trim((string) $request->query('q', ''));
 
         $hasil = mb_strlen($q) >= 3
-            ? Konten::tayang()->cari($q)->latest('terbit_pada')->paginate(10)->withQueryString()
+            ? Konten::tayang()->with('gambarUtama')->cari($q)->latest('terbit_pada')->paginate(10)->withQueryString()
             : null;
 
         return view('public.cari', compact('q', 'hasil'));
