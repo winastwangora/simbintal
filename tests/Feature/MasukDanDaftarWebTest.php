@@ -98,6 +98,16 @@ class MasukDanDaftarWebTest extends TestCase
             ->assertSee('Mengajar mengaji di desa/kelurahan Anda.')->assertSee('Melayani pemulasaran jenazah di lingkungan Anda.');
     }
 
+    public function test_halaman_auth_memakai_kartu_dan_tombol_tampil_sandi(): void
+    {
+        $this->get('/masuk')->assertOk()
+            ->assertSee('Layanan insentif keagamaan Kabupaten Tangerang')
+            ->assertSee('data-tampil-sandi="isian-password" aria-controls="isian-password" aria-pressed="false"', false)
+            ->assertSee('type="password"', false);
+        $this->get('/lupa-sandi')->assertOk()->assertSee('Layanan insentif keagamaan Kabupaten Tangerang')
+            ->assertDontSee('data-tampil-sandi', false);
+    }
+
     public function test_daftar_tidak_tersedia_bila_pendaftaran_belum_dibuka(): void
     {
         config(['simbintal.pendaftaran_aktif' => false]);

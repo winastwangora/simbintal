@@ -3,20 +3,13 @@
 @section('title', 'Verifikasi dua langkah | SIMBINTAL')
 
 @section('content')
-<div class="pola-geometris bg-cream py-12 md:py-16">
-    <div class="container-page max-w-md">
-        <div class="kotak-formulir">
-            <h1 class="judul-bagian">Verifikasi dua langkah</h1>
-            <p class="mt-2 text-muted">Masukkan kode 6 digit dari aplikasi autentikator Anda, atau salah satu kode pemulihan.</p>
-            <div class="mt-6">
-                <x-ringkasan-galat />
-                <form method="post" action="{{ route('masuk.dua-faktor.proses') }}" class="space-y-5" novalidate>
-                    @csrf
-                    <x-isian name="kode" label="Kode verifikasi" autocomplete="one-time-code" inputmode="numeric" />
-                    <button class="btn-primary w-full">Verifikasi</button>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
+<x-auth.kartu judul="Verifikasi dua langkah" sub="Masukkan kode 6 digit dari aplikasi autentikator Anda, atau salah satu kode pemulihan." ikon="device-phone-mobile" langkah="Langkah 2 dari 2">
+    <x-ringkasan-galat />
+    <form method="post" action="{{ route('masuk.dua-faktor.proses') }}" class="space-y-5" novalidate>
+        @csrf
+        <x-isian name="kode" label="Kode verifikasi" autocomplete="one-time-code" inputmode="numeric" class="font-mono text-xl tracking-[0.3em]" />
+        <button class="btn-primary w-full"><x-heroicon-o-shield-check class="size-5" aria-hidden="true" />Verifikasi</button>
+    </form>
+    <p class="mt-5 flex items-start gap-2 rounded-xl bg-brand-50 px-4 py-3 text-sm text-brand-900"><x-heroicon-s-information-circle class="size-5 shrink-0 text-brand-600" aria-hidden="true" /><span>Tidak memegang perangkat autentikator? Masukkan salah satu kode pemulihan yang Anda simpan saat mengaktifkan verifikasi dua langkah. Tiap kode hanya berlaku sekali.</span></p>
+</x-auth.kartu>
 @endsection

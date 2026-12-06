@@ -42,3 +42,17 @@ if (tombol && menu) {
         if (e.matches) atur(false);
     });
 }
+
+// Tombol tampilkan/sembunyikan kata sandi pada <x-isian type="password">.
+document.querySelectorAll('[data-tampil-sandi]').forEach((tombol) => {
+    const input = document.getElementById(tombol.dataset.tampilSandi);
+    if (!input) return;
+    tombol.hidden = false;
+    tombol.addEventListener('click', () => {
+        const tampil = input.type === 'password';
+        input.type = tampil ? 'text' : 'password';
+        tombol.setAttribute('aria-pressed', String(tampil));
+        tombol.querySelector('[data-ikon-tampil]')?.classList.toggle('hidden', tampil);
+        tombol.querySelector('[data-ikon-sembunyi]')?.classList.toggle('hidden', !tampil);
+    });
+});
