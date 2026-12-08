@@ -284,7 +284,21 @@ class ValidasiKabupatenTest extends TestCase
 
         app(SetujuiMuiKabupaten::class)->jalankan($a->fresh(), $this->mui, false, 'Perlu dilengkapi');
         $this->assertSame(StatusUsulan::PerluRevisi, $a->fresh()->status);
-        $this->assertSame('divalidasi_kesra', $a->fresh()->kembali_ke_jenjang);
+        $this->assertSame('direkomendasikan_kecamatan', $a->fresh()->kembali_ke_jenjang);
+
+        app(AjukanUlangRevisi::class)->jalankan($a->fresh(), User::findOrFail($a->user_id));
+        $this->assertSame(StatusUsulan::DirekomendasikanKecamatan, $a->fresh()->status);
+
+        try {
+            app(SetujuiMuiKabupaten::class)->jalankan($a->fresh(), $this->mui, true, null);
+            $this->fail('Tim Kesra harus memvalidasi ulang dulu');
+        } catch (DomainException) {
+            $this->assertSame(StatusUsulan::DirekomendasikanKecamatan, $a->fresh()->status);
+        }
+
+        app(ValidasiKabupaten::class)->jalankan($a->fresh(), $this->admin, 'disetujui', null);
+        app(SetujuiMuiKabupaten::class)->jalankan($a->fresh(), $this->mui, true, null);
+        $this->assertSame(StatusUsulan::DisetujuiMuiKabupaten, $a->fresh()->status);
     }
 
     // --- kunci nominatif ----------------------------------------------------------------------------------

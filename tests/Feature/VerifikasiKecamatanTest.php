@@ -262,13 +262,21 @@ class VerifikasiKecamatanTest extends TestCase
 
         $r->jalankan($u->fresh(), $this->mui, 'mui_kecamatan', false, 'Surat keterangan tidak jelas');
         $this->assertSame(StatusUsulan::PerluRevisi, $u->fresh()->status);
-        $this->assertSame('diverifikasi_kecamatan', $u->fresh()->kembali_ke_jenjang);
+        $this->assertSame('diajukan_desa', $u->fresh()->kembali_ke_jenjang);
 
         app(AjukanUlangRevisi::class)->jalankan($u->fresh(), User::findOrFail($u->user_id));
-        $this->assertSame(StatusUsulan::DiverifikasiKecamatan, $u->fresh()->status);
+        $this->assertSame(StatusUsulan::DiajukanDesa, $u->fresh()->status);
         $this->assertNull($u->fresh()->kembali_ke_jenjang);
 
-        // putaran baru: keduanya harus merekomendasikan lagi
+        try {
+            $r->jalankan($u->fresh(), $this->camat, 'camat', true, null);
+            $this->fail('Kasi PMD harus memeriksa ulang dulu');
+        } catch (DomainException) {
+            $this->assertSame(StatusUsulan::DiajukanDesa, $u->fresh()->status);
+        }
+
+        // putaran baru: Kasi PMD memeriksa ulang, lalu keduanya harus merekomendasikan lagi
+        $this->verifikasi($u->fresh());
         $r->jalankan($u->fresh(), $this->mui, 'mui_kecamatan', true, null);
         $this->assertSame(StatusUsulan::DiverifikasiKecamatan, $u->fresh()->status);
         $r->jalankan($u->fresh(), $this->camat, 'camat', true, null);
