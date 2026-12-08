@@ -124,6 +124,18 @@ class ValidasiKabupatenTest extends TestCase
         return (string) ob_get_clean();
     }
 
+    private function pemohonDraf(string $nik, string $surel): User
+    {
+        $u = app(DaftarPemohon::class)->jalankan([
+            'nik' => $nik, 'nama' => 'Pemohon '.substr($nik, -2), 'email' => $surel, 'desa_kelurahan_id' => $this->desa->id, 'program' => 'guru_ngaji',
+            'sandi' => 'KataSandi123', 'sandi_confirmation' => 'KataSandi123', 'setuju' => '1',
+        ], $this->jpeg());
+        $u->forceFill(['status' => StatusAkun::Terverifikasi, 'email_verified_at' => now()])->save();
+        app(SiapkanDrafUsulan::class)->jalankan($u);
+
+        return $u;
+    }
+
     /** Usulan sampai direkomendasikan_kecamatan. */
     private function usulan(string $nik, string $surel): Usulan
     {
@@ -322,6 +334,26 @@ class ValidasiKabupatenTest extends TestCase
 
         $this->expectExceptionMessage('validasi massal');
         $kunci->jalankan($this->admin, $this->tahun, ProgramInsentif::GuruNgaji);
+    }
+
+    public function test_simpan_draf_dan_revisi_pemohon_tidak_memaksa_validasi_massal_diulang(): void
+    {
+        $a = $this->usulan('3603011501900001', 'a@contoh.test');
+        $b = $this->usulan('3603011501900002', 'b@contoh.test');
+        $this->tutupRekap();
+        app(ValidasiKabupaten::class)->jalankan($a, $this->admin, 'disetujui', null);
+        app(SetujuiMuiKabupaten::class)->jalankan($a->fresh(), $this->mui, true, null);
+        app(ValidasiKabupaten::class)->jalankan($b, $this->admin, 'perlu_revisi', 'Perlu dilengkapi');
+        $draf = $this->pemohonDraf('3603011501900003', 'c@contoh.test');
+        $this->massal();
+        $this->travel(5)->seconds();
+
+        $isian = ['data_program' => ['lama_mengajar_tahun' => 6, 'jumlah_murid' => 21, 'tempat_mengajar' => 'Masjid'], 'rekening_bjb' => '1234567890', 'npwp' => '123456789012345'];
+        $this->actingAs($draf)->putJson('/app/usulan/draf', $isian)->assertOk();
+        $this->actingAs(User::findOrFail($b->user_id))->putJson('/app/usulan/draf', $isian)->assertOk();
+
+        $this->assertSame(1, app(KunciDaftarNominatif::class)->jalankan($this->admin, $this->tahun, ProgramInsentif::GuruNgaji));
+        $this->assertSame(StatusUsulan::Nominatif, $a->fresh()->status);
     }
 
     public function test_kunci_mengubah_status_usulan_menjadi_nominatif_dan_mengaudit(): void
