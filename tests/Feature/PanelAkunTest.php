@@ -366,7 +366,7 @@ class PanelAkunTest extends TestCase
         $lama->assignRole('admin_kesra');
         $operator = $this->petugas('operator_desa', 'op@c.test');
 
-        $migrasi = require base_path('app/Modules/Akun/Database/migrations/2026_12_08_000100_pindahkan_hak_tambahan_admin_kesra.php');
+        $migrasi = require base_path('app/Modules/Akun/Database/migrations/2026_12_11_000100_pindahkan_hak_tambahan_admin_kesra.php');
         $migrasi->up();
 
         $this->assertEqualsCanonicalizing(PeranPetugas::HAK_TAMBAHAN, $lama->fresh()->getDirectPermissions()->pluck('name')->all());
