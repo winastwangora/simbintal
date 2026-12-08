@@ -147,6 +147,7 @@ class VerifikasiKecamatanController
             'draf' => $ba->path_draf, 'ttd' => $ba->path_ttd, default => abort(404)
         };
         abort_if($path === null || ! Storage::disk('private')->exists($path), 404);
+        app(CatatAudit::class)->jalankan('berita_acara.unduh', $ba, null, ['jenis' => $jenis], $user->getKey());
 
         return Storage::disk('private')->response($path, "berita-acara-{$jenis}.pdf", [
             'Content-Type' => 'application/pdf', 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff',

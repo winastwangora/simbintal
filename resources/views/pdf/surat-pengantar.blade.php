@@ -8,7 +8,7 @@
 <p>Bersama ini {{ $desa->jenis === 'kelurahan' ? 'Kelurahan' : 'Desa' }} {{ $desa->nama }} mengajukan {{ $daftar->count() }} usulan penerima insentif {{ $program->label() }} sebagai berikut:</p>
 <table><thead><tr><th>No</th><th>Nama</th><th>NIK</th></tr></thead><tbody>
 @foreach ($daftar as $i => $u)
-<tr><td>{{ $i + 1 }}</td><td>{{ $u->pemohon->pengguna->name }}</td><td>{{ $u->pemohon->nik }}</td></tr>
+<tr><td>{{ $i + 1 }}</td><td>{{ $u->pemohon->pengguna->name }}</td><td>{{ $u->pemohon->nikTersamar() }}</td></tr>
 @endforeach
 </tbody></table>
 <p>Demikian surat pengantar ini disampaikan, atas perhatian Bapak/Ibu diucapkan terima kasih.</p>

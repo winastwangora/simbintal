@@ -6,7 +6,7 @@
 <p>Pada {{ $tanggal->translatedFormat('j F Y') }}, Kecamatan {{ $kecamatan->nama }} telah memverifikasi dan merekomendasikan {{ $daftar->count() }} usulan sebagai berikut:</p>
 <table><thead><tr><th>No</th><th>Nama</th><th>NIK</th><th>Desa/Kelurahan</th></tr></thead><tbody>
 @foreach ($daftar as $i => $u)
-<tr><td>{{ $i + 1 }}</td><td>{{ $u->pemohon->pengguna->name }}</td><td>{{ $u->pemohon->nik }}</td><td>{{ $u->desaKelurahan->nama }}</td></tr>
+<tr><td>{{ $i + 1 }}</td><td>{{ $u->pemohon->pengguna->name }}</td><td>{{ $u->pemohon->nikTersamar() }}</td><td>{{ $u->desaKelurahan->nama }}</td></tr>
 @endforeach
 </tbody></table>
 <p>Demikian Berita Acara ini dibuat untuk digunakan sebagaimana mestinya.</p>

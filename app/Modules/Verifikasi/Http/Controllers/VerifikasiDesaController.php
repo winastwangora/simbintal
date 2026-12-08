@@ -173,6 +173,7 @@ class VerifikasiDesaController
             'draf' => $surat->path_draf, 'ttd' => $surat->path_ttd, default => abort(404)
         };
         abort_if($path === null || ! Storage::disk('private')->exists($path), 404);
+        app(CatatAudit::class)->jalankan('surat_pengantar.unduh', $surat, null, ['jenis' => $jenis], $user->getKey());
 
         return Storage::disk('private')->response($path, "surat-pengantar-{$jenis}.pdf", [
             'Content-Type' => 'application/pdf', 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff',

@@ -536,7 +536,8 @@ class ValidasiKabupatenTest extends TestCase
         $this->tutupRekap();
 
         $this->actingAs($this->admin)->get('/app/verifikasi-kabupaten')->assertOk()->assertSee('Pemohon 01')->assertSee('Validasi usulan terpilih');
-        $this->actingAs($this->admin)->get("/app/verifikasi-kabupaten/{$a->ulid}")->assertOk()->assertSee('3603011501900001')->assertSee('Keputusan validasi Kesra');
+        $this->actingAs($this->admin)->get("/app/verifikasi-kabupaten/{$a->ulid}")->assertOk()
+            ->assertDontSee('3603011501900001')->assertSee('360301******0001')->assertSee('Keputusan validasi Kesra');
         $this->actingAs($this->admin)->post('/app/verifikasi-kabupaten/massal', ['ulid' => [$a->ulid, $b->ulid]])->assertSessionHas('status');
         $this->assertSame(2, Usulan::withoutGlobalScopes()->where('status', 'divalidasi_kesra')->count());
 
