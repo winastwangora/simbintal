@@ -3,12 +3,14 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Modules\Akun\Actions\AturUlangSandi;
 use App\Modules\Akun\Actions\BuatAkunPetugas;
 use App\Modules\Akun\Actions\DaftarPemohon;
 use App\Modules\Akun\Enums\StatusAkun;
 use App\Modules\Akun\Models\Otp;
 use App\Modules\Akun\Models\Pemohon;
 use App\Modules\Akun\Notifications\KodeOtp;
+use App\Modules\Akun\Support\BatasMasuk;
 use App\Modules\Audit\Models\AuditLog;
 use App\Modules\Wilayah\Models\DesaKelurahan;
 use App\Modules\Wilayah\Models\Kecamatan;
@@ -20,6 +22,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Session\ArraySessionHandler;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
@@ -274,6 +277,36 @@ class MasukDanDaftarWebTest extends TestCase
         $b->assertSessionHasErrors(['email' => 'Surel atau kata sandi salah.']);
         $this->assertGuest();
         $this->assertNotNull(AuditLog::where('aksi', 'akun.masuk_gagal')->first());
+    }
+
+    public function test_kegagalan_dari_banyak_alamat_mengunci_akun_sementara(): void
+    {
+        $this->pemohonAktif();
+
+        foreach (range(1, BatasMasuk::MAKS_GAGAL) as $i) {
+            $this->withServerVariables(['REMOTE_ADDR' => "10.1.0.{$i}"])->post('/masuk', ['email' => 'p@contoh.test', 'password' => 'salah'])->assertStatus(302);
+        }
+
+        $this->withServerVariables(['REMOTE_ADDR' => '10.2.0.1'])->post('/masuk', ['email' => 'p@contoh.test', 'password' => 'KataSandi123'])
+            ->assertStatus(429)->assertSee('Akun dikunci sementara');
+        $this->assertGuest();
+
+        $this->travel(BatasMasuk::JEDA_DETIK + 1)->seconds();
+        $this->withServerVariables(['REMOTE_ADDR' => '10.2.0.1'])->post('/masuk', ['email' => 'p@contoh.test', 'password' => 'KataSandi123'])->assertRedirect('/app');
+    }
+
+    public function test_atur_ulang_sandi_membuka_kunci_akun(): void
+    {
+        $u = $this->pemohonAktif();
+        foreach (range(1, BatasMasuk::MAKS_GAGAL) as $i) {
+            BatasMasuk::gagal('p@contoh.test');
+        }
+        $this->post('/masuk', ['email' => 'p@contoh.test', 'password' => 'KataSandi123'])->assertStatus(429);
+
+        $token = Password::broker()->createToken($u);
+        app(AturUlangSandi::class)->jalankan('p@contoh.test', $token, 'SandiBaru12345', 'SandiBaru12345');
+
+        $this->post('/masuk', ['email' => 'p@contoh.test', 'password' => 'SandiBaru12345'])->assertRedirect('/app');
     }
 
     public function test_lima_kegagalan_dalam_semenit_memicu_429_selama_semenit(): void

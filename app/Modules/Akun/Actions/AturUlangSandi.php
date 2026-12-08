@@ -4,6 +4,7 @@ namespace App\Modules\Akun\Actions;
 
 use App\Models\User;
 use App\Modules\Akun\Support\AturanSandi;
+use App\Modules\Akun\Support\BatasMasuk;
 use App\Modules\Audit\Actions\CatatAudit;
 use DomainException;
 use Illuminate\Support\Facades\Password;
@@ -37,6 +38,7 @@ class AturUlangSandi
             function (User $u, string $baru): void {
                 $u->forceFill(['password' => $baru])->save();
                 app(CabutSesi::class)->jalankan($u);
+                BatasMasuk::bersihkan($u->email);
                 app(CatatAudit::class)->jalankan('akun.atur_ulang_sandi', $u, null, null, $u->id);
             },
         );

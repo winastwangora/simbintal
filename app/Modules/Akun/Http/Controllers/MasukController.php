@@ -5,6 +5,7 @@ namespace App\Modules\Akun\Http\Controllers;
 use App\Models\User;
 use App\Modules\Akun\Actions\KelolaOtp;
 use App\Modules\Akun\Enums\StatusAkun;
+use App\Modules\Akun\Support\BatasMasuk;
 use App\Modules\Audit\Actions\CatatAudit;
 use DomainException;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
@@ -35,6 +36,10 @@ class MasukController
             return $this->terlaluBanyak($kunci);
         }
 
+        if (BatasMasuk::terkunci($surel)) {
+            return $this->terkunci($surel);
+        }
+
         $user = User::where('email', $surel)->first();
         $sandi = (string) $request->input('password');
 
@@ -43,6 +48,7 @@ class MasukController
 
         if (! $user instanceof User || ! $cocok) {
             $percobaan = RateLimiter::hit($kunci, 60);
+            BatasMasuk::gagal($surel);
             app(CatatAudit::class)->jalankan('akun.masuk_gagal', null, null, ['email' => $surel]);
 
             return $percobaan >= 5
@@ -99,6 +105,10 @@ class MasukController
             return $this->terlaluBanyak($kunci);
         }
 
+        if (BatasMasuk::terkunci($user->email)) {
+            return $this->terkunci($user->email);
+        }
+
         $provider = AppAuthentication::make()->recoverable();
         $kode = preg_replace('/\s+/', '', (string) $request->input('kode')) ?? '';
         $sah = ctype_digit($kode) && strlen($kode) === 6
@@ -107,6 +117,7 @@ class MasukController
 
         if (! $sah) {
             RateLimiter::hit($kunci, 60);
+            BatasMasuk::gagal($user->email);
             app(CatatAudit::class)->jalankan('akun.dua_faktor_gagal', $user, null, null, $user->getKey());
 
             return back()->withErrors(['kode' => 'Kode salah atau sudah dipakai.']);
@@ -129,10 +140,19 @@ class MasukController
     private function selesaikan(Request $request, User $user, string $kunci, bool $ingat): RedirectResponse
     {
         RateLimiter::clear($kunci);
+        BatasMasuk::bersihkan($user->email);
         Auth::login($user, $ingat);
         $request->session()->regenerate();
 
         return redirect()->intended(route('app.beranda'));
+    }
+
+    private function terkunci(string $surel): Response
+    {
+        $menit = BatasMasuk::sisaMenit($surel);
+
+        return response()->view('auth.masuk', ['galatUmum' => "Akun dikunci sementara karena terlalu banyak percobaan masuk. Coba lagi dalam {$menit} menit, atau atur ulang kata sandi lewat Lupa kata sandi."], 429)
+            ->header('Retry-After', (string) ($menit * 60));
     }
 
     private function terlaluBanyak(string $kunci): Response
