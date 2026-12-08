@@ -282,6 +282,18 @@ class AkunTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_sesi_admin_yang_dicabut_ditolak_di_panel(): void
+    {
+        $a = $this->admin();
+        $a->saveAppAuthenticationSecret(AppAuthentication::make()->generateSecret());
+        $this->actingAs($a)->withSession(['versi_sesi' => 0])->get('/admin')->assertOk();
+
+        app(CabutSesi::class)->jalankan($a->fresh());
+
+        $this->actingAs($a->fresh())->get('/admin')->assertRedirect('/masuk');
+        $this->assertGuest();
+    }
+
     public function test_admin_nonaktif_tidak_dapat_membuka_panel(): void
     {
         $a = $this->admin();
@@ -429,6 +441,27 @@ class AkunTest extends TestCase
         app(CabutSesi::class)->jalankan($u);
 
         $this->assertNotSame($lama, $u->fresh()->remember_token);
+    }
+
+    public function test_ubah_peran_mengakhiri_sesi_lama_pada_driver_selain_database(): void
+    {
+        $admin = $this->admin();
+        $u = $this->petugas();
+        $u->forceFill(['status' => StatusAkun::Aktif, 'password' => 'KataSandiKuat123'])->save();
+
+        $this->post('/masuk', ['email' => $u->email, 'password' => 'KataSandiKuat123'])->assertRedirect();
+        $this->assertAuthenticatedAs($u);
+        $this->get('/app')->assertOk();
+
+        $this->travel(1)->seconds();
+        app(UbahPeranAkun::class)->jalankan($u->fresh(), 'kasi_kecamatan', $this->kec->id, $admin);
+        $this->app['auth']->forgetGuards();
+
+        $this->get('/app')->assertRedirect('/masuk')->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        $this->post('/masuk', ['email' => $u->email, 'password' => 'KataSandiKuat123'])->assertRedirect();
+        $this->get('/app')->assertOk();
     }
 
     // --- SEC-01 ---------------------------------------------------------------------------------

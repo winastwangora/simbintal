@@ -71,7 +71,9 @@ class CmsAdminTest extends TestCase
         $admin = $this->pengguna('admin_kesra');
         $admin->saveAppAuthenticationSecret(AppAuthentication::make()->generateSecret());
 
-        $this->actingAs($admin)->get('/admin')->assertOk();
+        $this->actingAs($admin)->get('/admin')->assertOk()
+            ->assertHeader('X-Frame-Options', 'DENY')
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
     }
 
     public function test_operator_desa_tidak_punya_izin_buat_usulan(): void

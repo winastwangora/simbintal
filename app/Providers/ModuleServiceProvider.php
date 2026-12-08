@@ -8,6 +8,7 @@ use App\Modules\Akun\Console\BuatAdmin;
 use App\Modules\Akun\Console\PengingatVerifikasiAkunCommand;
 use App\Modules\Akun\Contracts\OtpChannel;
 use App\Modules\Akun\Listeners\CatatLoginTerakhir;
+use App\Modules\Akun\Listeners\CatatVersiSesi;
 use App\Modules\Akun\Models\Pemohon;
 use App\Modules\Akun\Otp\OtpSurel;
 use App\Modules\Akun\Policies\PemohonPolicy;
@@ -76,6 +77,7 @@ class ModuleServiceProvider extends ServiceProvider
         );
 
         Event::listen(Login::class, CatatLoginTerakhir::class);
+        Event::listen(Login::class, CatatVersiSesi::class);
         Event::listen(StatusUsulanBerubah::class, CatatStatusUsulan::class);
         Event::listen(StatusUsulanBerubah::class, PemberitahuanPetugas::class);
         // US-12.5: dokumentasi API di /api/docs hanya untuk Admin Kesra yang masuk.

@@ -7,8 +7,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Mencabut sesi pengguna (AUTH-08). Pada driver database baris sesi dihapus; pada driver lain (Redis)
- * sesi tidak dapat dicari per pengguna sehingga PastikanAkunAktif yang menolaknya pada permintaan berikut.
+ * Mencabut sesi pengguna (AUTH-08). Versi sesi pengguna dinaikkan sehingga PastikanAkunAktif menolak sesi lama
+ * di driver apa pun (Redis tidak dapat dicari per pengguna); pada driver database baris sesi juga dihapus.
  * Token "ingat saya" selalu diganti. Token API (Sanctum) ikut dicabut.
  */
 class CabutSesi
@@ -20,6 +20,7 @@ class CabutSesi
         }
 
         $user->forceFill(['remember_token' => Str::random(60)])->save();
+        $user->increment('versi_sesi');
 
         $user->tokens()->delete();
     }

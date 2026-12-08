@@ -4,6 +4,8 @@ namespace App\Providers\Filament;
 
 use App\Filament\Support\AvatarInisial;
 use App\Filament\Widgets\RingkasanSimbintal;
+use App\Http\Middleware\PastikanAkunAktif;
+use App\Http\Middleware\SecurityHeaders;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
@@ -94,6 +96,8 @@ class AdminPanelProvider extends PanelProvider
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
                 AuthenticateSession::class,
+                PastikanAkunAktif::class,
+                SecurityHeaders::class,
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,
                 SubstituteBindings::class,
