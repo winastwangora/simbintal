@@ -19,6 +19,8 @@ cp -a /tmp/pulih/berkas/. storage/app/private/
 
 Setelah pulih: `php artisan migrate --force`, `php artisan optimize:clear`, restart Horizon.
 
+Setelah deploy di staging/production: `php artisan migrate --force`, `php artisan optimize` (cache config, rute, tampilan, event), lalu restart PHP-FPM dan Horizon. Kode aplikasi tidak memanggil `env()` di luar `config/`, jadi cache config aman.
+
 ## 2. Daftar periksa hardening
 
 `php artisan keamanan:periksa` (keluar 1 bila ada butir gagal). Wajib lolos di staging dan production: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` https, `SESSION_SECURE_COOKIE=true`, sesi ≤ 60 menit dan driver database/redis, antrean bukan `sync`, `DB_CONNECTION=mysql`, `BLIND_INDEX_KEY` dan `BACKUP_KEY` valid dan berbeda, `SANDI_CEK_BOCOR=true`, `GOTENBERG_URL`, cadangan di luar direktori private.

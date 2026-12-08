@@ -9,6 +9,7 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY docker/php/entrypoint.sh /usr/local/bin/simbintal-entrypoint
 RUN chmod +x /usr/local/bin/simbintal-entrypoint
 COPY docker/php/uploads.ini /usr/local/etc/php/conf.d/zz-uploads.ini
+COPY docker/php/opcache.ini /usr/local/etc/php/conf.d/zz-opcache.ini
 WORKDIR /var/www/html
 ENTRYPOINT ["simbintal-entrypoint"]
 CMD ["php-fpm"]
