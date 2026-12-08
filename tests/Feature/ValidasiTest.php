@@ -28,6 +28,7 @@ use App\Modules\Wilayah\Models\DesaKelurahan;
 use App\Modules\Wilayah\Models\Jadwal;
 use App\Modules\Wilayah\Models\Kecamatan;
 use App\Modules\Wilayah\Models\Kuota;
+use App\Modules\Wilayah\Models\ParameterAturan;
 use App\Modules\Wilayah\Models\TahunAnggaran;
 use Database\Seeders\PermissionSeeder;
 use DomainException;
@@ -135,6 +136,20 @@ class ValidasiTest extends TestCase
             $p->forceFill(['nik' => $nik])->save();
             $this->assertSame(StatusHasil::Diblokir, app(MesinValidasi::class)->jalankan($usulan, TahapValidasi::Input)->firstWhere('kode_aturan', 'VAL-01')->hasil, $nik);
         }
+    }
+
+    public function test_aturan_berjalan_dengan_tindakan_bawaan_bila_parameter_belum_diatur(): void
+    {
+        ParameterAturan::query()->delete();
+        $usulan = $this->lengkapi($this->pemohon());
+        Pemohon::withoutGlobalScopes()->firstOrFail()->forceFill(['nik' => '3671011501900001'])->save();
+
+        $hasil = app(MesinValidasi::class)->jalankan($usulan, TahapValidasi::Input);
+
+        $this->assertSame(0, ParameterAturan::count());
+        $this->assertSame(StatusHasil::Diblokir, $hasil->firstWhere('kode_aturan', 'VAL-01')->hasil);
+        $this->assertSame(StatusHasil::PerluManusia, $hasil->firstWhere('kode_aturan', 'VAL-07')->hasil);
+        $this->assertTrue(MesinValidasi::adaBlokir($hasil));
     }
 
     public function test_kirim_diblokir_bila_aturan_blokir_gagal_dan_hasil_tampil_di_halaman(): void

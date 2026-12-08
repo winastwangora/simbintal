@@ -222,7 +222,7 @@ class VerifikasiDesaTest extends TestCase
     public function test_usulan_dengan_hasil_blokir_tidak_dapat_dipilih(): void
     {
         [$a] = $this->tiga();
-        HasilValidasi::create(['usulan_id' => $a->id, 'kode_aturan' => 'VAL-04', 'tahap' => 'kirim', 'hasil' => 'diblokir', 'tindakan' => 'blokir', 'pesan' => 'KK ganda', 'dijalankan_pada' => now()]);
+        HasilValidasi::updateOrCreate(['usulan_id' => $a->id, 'kode_aturan' => 'VAL-04'], ['tahap' => 'kirim', 'hasil' => 'diblokir', 'tindakan' => 'blokir', 'pesan' => 'KK ganda', 'dijalankan_pada' => now()]);
 
         $this->expectExceptionMessage('blokir');
         app(PilihUsulanDesa::class)->jalankan($a, $this->op);

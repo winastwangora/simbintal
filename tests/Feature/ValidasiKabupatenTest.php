@@ -346,7 +346,7 @@ class ValidasiKabupatenTest extends TestCase
         }
 
         Kuota::query()->update(['jumlah' => 5]);
-        HasilValidasi::create(['usulan_id' => $a->id, 'kode_aturan' => 'VAL-04', 'tahap' => 'massal', 'hasil' => 'diblokir', 'tindakan' => 'blokir', 'pesan' => 'KK ganda', 'dijalankan_pada' => now()]);
+        HasilValidasi::updateOrCreate(['usulan_id' => $a->id, 'kode_aturan' => 'VAL-04'], ['tahap' => 'massal', 'hasil' => 'diblokir', 'tindakan' => 'blokir', 'pesan' => 'KK ganda', 'dijalankan_pada' => now()]);
         $this->expectExceptionMessage('blokir');
         $kunci->jalankan($this->admin, $this->tahun, ProgramInsentif::GuruNgaji);
     }

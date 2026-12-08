@@ -2,6 +2,7 @@
 
 namespace App\Modules\Wilayah\Models;
 
+use App\Modules\Validasi\Support\KatalogAturan;
 use App\Modules\Wilayah\Enums\ProgramInsentif;
 use App\Modules\Wilayah\Enums\TindakanAturan;
 use Illuminate\Database\Eloquent\Model;
@@ -48,6 +49,7 @@ class ParameterAturan extends Model
 
     /**
      * Parameter aktif (tindakan bukan nonaktif) per kode aturan, di-cache per tahun anggaran dan program.
+     * Kode yang belum diatur Admin memakai tindakan bawaan katalog.
      *
      * @return Collection<string, self>
      */
@@ -58,6 +60,15 @@ class ParameterAturan extends Model
             600,
             fn () => self::where('tahun_anggaran_id', $tahunId)->where('program', $program->value)->get()->keyBy('kode_aturan')->all(),
         );
+
+        foreach (KatalogAturan::kode() as $kode) {
+            $semua[$kode] ??= new self([
+                'tahun_anggaran_id' => $tahunId,
+                'program' => $program,
+                'kode_aturan' => $kode,
+                'tindakan' => KatalogAturan::tindakanBawaan($kode, $program),
+            ]);
+        }
 
         return collect($semua)->reject(fn (self $p) => $p->tindakan === TindakanAturan::Nonaktif);
     }

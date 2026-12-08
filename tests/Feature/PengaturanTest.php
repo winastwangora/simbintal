@@ -291,13 +291,16 @@ class PengaturanTest extends TestCase
         $aksi->jalankan($this->tahun->id, ProgramInsentif::GuruNgaji, 'VAL-02', TindakanAturan::Nonaktif);
 
         $aktif = ParameterAturan::aktif($this->tahun->id, ProgramInsentif::GuruNgaji);
-        $this->assertSame(['VAL-01'], $aktif->keys()->all());
+        $this->assertEqualsCanonicalizing(array_values(array_diff(KatalogAturan::kode(), ['VAL-02'])), $aktif->keys()->all());
+        $this->assertTrue($aktif->get('VAL-01')->exists);
+        $this->assertFalse($aktif->get('VAL-03')->exists);
+        $this->assertSame(TindakanAturan::Blokir, $aktif->get('VAL-03')->tindakan);
 
         // Masuk cache: perubahan lewat jalur normal membersihkannya.
         $this->assertTrue(Cache::has("parameter_aturan:{$this->tahun->id}:guru_ngaji"));
         $aksi->jalankan($this->tahun->id, ProgramInsentif::GuruNgaji, 'VAL-02', TindakanAturan::Blokir);
         $this->assertFalse(Cache::has("parameter_aturan:{$this->tahun->id}:guru_ngaji"));
-        $this->assertEqualsCanonicalizing(['VAL-01', 'VAL-02'], ParameterAturan::aktif($this->tahun->id, ProgramInsentif::GuruNgaji)->keys()->all());
+        $this->assertEqualsCanonicalizing(KatalogAturan::kode(), ParameterAturan::aktif($this->tahun->id, ProgramInsentif::GuruNgaji)->keys()->all());
     }
 
     // --- Jadwal (MD-07) -------------------------------------------------------------------------
