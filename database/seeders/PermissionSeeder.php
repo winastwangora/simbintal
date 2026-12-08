@@ -41,8 +41,7 @@ class PermissionSeeder extends Seeder
             'lihat-master', 'kelola-master', 'kelola-parameter', 'lihat-usulan',
             'validasi-kabupaten', 'kunci-nominatif', 'buka-kunci-nominatif',
             'kelola-draf-sk', 'unggah-sk', 'lihat-laporan', 'ekspor-data',
-            // Hak akses tambahan R6 (permission langsung pada pengguna dapat dicabut terpisah).
-            'kelola-akun', 'edit-konten', 'terbitkan-konten', 'lihat-audit',
+            // Hak akses tambahan R6 (PeranPetugas::HAK_TAMBAHAN) diberikan sebagai izin langsung per pengguna.
         ],
         'mui_kabupaten' => ['lihat-usulan', 'setujui-mui-kabupaten', 'lihat-laporan'],
         'pimpinan' => ['lihat-usulan', 'lihat-laporan', 'lihat-dasbor-pimpinan'],

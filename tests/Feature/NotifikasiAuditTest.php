@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Akun\Actions\BuatAkunPetugas;
 use App\Modules\Akun\Actions\DaftarPemohon;
 use App\Modules\Akun\Enums\StatusAkun;
+use App\Modules\Akun\Support\PeranPetugas;
 use App\Modules\Audit\Filament\Resources\AuditLogResource;
 use App\Modules\Audit\Filament\Resources\AuditLogResource\Pages\ListAuditLog;
 use App\Modules\Audit\Models\AuditLog;
@@ -83,6 +84,7 @@ class NotifikasiAuditTest extends TestCase
         $this->camat = $this->petugas('camat', 'camat@contoh.test', $this->kec->id);
         $this->muiKec = $this->petugas('mui_kecamatan', 'muikec@contoh.test', $this->kec->id);
         $this->admin = $this->petugas('admin_kesra', 'admin@contoh.test');
+        $this->admin->givePermissionTo(PeranPetugas::HAK_TAMBAHAN);
         $this->mui = $this->petugas('mui_kabupaten', 'muikab@contoh.test');
     }
 

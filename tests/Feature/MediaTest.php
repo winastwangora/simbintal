@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Modules\Akun\Support\PeranPetugas;
 use App\Modules\Konten\Actions\HapusMedia;
 use App\Modules\Konten\Actions\PulihkanVersiKonten;
 use App\Modules\Konten\Actions\SimpanKonten;
@@ -59,6 +60,7 @@ class MediaTest extends TestCase
     {
         $u = User::factory()->create();
         $u->assignRole('admin_kesra');
+        $u->givePermissionTo(PeranPetugas::HAK_TAMBAHAN);
 
         return $u;
     }

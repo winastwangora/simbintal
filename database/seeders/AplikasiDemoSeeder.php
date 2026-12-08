@@ -7,6 +7,7 @@ use App\Modules\Akun\Actions\BuatAkunPetugas;
 use App\Modules\Akun\Actions\DaftarPemohon;
 use App\Modules\Akun\Enums\StatusAkun;
 use App\Modules\Akun\Models\Pemohon;
+use App\Modules\Akun\Support\PeranPetugas;
 use App\Modules\Notifikasi\Notifications\TindakanMenunggu;
 use App\Modules\Usulan\Actions\SiapkanDrafUsulan;
 use App\Modules\Usulan\Enums\StatusUsulan;
@@ -72,6 +73,10 @@ class AplikasiDemoSeeder extends Seeder
     {
         $u = User::where('email', $surel)->first() ?? app(BuatAkunPetugas::class)->jalankan(['nama' => ucwords(str_replace('_', ' ', $peran)), 'email' => $surel, 'peran' => $peran, 'wilayah_id' => $wilayah]);
         $u->forceFill(['status' => StatusAkun::Aktif, 'password' => Hash::make(self::SANDI), 'email_verified_at' => now()])->save();
+
+        if ($peran === 'admin_kesra') {
+            $u->givePermissionTo(PeranPetugas::HAK_TAMBAHAN);
+        }
 
         if ($u->wajibDuaFaktor()) {
             $provider = AppAuthentication::make();

@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Modules\Akun\Actions\BuatAkunPetugas;
+use App\Modules\Akun\Actions\UbahHakAkses;
+use App\Modules\Akun\Actions\UbahPeranAkun;
 use App\Modules\Akun\Enums\StatusAkun;
 use App\Modules\Akun\Filament\Resources\AkunPetugasResource;
 use App\Modules\Akun\Filament\Resources\AkunPetugasResource\Pages\CreateAkunPetugas;
@@ -11,6 +13,7 @@ use App\Modules\Akun\Filament\Resources\AkunPetugasResource\Pages\EditAkunPetuga
 use App\Modules\Akun\Filament\Resources\AkunPetugasResource\Pages\ListAkunPetugas;
 use App\Modules\Akun\Notifications\UndanganAktivasi;
 use App\Modules\Akun\Support\NamaWilayah;
+use App\Modules\Akun\Support\PeranPetugas;
 use App\Modules\Audit\Models\AuditLog;
 use App\Modules\Wilayah\Models\DesaKelurahan;
 use App\Modules\Wilayah\Models\Kecamatan;
@@ -23,7 +26,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
-use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 /** US-1.3, US-1.4, US-1.5, US-1.7 lewat panel /admin. */
@@ -46,6 +48,7 @@ class PanelAkunTest extends TestCase
 
         $this->admin = User::factory()->create(['email' => 'admin@c.test', 'name' => 'Admin']);
         $this->admin->assignRole('admin_kesra');
+        $this->admin->givePermissionTo(PeranPetugas::HAK_TAMBAHAN);
         $this->actingAs($this->admin);
         Notification::fake();
     }
@@ -238,6 +241,7 @@ class PanelAkunTest extends TestCase
     {
         $lain = User::factory()->create(['email' => 'lain@c.test']);
         $lain->assignRole('admin_kesra');
+        $lain->givePermissionTo(PeranPetugas::HAK_TAMBAHAN);
         $this->actingAs($lain);
 
         // Dua admin aktif: boleh.
@@ -272,6 +276,7 @@ class PanelAkunTest extends TestCase
     {
         $lain = User::factory()->create(['email' => 'lain@c.test']);
         $lain->assignRole('admin_kesra');
+        $lain->givePermissionTo(PeranPetugas::HAK_TAMBAHAN);
 
         Livewire::test(ListAkunPetugas::class)
             ->callAction(TestAction::make('hak_akses')->table($lain), data: ['izin' => ['edit-konten', 'lihat-audit']])
@@ -338,13 +343,51 @@ class PanelAkunTest extends TestCase
     {
         $a = User::factory()->create(['email' => 'a2@c.test']);
         $a->assignRole('admin_kesra');
-        $a->revokePermissionTo('kelola-akun');
-        // Izin dari peran tetap berlaku; cabut dari peran khusus untuk uji.
-        Role::findByName('admin_kesra')->revokePermissionTo('kelola-akun');
-        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $a->givePermissionTo(PeranPetugas::HAK_TAMBAHAN);
+        app(UbahHakAkses::class)->jalankan($this->admin, $a, ['edit-konten', 'terbitkan-konten', 'lihat-audit']);
         $this->actingAs($a->fresh());
 
         Livewire::test(ListAkunPetugas::class)->assertForbidden();
+    }
+
+    public function test_hak_tambahan_tidak_melekat_pada_peran_admin_kesra(): void
+    {
+        $baru = $this->petugas('admin_kesra', 'baru@c.test');
+
+        foreach (PeranPetugas::HAK_TAMBAHAN as $izin) {
+            $this->assertFalse($baru->can($izin), $izin);
+        }
+    }
+
+    public function test_migrasi_memindahkan_hak_tambahan_peran_ke_izin_langsung_admin_lama(): void
+    {
+        Role::findByName('admin_kesra')->givePermissionTo(PeranPetugas::HAK_TAMBAHAN);
+        $lama = User::factory()->create(['email' => 'lama@c.test']);
+        $lama->assignRole('admin_kesra');
+        $operator = $this->petugas('operator_desa', 'op@c.test');
+
+        $migrasi = require base_path('app/Modules/Akun/Database/migrations/2026_12_08_000100_pindahkan_hak_tambahan_admin_kesra.php');
+        $migrasi->up();
+
+        $this->assertEqualsCanonicalizing(PeranPetugas::HAK_TAMBAHAN, $lama->fresh()->getDirectPermissions()->pluck('name')->all());
+        $this->assertSame([], array_values(array_intersect(PeranPetugas::HAK_TAMBAHAN, Role::findByName('admin_kesra')->permissions->pluck('name')->all())));
+        $this->assertSame([], $operator->fresh()->getDirectPermissions()->pluck('name')->all());
+
+        app(UbahHakAkses::class)->jalankan($this->admin, $lama->fresh(), ['lihat-audit']);
+        $this->assertFalse($lama->fresh()->can('kelola-akun'));
+        $this->assertTrue($lama->fresh()->can('lihat-audit'));
+    }
+
+    public function test_ubah_peran_dari_admin_kesra_mencabut_hak_tambahan(): void
+    {
+        $lain = User::factory()->create(['email' => 'lain@c.test']);
+        $lain->assignRole('admin_kesra');
+        $lain->givePermissionTo(PeranPetugas::HAK_TAMBAHAN);
+
+        app(UbahPeranAkun::class)->jalankan($lain, 'pimpinan', null, $this->admin);
+
+        $this->assertSame([], $lain->fresh()->getDirectPermissions()->pluck('name')->all());
+        $this->assertFalse($lain->fresh()->can('kelola-akun'));
     }
 
     public function test_akun_lama_tanpa_ulid_diisi_migrasi_dan_daftar_tidak_galat(): void

@@ -12,6 +12,7 @@ use App\Modules\Akun\Actions\UbahHakAkses;
 use App\Modules\Akun\Actions\UbahPeranAkun;
 use App\Modules\Akun\Enums\StatusAkun;
 use App\Modules\Akun\Notifications\UndanganAktivasi;
+use App\Modules\Akun\Support\PeranPetugas;
 use App\Modules\Audit\Models\AuditLog;
 use App\Modules\Wilayah\Models\DesaKelurahan;
 use App\Modules\Wilayah\Models\Kecamatan;
@@ -58,6 +59,7 @@ class AkunTest extends TestCase
     {
         $u = User::factory()->create(['email' => $email]);
         $u->assignRole('admin_kesra');
+        $u->givePermissionTo(PeranPetugas::HAK_TAMBAHAN);
 
         return $u;
     }

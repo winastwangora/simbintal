@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Modules\Akun\Support\PeranPetugas;
 use App\Modules\Konten\Actions\SimpanKonten;
 use App\Modules\Konten\Filament\Resources\KontenResource\Pages\ListKonten;
 use App\Modules\Konten\Models\Konten;
@@ -28,6 +29,7 @@ class PratinjauTest extends TestCase
     {
         $u = User::factory()->create();
         $u->assignRole('admin_kesra');
+        $u->givePermissionTo(PeranPetugas::HAK_TAMBAHAN);
 
         return $u;
     }

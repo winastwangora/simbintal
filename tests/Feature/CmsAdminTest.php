@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Modules\Akun\Support\PeranPetugas;
 use App\Modules\Konten\Actions\SimpanKonten;
 use App\Modules\Konten\Actions\UbahStatusKonten;
 use App\Modules\Konten\Enums\StatusKonten;
@@ -32,6 +33,9 @@ class CmsAdminTest extends TestCase
     {
         $u = User::factory()->create();
         $u->assignRole($role);
+        if ($role === 'admin_kesra') {
+            $u->givePermissionTo(PeranPetugas::HAK_TAMBAHAN);
+        }
         foreach ($cabut as $izin) {
             $u->revokePermissionTo($izin);
         }

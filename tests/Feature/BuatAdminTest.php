@@ -22,6 +22,7 @@ class BuatAdminTest extends TestCase
         $admin = User::where('email', 'admin@contoh.test')->firstOrFail();
 
         $this->assertTrue($admin->hasRole('admin_kesra'));
+        $this->assertTrue($admin->can('kelola-akun'));
         $this->assertTrue($admin->can('edit-konten'));
         $this->assertTrue($admin->can('terbitkan-konten'));
         $this->assertNotNull($admin->email_verified_at);
