@@ -75,13 +75,24 @@ enum StatusUsulan: string
             self::Dikirim => [self::DiajukanDesa, self::TidakDiajukan, self::PerluRevisi, self::Ditolak],
             self::DiajukanDesa => [self::DiverifikasiKecamatan, self::PerluRevisi, self::Ditolak],
             self::DiverifikasiKecamatan => [self::DirekomendasikanKecamatan, self::PerluRevisi, self::Ditolak],
-            self::DirekomendasikanKecamatan => [self::DivalidasiKesra, self::PerluRevisi, self::Ditolak],
-            self::DivalidasiKesra => [self::DisetujuiMuiKabupaten, self::PerluRevisi, self::Ditolak],
-            self::DisetujuiMuiKabupaten => [self::Nominatif, self::PerluRevisi, self::Ditolak],
+            // Diajukan Desa dari jenjang kabupaten: klarifikasi ke kecamatan (BPMN 05.2).
+            self::DirekomendasikanKecamatan => [self::DivalidasiKesra, self::DiajukanDesa, self::PerluRevisi, self::Ditolak],
+            self::DivalidasiKesra => [self::DisetujuiMuiKabupaten, self::DiajukanDesa, self::PerluRevisi, self::Ditolak],
+            self::DisetujuiMuiKabupaten => [self::Nominatif, self::DiajukanDesa, self::PerluRevisi, self::Ditolak],
             self::Nominatif => [self::SkDitetapkan, self::DisetujuiMuiKabupaten],
-            // Kembali ke status asal jenjang sebelumnya (kembali_ke_jenjang menentukan yang mana).
+            // Kembali ke verifikator jenjang sebelumnya (kembali_ke_jenjang menentukan yang mana).
             self::PerluRevisi => [self::Dikirim, self::DiajukanDesa, self::DiverifikasiKecamatan, self::DirekomendasikanKecamatan, self::DivalidasiKesra],
             self::TidakDiajukan, self::SkDitetapkan, self::Ditolak => [],
+        };
+    }
+
+    /** BPMN ◇04.4 ke 04.1 dan ◇05.5 ke 05.3: usulan yang diajukan ulang kembali ke verifikator jenjang sebelumnya. */
+    public function tujuanSetelahRevisi(): self
+    {
+        return match ($this) {
+            self::DiverifikasiKecamatan => self::DiajukanDesa,
+            self::DivalidasiKesra => self::DirekomendasikanKecamatan,
+            default => $this,
         };
     }
 

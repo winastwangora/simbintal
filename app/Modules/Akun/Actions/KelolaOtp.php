@@ -11,8 +11,9 @@ use App\Modules\Audit\Actions\CatatAudit;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 
-/** AUTH-07, US-5.2: OTP 6 digit, berlaku 10 menit, maks. 5 percobaan, kirim ulang setelah 60 detik. */
+/** AUTH-07, US-5.2: OTP 6 digit, berlaku 10 menit, maks. 5 percobaan, kirim ulang setelah 60 detik dan maks. 3 kali per jam. */
 class KelolaOtp
 {
     public function __construct(private readonly OtpChannel $kanal) {}
@@ -67,7 +68,16 @@ class KelolaOtp
             throw new DomainException("Tunggu {$tunggu} detik sebelum meminta kode baru.");
         }
 
+        $kunci = 'otp-kirim-ulang:'.$user->getKey();
+
+        if (RateLimiter::tooManyAttempts($kunci, (int) config('simbintal.otp.kirim_ulang_per_jam'))) {
+            $menit = (int) ceil(RateLimiter::availableIn($kunci) / 60);
+
+            throw new DomainException("Batas kirim ulang kode tercapai. Coba lagi dalam {$menit} menit.");
+        }
+
         $this->kirim($user);
+        RateLimiter::hit($kunci, 3600);
     }
 
     /** Memeriksa kode; bila benar akun maju ke menunggu_verifikasi. */

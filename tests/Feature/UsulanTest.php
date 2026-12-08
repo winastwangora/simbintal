@@ -18,7 +18,10 @@ use App\Modules\Usulan\Enums\JenisPernyataan;
 use App\Modules\Usulan\Enums\StatusUsulan;
 use App\Modules\Usulan\Models\Usulan;
 use App\Modules\Usulan\Notifications\StatusUsulanDiubah;
+use App\Modules\Wilayah\Actions\AturParameterAturan;
+use App\Modules\Wilayah\Enums\ProgramInsentif;
 use App\Modules\Wilayah\Enums\TahapJadwal;
+use App\Modules\Wilayah\Enums\TindakanAturan;
 use App\Modules\Wilayah\Models\DesaKelurahan;
 use App\Modules\Wilayah\Models\Jadwal;
 use App\Modules\Wilayah\Models\Kecamatan;
@@ -366,6 +369,9 @@ class UsulanTest extends TestCase
         $lain = $this->pemohon('3603011501900009', 'z@contoh.test', program: 'pemulasaran_jenazah');
         $usulanLain = app(SiapkanDrafUsulan::class)->jalankan($lain);
         DB::table('usulan_nik_unik')->insert(['usulan_id' => $usulanLain->id, 'nik_hmac' => $pemohon->nik_hmac, 'tahun_anggaran_id' => $this->tahun->id, 'created_at' => now(), 'updated_at' => now()]);
+        foreach (['VAL-02', 'VAL-03'] as $kode) {
+            app(AturParameterAturan::class)->jalankan($this->tahun->id, ProgramInsentif::GuruNgaji, $kode, TindakanAturan::Nonaktif);
+        }
 
         try {
             app(KirimUsulan::class)->jalankan($usulan, $u);
@@ -441,9 +447,9 @@ class UsulanTest extends TestCase
             'dikirim' => ['diajukan_desa', 'tidak_diajukan', 'perlu_revisi', 'ditolak'],
             'diajukan_desa' => ['diverifikasi_kecamatan', 'perlu_revisi', 'ditolak'],
             'diverifikasi_kecamatan' => ['direkomendasikan_kecamatan', 'perlu_revisi', 'ditolak'],
-            'direkomendasikan_kecamatan' => ['divalidasi_kesra', 'perlu_revisi', 'ditolak'],
-            'divalidasi_kesra' => ['disetujui_mui_kabupaten', 'perlu_revisi', 'ditolak'],
-            'disetujui_mui_kabupaten' => ['nominatif', 'perlu_revisi', 'ditolak'],
+            'direkomendasikan_kecamatan' => ['divalidasi_kesra', 'diajukan_desa', 'perlu_revisi', 'ditolak'],
+            'divalidasi_kesra' => ['disetujui_mui_kabupaten', 'diajukan_desa', 'perlu_revisi', 'ditolak'],
+            'disetujui_mui_kabupaten' => ['nominatif', 'diajukan_desa', 'perlu_revisi', 'ditolak'],
             'nominatif' => ['sk_ditetapkan', 'disetujui_mui_kabupaten'],
             'perlu_revisi' => ['dikirim', 'diajukan_desa', 'diverifikasi_kecamatan', 'direkomendasikan_kecamatan', 'divalidasi_kesra'],
             'tidak_diajukan' => [], 'sk_ditetapkan' => [], 'ditolak' => [],

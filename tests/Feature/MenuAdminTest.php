@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Modules\Akun\Support\PeranPetugas;
 use App\Modules\Konten\Actions\SimpanMenu;
 use App\Modules\Konten\Filament\Resources\MenuResource\Pages\CreateMenu;
 use App\Modules\Konten\Filament\Resources\MenuResource\Pages\ListMenu;
@@ -27,6 +28,7 @@ class MenuAdminTest extends TestCase
     {
         $u = User::factory()->create();
         $u->assignRole('admin_kesra');
+        $u->givePermissionTo(PeranPetugas::HAK_TAMBAHAN);
 
         return $u;
     }

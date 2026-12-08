@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Akun\Actions\BuatAkunPetugas;
 use App\Modules\Akun\Actions\DaftarPemohon;
 use App\Modules\Akun\Enums\StatusAkun;
+use App\Modules\Audit\Models\AuditLog;
 use App\Modules\Usulan\Actions\AjukanUlangRevisi;
 use App\Modules\Usulan\Actions\KirimUsulan;
 use App\Modules\Usulan\Actions\SetujuiPernyataan;
@@ -262,13 +263,21 @@ class VerifikasiKecamatanTest extends TestCase
 
         $r->jalankan($u->fresh(), $this->mui, 'mui_kecamatan', false, 'Surat keterangan tidak jelas');
         $this->assertSame(StatusUsulan::PerluRevisi, $u->fresh()->status);
-        $this->assertSame('diverifikasi_kecamatan', $u->fresh()->kembali_ke_jenjang);
+        $this->assertSame('diajukan_desa', $u->fresh()->kembali_ke_jenjang);
 
         app(AjukanUlangRevisi::class)->jalankan($u->fresh(), User::findOrFail($u->user_id));
-        $this->assertSame(StatusUsulan::DiverifikasiKecamatan, $u->fresh()->status);
+        $this->assertSame(StatusUsulan::DiajukanDesa, $u->fresh()->status);
         $this->assertNull($u->fresh()->kembali_ke_jenjang);
 
-        // putaran baru: keduanya harus merekomendasikan lagi
+        try {
+            $r->jalankan($u->fresh(), $this->camat, 'camat', true, null);
+            $this->fail('Kasi PMD harus memeriksa ulang dulu');
+        } catch (DomainException) {
+            $this->assertSame(StatusUsulan::DiajukanDesa, $u->fresh()->status);
+        }
+
+        // putaran baru: Kasi PMD memeriksa ulang, lalu keduanya harus merekomendasikan lagi
+        $this->verifikasi($u->fresh());
         $r->jalankan($u->fresh(), $this->mui, 'mui_kecamatan', true, null);
         $this->assertSame(StatusUsulan::DiverifikasiKecamatan, $u->fresh()->status);
         $r->jalankan($u->fresh(), $this->camat, 'camat', true, null);
@@ -325,6 +334,7 @@ class VerifikasiKecamatanTest extends TestCase
         $surat = $ba->jalankan($this->kasi, $this->tahun, ProgramInsentif::GuruNgaji);
         Storage::disk('private')->assertExists($surat->path_draf);
         Http::assertSent(fn ($r) => str_contains((string) $r->body(), 'Pemohon 01') && ! str_contains((string) $r->body(), 'Pemohon 02'));
+        Http::assertSent(fn ($r) => str_contains((string) $r->body(), '360301******0001') && ! str_contains((string) $r->body(), '3603011501900001'));
 
         try {
             app(TutupRekapKecamatan::class)->jalankan($this->kasi, $this->tahun, ProgramInsentif::GuruNgaji);
@@ -390,14 +400,15 @@ class VerifikasiKecamatanTest extends TestCase
 
     // --- web -----------------------------------------------------------------------------------------------------
 
-    public function test_daftar_dan_detail_hanya_kecamatan_sendiri_dan_nik_penuh_diaudit(): void
+    public function test_daftar_dan_detail_hanya_kecamatan_sendiri_dan_nik_tersamar(): void
     {
         $a = $this->usulan();
         $lain = $this->petugas('kasi_kecamatan', $this->kecLain, 'lain@contoh.test');
 
         $this->actingAs($this->kasi)->get('/app/verifikasi-kecamatan')->assertOk()->assertSee('Pemohon 01');
         $this->actingAs($lain)->get('/app/verifikasi-kecamatan')->assertOk()->assertDontSee('Pemohon 01');
-        $this->actingAs($this->kasi)->get("/app/verifikasi-kecamatan/{$a->ulid}")->assertOk()->assertSee('3603011501900001')->assertSee('Keputusan verifikasi administrasi');
+        $this->actingAs($this->kasi)->get("/app/verifikasi-kecamatan/{$a->ulid}")->assertOk()
+            ->assertDontSee('3603011501900001')->assertSee('360301******0001')->assertSee('Keputusan verifikasi administrasi');
         $this->actingAs($lain)->get("/app/verifikasi-kecamatan/{$a->ulid}")->assertNotFound();
     }
 
@@ -432,6 +443,7 @@ class VerifikasiKecamatanTest extends TestCase
 
         $url = URL::temporarySignedRoute('berkas.berita-acara', now()->addMinutes(5), ['tahun' => $this->tahun->id, 'program' => 'guru_ngaji', 'jenis' => 'ttd']);
         $this->actingAs($this->kasi)->get($url)->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->assertTrue(AuditLog::where('aksi', 'berita_acara.unduh')->where('user_id', $this->kasi->id)->exists());
         $this->actingAs($this->kasi)->get("/berkas/berita-acara/{$this->tahun->id}/guru_ngaji/ttd")->assertForbidden();
         $this->actingAs($this->petugas('kasi_kecamatan', $this->kecLain, 'lain@contoh.test'))->get($url)->assertNotFound();
 

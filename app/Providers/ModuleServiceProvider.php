@@ -8,6 +8,7 @@ use App\Modules\Akun\Console\BuatAdmin;
 use App\Modules\Akun\Console\PengingatVerifikasiAkunCommand;
 use App\Modules\Akun\Contracts\OtpChannel;
 use App\Modules\Akun\Listeners\CatatLoginTerakhir;
+use App\Modules\Akun\Listeners\CatatVersiSesi;
 use App\Modules\Akun\Models\Pemohon;
 use App\Modules\Akun\Otp\OtpSurel;
 use App\Modules\Akun\Policies\PemohonPolicy;
@@ -33,6 +34,7 @@ use App\Modules\Konten\Policies\KontenPolicy;
 use App\Modules\Konten\Policies\MediaPolicy;
 use App\Modules\Konten\Policies\MenuPolicy;
 use App\Modules\Nominatif\Console\BuatTokenApi;
+use App\Modules\Notifikasi\Console\BersihkanNotifikasi;
 use App\Modules\Notifikasi\Listeners\PemberitahuanPetugas;
 use App\Modules\Usulan\Events\StatusUsulanBerubah;
 use App\Modules\Usulan\Listeners\CatatStatusUsulan;
@@ -76,6 +78,7 @@ class ModuleServiceProvider extends ServiceProvider
         );
 
         Event::listen(Login::class, CatatLoginTerakhir::class);
+        Event::listen(Login::class, CatatVersiSesi::class);
         Event::listen(StatusUsulanBerubah::class, CatatStatusUsulan::class);
         Event::listen(StatusUsulanBerubah::class, PemberitahuanPetugas::class);
         // US-12.5: dokumentasi API di /api/docs hanya untuk Admin Kesra yang masuk.
@@ -95,7 +98,7 @@ class ModuleServiceProvider extends ServiceProvider
             Gate::policy($master, MasterDataPolicy::class);
         }
 
-        $this->commands([TerbitkanTerjadwal::class, BuatAdmin::class, BersihkanOtp::class, PengingatVerifikasiAkunCommand::class, ImporWilayahCommand::class, BuatTokenApi::class, CadanganBuat::class, CadanganBersihkan::class, CadanganUji::class, CadanganPulihkan::class, PeriksaKeamanan::class]);
+        $this->commands([TerbitkanTerjadwal::class, BuatAdmin::class, BersihkanOtp::class, PengingatVerifikasiAkunCommand::class, ImporWilayahCommand::class, BuatTokenApi::class, CadanganBuat::class, CadanganBersihkan::class, CadanganUji::class, CadanganPulihkan::class, PeriksaKeamanan::class, BersihkanNotifikasi::class]);
 
         foreach (self::MODULES as $module) {
             $migrations = app_path("Modules/{$module}/Database/migrations");

@@ -93,6 +93,18 @@ class PendaftaranPemohonTest extends TestCase
         $this->assertSame('360301******0001', $p->nikTersamar());
     }
 
+    public function test_nik_di_luar_kabupaten_tangerang_ditolak_saat_daftar(): void
+    {
+        try {
+            $this->daftar(['nik' => '3671011501900001']);
+            $this->fail('awalan bukan 3603');
+        } catch (ValidationException $e) {
+            $this->assertStringContainsString('3603', $e->errors()['nik'][0]);
+        }
+
+        $this->assertSame(0, Pemohon::withoutGlobalScopes()->count());
+    }
+
     public function test_nik_dinormalkan_dari_titik_dan_spasi(): void
     {
         $u = $this->daftar(['nik' => '3603 0115 0190 0001']);
@@ -344,6 +356,31 @@ class PendaftaranPemohonTest extends TestCase
         $this->expectException(DomainException::class);
         $this->expectExceptionMessage('kedaluwarsa');
         $kelola->verifikasi($u, $kode);
+    }
+
+    public function test_kirim_ulang_paling_banyak_tiga_kali_per_jam(): void
+    {
+        $u = $this->daftar();
+        $kelola = app(KelolaOtp::class);
+        $kelola->kirim($u);
+
+        foreach (range(1, 3) as $_) {
+            $this->travel(61)->seconds();
+            $kelola->kirimUlang($u);
+        }
+
+        $this->travel(61)->seconds();
+        try {
+            $kelola->kirimUlang($u);
+            $this->fail('batas per jam');
+        } catch (DomainException $e) {
+            $this->assertStringContainsString('Batas kirim ulang', $e->getMessage());
+        }
+        Notification::assertSentToTimes($u, KodeOtp::class, 4);
+
+        $this->travel(1)->hours();
+        $kelola->kirimUlang($u);
+        Notification::assertSentToTimes($u, KodeOtp::class, 5);
     }
 
     public function test_kirim_ulang_baru_boleh_setelah_60_detik_dan_membatalkan_kode_lama(): void

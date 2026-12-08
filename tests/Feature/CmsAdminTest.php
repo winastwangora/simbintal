@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Modules\Akun\Support\PeranPetugas;
 use App\Modules\Konten\Actions\SimpanKonten;
 use App\Modules\Konten\Actions\UbahStatusKonten;
 use App\Modules\Konten\Enums\StatusKonten;
@@ -32,6 +33,9 @@ class CmsAdminTest extends TestCase
     {
         $u = User::factory()->create();
         $u->assignRole($role);
+        if ($role === 'admin_kesra') {
+            $u->givePermissionTo(PeranPetugas::HAK_TAMBAHAN);
+        }
         foreach ($cabut as $izin) {
             $u->revokePermissionTo($izin);
         }
@@ -67,7 +71,9 @@ class CmsAdminTest extends TestCase
         $admin = $this->pengguna('admin_kesra');
         $admin->saveAppAuthenticationSecret(AppAuthentication::make()->generateSecret());
 
-        $this->actingAs($admin)->get('/admin')->assertOk();
+        $this->actingAs($admin)->get('/admin')->assertOk()
+            ->assertHeader('X-Frame-Options', 'DENY')
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
     }
 
     public function test_operator_desa_tidak_punya_izin_buat_usulan(): void

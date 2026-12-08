@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Modules\Akun\Support\PeranPetugas;
 use Database\Seeders\PermissionSeeder;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Auth\Pages\Login;
@@ -27,6 +28,7 @@ class DuaFaktorTest extends TestCase
     {
         $u = User::factory()->create(['password' => 'RahasiaKuat123']);
         $u->assignRole('admin_kesra');
+        $u->givePermissionTo(PeranPetugas::HAK_TAMBAHAN);
 
         if ($dengan2fa) {
             $u->saveAppAuthenticationSecret(AppAuthentication::make()->generateSecret());

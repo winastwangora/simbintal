@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Modules\Akun\Support\PeranPetugas;
+use App\Modules\Audit\Models\AuditLog;
 use App\Modules\Konten\Actions\HapusMedia;
 use App\Modules\Konten\Actions\PulihkanVersiKonten;
 use App\Modules\Konten\Actions\SimpanKonten;
@@ -59,6 +61,7 @@ class MediaTest extends TestCase
     {
         $u = User::factory()->create();
         $u->assignRole('admin_kesra');
+        $u->givePermissionTo(PeranPetugas::HAK_TAMBAHAN);
 
         return $u;
     }
@@ -348,5 +351,7 @@ class MediaTest extends TestCase
 
         $this->assertDatabaseCount('media', 0);
         $this->assertSame([], Storage::disk('public')->allFiles());
+        $audit = AuditLog::where('aksi', 'konten.media.hapus')->firstOrFail();
+        $this->assertSame($m->id, (int) $audit->entitas_id);
     }
 }

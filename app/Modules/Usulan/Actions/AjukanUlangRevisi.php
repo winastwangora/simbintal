@@ -13,7 +13,7 @@ use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 
-/** PRD 8: pemohon memperbaiki usulan perlu_revisi lalu mengajukan ulang; usulan kembali ke status asal jenjang pengembali. */
+/** PRD 8: pemohon memperbaiki usulan perlu_revisi lalu mengajukan ulang; usulan kembali ke status yang dicatat saat dikembalikan. */
 class AjukanUlangRevisi
 {
     public function jalankan(Usulan $usulan, User $user): Usulan

@@ -3,6 +3,7 @@
 namespace App\Modules\Akun\Console;
 
 use App\Models\User;
+use App\Modules\Akun\Support\PeranPetugas;
 use Database\Seeders\PermissionSeeder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
@@ -59,6 +60,7 @@ class BuatAdmin extends Command
         $user = User::create(['name' => $nama, 'email' => $email, 'password' => $sandi]);
         $user->forceFill(['email_verified_at' => now()])->save();
         $user->assignRole('admin_kesra');
+        $user->givePermissionTo(PeranPetugas::HAK_TAMBAHAN);
 
         $this->info("Akun admin dibuat: {$email}");
 

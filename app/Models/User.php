@@ -33,6 +33,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property int|null $wilayah_id
  * @property CarbonInterface|null $last_login_at
  * @property CarbonInterface|null $email_verified_at
+ * @property int $versi_sesi
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -42,7 +43,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     use HasApiTokens, HasFactory, HasRoles, InteractsWithAppAuthentication, InteractsWithAppAuthenticationRecovery, Notifiable;
 
     /** Selaras dengan default kolom; akun pemohon/petugas menetapkan status eksplisit. */
-    protected $attributes = ['status' => 'aktif'];
+    protected $attributes = ['status' => 'aktif', 'versi_sesi' => 0];
 
     /** AUTH-05: tautan atur ulang memakai halaman SIMBINTAL, bukan templat bawaan framework. */
     public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
@@ -91,6 +92,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
             'last_login_at' => 'datetime',
             'password' => 'hashed',
             'status' => StatusAkun::class,
+            'versi_sesi' => 'integer',
         ];
     }
 }

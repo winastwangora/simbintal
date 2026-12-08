@@ -26,10 +26,13 @@ use Illuminate\Support\Collection;
  */
 class MesinValidasi
 {
+    /** @var list<AturanValidasi>|null */
+    private ?array $aturan = null;
+
     /** @return list<AturanValidasi> */
     public function aturan(): array
     {
-        return [
+        return $this->aturan ??= [
             new Val01FormatNik, new Val02NikGandaProgram, new Val03NikRangkap, new Val04KkGanda, new Val05KuotaDesa,
             new BelumDirinci('VAL-06'),
             new Val07Val08Pernyataan('VAL-07', JenisPernyataan::KebenaranData),
@@ -41,9 +44,12 @@ class MesinValidasi
     /** @return Collection<int, HasilValidasi> */
     public function jalankan(Usulan $usulan, TahapValidasi $tahap): Collection
     {
-        $pemohon = Pemohon::withoutGlobalScopes()->findOrFail($usulan->pemohon_id);
+        $pemohon = $usulan->relationLoaded('pemohon') && $usulan->pemohon instanceof Pemohon
+            ? $usulan->pemohon
+            : Pemohon::withoutGlobalScopes()->findOrFail($usulan->pemohon_id);
         $parameter = ParameterAturan::aktif($usulan->tahun_anggaran_id, $usulan->program);
-        $hasil = collect();
+        $sekarang = now();
+        $baris = [];
         $kodeAktif = [];
 
         foreach ($this->aturan() as $aturan) {
@@ -62,16 +68,20 @@ class MesinValidasi
                 default => StatusHasil::Lolos,
             };
 
-            $hasil->push(HasilValidasi::updateOrCreate(
-                ['usulan_id' => $usulan->id, 'kode_aturan' => $aturan->kode()],
-                ['tahap' => $tahap->value, 'hasil' => $status->value, 'tindakan' => $p->tindakan->value, 'pesan' => $mentah->pesan, 'dijalankan_pada' => now()],
-            ));
+            $baris[] = [
+                'usulan_id' => $usulan->id, 'kode_aturan' => $aturan->kode(), 'tahap' => $tahap->value, 'hasil' => $status->value,
+                'tindakan' => $p->tindakan->value, 'pesan' => $mentah->pesan, 'dijalankan_pada' => $sekarang,
+            ];
+        }
+
+        if ($baris !== []) {
+            HasilValidasi::upsert($baris, ['usulan_id', 'kode_aturan'], ['tahap', 'hasil', 'tindakan', 'pesan', 'dijalankan_pada']);
         }
 
         // Aturan yang dinonaktifkan atau tidak berlaku lagi tidak meninggalkan hasil lama.
         HasilValidasi::where('usulan_id', $usulan->id)->whereNotIn('kode_aturan', $kodeAktif)->delete();
 
-        return $hasil;
+        return HasilValidasi::where('usulan_id', $usulan->id)->orderBy('kode_aturan')->get();
     }
 
     /** @param  Collection<int, HasilValidasi>  $hasil */

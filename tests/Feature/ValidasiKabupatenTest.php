@@ -32,6 +32,7 @@ use App\Modules\Verifikasi\Actions\TutupRekapKecamatan;
 use App\Modules\Verifikasi\Actions\UnggahBeritaAcara;
 use App\Modules\Verifikasi\Actions\ValidasiKabupaten;
 use App\Modules\Verifikasi\Models\RekapKecamatan;
+use App\Modules\Verifikasi\Support\KonteksKecamatan;
 use App\Modules\Wilayah\Enums\ProgramInsentif;
 use App\Modules\Wilayah\Models\DesaKelurahan;
 use App\Modules\Wilayah\Models\Jadwal;
@@ -121,6 +122,18 @@ class ValidasiKabupatenTest extends TestCase
         imagejpeg($im);
 
         return (string) ob_get_clean();
+    }
+
+    private function pemohonDraf(string $nik, string $surel): User
+    {
+        $u = app(DaftarPemohon::class)->jalankan([
+            'nik' => $nik, 'nama' => 'Pemohon '.substr($nik, -2), 'email' => $surel, 'desa_kelurahan_id' => $this->desa->id, 'program' => 'guru_ngaji',
+            'sandi' => 'KataSandi123', 'sandi_confirmation' => 'KataSandi123', 'setuju' => '1',
+        ], $this->jpeg());
+        $u->forceFill(['status' => StatusAkun::Terverifikasi, 'email_verified_at' => now()])->save();
+        app(SiapkanDrafUsulan::class)->jalankan($u);
+
+        return $u;
     }
 
     /** Usulan sampai direkomendasikan_kecamatan. */
@@ -284,7 +297,21 @@ class ValidasiKabupatenTest extends TestCase
 
         app(SetujuiMuiKabupaten::class)->jalankan($a->fresh(), $this->mui, false, 'Perlu dilengkapi');
         $this->assertSame(StatusUsulan::PerluRevisi, $a->fresh()->status);
-        $this->assertSame('divalidasi_kesra', $a->fresh()->kembali_ke_jenjang);
+        $this->assertSame('direkomendasikan_kecamatan', $a->fresh()->kembali_ke_jenjang);
+
+        app(AjukanUlangRevisi::class)->jalankan($a->fresh(), User::findOrFail($a->user_id));
+        $this->assertSame(StatusUsulan::DirekomendasikanKecamatan, $a->fresh()->status);
+
+        try {
+            app(SetujuiMuiKabupaten::class)->jalankan($a->fresh(), $this->mui, true, null);
+            $this->fail('Tim Kesra harus memvalidasi ulang dulu');
+        } catch (DomainException) {
+            $this->assertSame(StatusUsulan::DirekomendasikanKecamatan, $a->fresh()->status);
+        }
+
+        app(ValidasiKabupaten::class)->jalankan($a->fresh(), $this->admin, 'disetujui', null);
+        app(SetujuiMuiKabupaten::class)->jalankan($a->fresh(), $this->mui, true, null);
+        $this->assertSame(StatusUsulan::DisetujuiMuiKabupaten, $a->fresh()->status);
     }
 
     // --- kunci nominatif ----------------------------------------------------------------------------------
@@ -307,6 +334,26 @@ class ValidasiKabupatenTest extends TestCase
 
         $this->expectExceptionMessage('validasi massal');
         $kunci->jalankan($this->admin, $this->tahun, ProgramInsentif::GuruNgaji);
+    }
+
+    public function test_simpan_draf_dan_revisi_pemohon_tidak_memaksa_validasi_massal_diulang(): void
+    {
+        $a = $this->usulan('3603011501900001', 'a@contoh.test');
+        $b = $this->usulan('3603011501900002', 'b@contoh.test');
+        $this->tutupRekap();
+        app(ValidasiKabupaten::class)->jalankan($a, $this->admin, 'disetujui', null);
+        app(SetujuiMuiKabupaten::class)->jalankan($a->fresh(), $this->mui, true, null);
+        app(ValidasiKabupaten::class)->jalankan($b, $this->admin, 'perlu_revisi', 'Perlu dilengkapi');
+        $draf = $this->pemohonDraf('3603011501900003', 'c@contoh.test');
+        $this->massal();
+        $this->travel(5)->seconds();
+
+        $isian = ['data_program' => ['lama_mengajar_tahun' => 6, 'jumlah_murid' => 21, 'tempat_mengajar' => 'Masjid'], 'rekening_bjb' => '1234567890', 'npwp' => '123456789012345'];
+        $this->actingAs($draf)->putJson('/app/usulan/draf', $isian)->assertOk();
+        $this->actingAs(User::findOrFail($b->user_id))->putJson('/app/usulan/draf', $isian)->assertOk();
+
+        $this->assertSame(1, app(KunciDaftarNominatif::class)->jalankan($this->admin, $this->tahun, ProgramInsentif::GuruNgaji));
+        $this->assertSame(StatusUsulan::Nominatif, $a->fresh()->status);
     }
 
     public function test_kunci_mengubah_status_usulan_menjadi_nominatif_dan_mengaudit(): void
@@ -346,7 +393,7 @@ class ValidasiKabupatenTest extends TestCase
         }
 
         Kuota::query()->update(['jumlah' => 5]);
-        HasilValidasi::create(['usulan_id' => $a->id, 'kode_aturan' => 'VAL-04', 'tahap' => 'massal', 'hasil' => 'diblokir', 'tindakan' => 'blokir', 'pesan' => 'KK ganda', 'dijalankan_pada' => now()]);
+        HasilValidasi::updateOrCreate(['usulan_id' => $a->id, 'kode_aturan' => 'VAL-04'], ['tahap' => 'massal', 'hasil' => 'diblokir', 'tindakan' => 'blokir', 'pesan' => 'KK ganda', 'dijalankan_pada' => now()]);
         $this->expectExceptionMessage('blokir');
         $kunci->jalankan($this->admin, $this->tahun, ProgramInsentif::GuruNgaji);
     }
@@ -408,23 +455,59 @@ class ValidasiKabupatenTest extends TestCase
 
     // --- klarifikasi -------------------------------------------------------------------------------------
 
-    public function test_klarifikasi_mengembalikan_ke_kecamatan_dan_membuka_rekap(): void
+    public function test_klarifikasi_kembali_ke_kasi_tanpa_membuka_rekap_dan_tidak_membekukan_kecamatan(): void
     {
         $a = $this->usulan('3603011501900001', 'a@contoh.test');
+        $b = $this->usulan('3603011501900002', 'b@contoh.test');
         $this->tutupRekap();
         app(ValidasiKabupaten::class)->jalankan($a, $this->admin, 'disetujui', null);
+        app(SetujuiMuiKabupaten::class)->jalankan($a->fresh(), $this->mui, true, null);
 
         app(KirimKlarifikasi::class)->jalankan($a->fresh(), $this->admin, 'Mohon klarifikasi alamat');
 
-        $this->assertSame(StatusUsulan::PerluRevisi, $a->fresh()->status);
-        $this->assertSame('diverifikasi_kecamatan', $a->fresh()->kembali_ke_jenjang);
-        $this->assertFalse(RekapKecamatan::firstOrFail()->ditutup());
+        $this->assertSame(StatusUsulan::DiajukanDesa, $a->fresh()->status);
+        $this->assertNull($a->fresh()->kembali_ke_jenjang);
+        $this->assertTrue(RekapKecamatan::firstOrFail()->ditutup());
+        $this->assertTrue(KonteksKecamatan::dalamKlarifikasi($a->fresh()));
 
-        app(AjukanUlangRevisi::class)->jalankan($a->fresh(), User::findOrFail($a->user_id));
-        $this->assertSame(StatusUsulan::DiverifikasiKecamatan, $a->fresh()->status);
+        app(ValidasiKabupaten::class)->jalankan($b, $this->admin, 'disetujui', null);
+        $this->assertSame(StatusUsulan::DivalidasiKesra, $b->fresh()->status);
+
+        $this->jadwal('verifikasi_kecamatan', false);
+        app(PutuskanVerifikasiKecamatan::class)->jalankan($a->fresh(), $this->kasi, 'disetujui', null);
         app(BeriRekomendasiKecamatan::class)->jalankan($a->fresh(), $this->camat, 'camat', true, null);
         app(BeriRekomendasiKecamatan::class)->jalankan($a->fresh(), $this->muiKec, 'mui_kecamatan', true, null);
+
         $this->assertSame(StatusUsulan::DirekomendasikanKecamatan, $a->fresh()->status);
+        $this->assertFalse(KonteksKecamatan::dalamKlarifikasi($a->fresh()));
+        app(ValidasiKabupaten::class)->jalankan($a->fresh(), $this->admin, 'disetujui', null);
+        $this->assertSame(StatusUsulan::DivalidasiKesra, $a->fresh()->status);
+    }
+
+    public function test_usulan_klarifikasi_diputuskan_kecamatan_hanya_dalam_masa_klarifikasi(): void
+    {
+        $a = $this->usulan('3603011501900001', 'a@contoh.test');
+        $b = $this->usulan('3603011501900002', 'b@contoh.test');
+        $this->tutupRekap();
+        app(KirimKlarifikasi::class)->jalankan($a, $this->admin, 'Mohon klarifikasi alamat');
+
+        $this->actingAs($this->kasi)->get("/app/verifikasi-kecamatan/{$a->ulid}")->assertOk()
+            ->assertSee('Mohon klarifikasi alamat')->assertSee('Keputusan verifikasi administrasi');
+
+        app(UbahStatusUsulan::class)->jalankan($b->fresh(), StatusUsulan::PerluRevisi, $this->admin, 'x');
+        app(UbahStatusUsulan::class)->jalankan($b->fresh(), StatusUsulan::DiajukanDesa, $this->admin, 'x');
+
+        try {
+            app(PutuskanVerifikasiKecamatan::class)->jalankan($b->fresh(), $this->kasi, 'disetujui', null);
+            $this->fail('usulan di luar klarifikasi tetap terikat rekap');
+        } catch (DomainException $e) {
+            $this->assertStringContainsString('sudah ditutup', $e->getMessage());
+        }
+
+        $this->jadwal('klarifikasi', false);
+        $this->actingAs($this->kasi)->get("/app/verifikasi-kecamatan/{$a->ulid}")->assertOk()->assertDontSee('Keputusan verifikasi administrasi');
+        $this->expectExceptionMessage('tidak dibuka');
+        app(PutuskanVerifikasiKecamatan::class)->jalankan($a->fresh(), $this->kasi, 'disetujui', null);
     }
 
     public function test_klarifikasi_hanya_dalam_masa_klarifikasi_dengan_catatan_dan_belum_nominatif(): void
@@ -453,7 +536,8 @@ class ValidasiKabupatenTest extends TestCase
         $this->tutupRekap();
 
         $this->actingAs($this->admin)->get('/app/verifikasi-kabupaten')->assertOk()->assertSee('Pemohon 01')->assertSee('Validasi usulan terpilih');
-        $this->actingAs($this->admin)->get("/app/verifikasi-kabupaten/{$a->ulid}")->assertOk()->assertSee('3603011501900001')->assertSee('Keputusan validasi Kesra');
+        $this->actingAs($this->admin)->get("/app/verifikasi-kabupaten/{$a->ulid}")->assertOk()
+            ->assertDontSee('3603011501900001')->assertSee('360301******0001')->assertSee('Keputusan validasi Kesra');
         $this->actingAs($this->admin)->post('/app/verifikasi-kabupaten/massal', ['ulid' => [$a->ulid, $b->ulid]])->assertSessionHas('status');
         $this->assertSame(2, Usulan::withoutGlobalScopes()->where('status', 'divalidasi_kesra')->count());
 

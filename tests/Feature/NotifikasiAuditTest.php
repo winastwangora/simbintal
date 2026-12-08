@@ -6,9 +6,11 @@ use App\Models\User;
 use App\Modules\Akun\Actions\BuatAkunPetugas;
 use App\Modules\Akun\Actions\DaftarPemohon;
 use App\Modules\Akun\Enums\StatusAkun;
+use App\Modules\Akun\Support\PeranPetugas;
 use App\Modules\Audit\Filament\Resources\AuditLogResource;
 use App\Modules\Audit\Filament\Resources\AuditLogResource\Pages\ListAuditLog;
 use App\Modules\Audit\Models\AuditLog;
+use App\Modules\Notifikasi\Notifications\TindakanMenunggu;
 use App\Modules\Usulan\Actions\KirimUsulan;
 use App\Modules\Usulan\Actions\SetujuiPernyataan;
 use App\Modules\Usulan\Actions\SiapkanDrafUsulan;
@@ -38,6 +40,7 @@ use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -83,6 +86,7 @@ class NotifikasiAuditTest extends TestCase
         $this->camat = $this->petugas('camat', 'camat@contoh.test', $this->kec->id);
         $this->muiKec = $this->petugas('mui_kecamatan', 'muikec@contoh.test', $this->kec->id);
         $this->admin = $this->petugas('admin_kesra', 'admin@contoh.test');
+        $this->admin->givePermissionTo(PeranPetugas::HAK_TAMBAHAN);
         $this->mui = $this->petugas('mui_kabupaten', 'muikab@contoh.test');
     }
 
@@ -168,6 +172,21 @@ class NotifikasiAuditTest extends TestCase
     private function pesan(User $u): array
     {
         return $u->notifications()->get()->map(fn ($n) => $n->data['judul'].'|'.$n->data['isi'])->all();
+    }
+
+    public function test_notifikasi_lebih_dari_12_bulan_dibersihkan_terjadwal(): void
+    {
+        $this->admin->notify(new TindakanMenunggu('Lama', 'x', '/app'));
+        $this->travel(13)->months();
+        $this->admin->notify(new TindakanMenunggu('Baru', 'x', '/app'));
+
+        $this->artisan('notifikasi:bersihkan')->expectsOutputToContain('1 notifikasi lama dihapus')->assertSuccessful();
+
+        $this->assertSame(['Baru'], $this->admin->notifications()->get()->map(fn ($n) => $n->data['judul'] ?? null)->all());
+        $perintah = collect(Schedule::events())->map(fn ($e) => (string) $e->command)->implode("\n");
+        foreach (['notifikasi:bersihkan', 'queue:prune-failed', 'auth:clear-resets', 'sanctum:prune-expired'] as $p) {
+            $this->assertStringContainsString($p, $perintah);
+        }
     }
 
     public function test_petugas_jenjang_berikutnya_diberi_tahu_pada_setiap_tahap(): void

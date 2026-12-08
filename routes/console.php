@@ -7,6 +7,12 @@ Schedule::command('otp:bersihkan')->hourly();
 Schedule::command('pengingat:verifikasi-akun')->dailyAt('08:00')->timezone('Asia/Jakarta');
 Schedule::command('usulan:tutup-pemilihan-desa')->hourly();
 
+// Retensi (rancangan Basis Data): notifikasi 12 bulan, failed_jobs 30 hari, token reset dan token API kedaluwarsa.
+Schedule::command('notifikasi:bersihkan')->dailyAt('03:30')->timezone('Asia/Jakarta');
+Schedule::command('queue:prune-failed', ['--hours' => config('simbintal.retensi.failed_jobs_jam')])->dailyAt('03:40')->timezone('Asia/Jakarta');
+Schedule::command('auth:clear-resets')->dailyAt('03:45')->timezone('Asia/Jakarta');
+Schedule::command('sanctum:prune-expired', ['--hours' => 24])->dailyAt('03:50')->timezone('Asia/Jakarta');
+
 // E13: cadangan harian terenkripsi, retensi 30 hari, uji pemulihan mingguan.
 Schedule::command('cadangan:buat')->dailyAt('02:00')->timezone('Asia/Jakarta')->withoutOverlapping();
 Schedule::command('cadangan:bersihkan')->dailyAt('03:00')->timezone('Asia/Jakarta');

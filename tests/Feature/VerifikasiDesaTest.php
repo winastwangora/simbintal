@@ -222,7 +222,7 @@ class VerifikasiDesaTest extends TestCase
     public function test_usulan_dengan_hasil_blokir_tidak_dapat_dipilih(): void
     {
         [$a] = $this->tiga();
-        HasilValidasi::create(['usulan_id' => $a->id, 'kode_aturan' => 'VAL-04', 'tahap' => 'kirim', 'hasil' => 'diblokir', 'tindakan' => 'blokir', 'pesan' => 'KK ganda', 'dijalankan_pada' => now()]);
+        HasilValidasi::updateOrCreate(['usulan_id' => $a->id, 'kode_aturan' => 'VAL-04'], ['tahap' => 'kirim', 'hasil' => 'diblokir', 'tindakan' => 'blokir', 'pesan' => 'KK ganda', 'dijalankan_pada' => now()]);
 
         $this->expectExceptionMessage('blokir');
         app(PilihUsulanDesa::class)->jalankan($a, $this->op);
@@ -271,6 +271,7 @@ class VerifikasiDesaTest extends TestCase
 
         Storage::disk('private')->assertExists($surat->path_draf);
         Http::assertSent(fn ($r) => str_contains($r->url(), '/forms/chromium/convert/html') && str_contains((string) $r->body(), 'Pemohon 01') && str_contains((string) $r->body(), 'Pemohon 02') && ! str_contains((string) $r->body(), 'Pemohon 03'));
+        Http::assertSent(fn ($r) => str_contains((string) $r->body(), '360301******0001') && ! str_contains((string) $r->body(), '3603011501900001'));
     }
 
     public function test_surat_tanpa_usulan_terpilih_ditolak(): void
@@ -467,6 +468,7 @@ class VerifikasiDesaTest extends TestCase
 
         $url = URL::temporarySignedRoute('berkas.surat', now()->addMinutes(5), ['tahun' => $this->tahun->id, 'program' => 'guru_ngaji', 'jenis' => 'ttd']);
         $this->actingAs($this->op)->get($url)->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->assertTrue(AuditLog::where('aksi', 'surat_pengantar.unduh')->where('user_id', $this->op->id)->exists());
         $this->actingAs($this->op)->get("/berkas/surat/{$this->tahun->id}/guru_ngaji/ttd")->assertForbidden();
         $this->actingAs($this->operator($this->desaLain, 'lain@contoh.test'))->get($url)->assertNotFound();
 

@@ -15,7 +15,7 @@
         <div class="panel-kepala"><h2 id="judul-data" class="font-display text-lg font-semibold text-brand-900">Data pemohon</h2></div>
         <div class="panel-isi">
         <dl class="daftar-data">
-            <div><dt>NIK</dt><dd>{{ $pemohon->nik }}</dd></div>
+            <div><dt>NIK</dt><dd>{{ $pemohon->nikTersamar() }}</dd></div>
             @foreach ($usulan->data_program ?? [] as $k => $v)
                 <div><dt>{{ str_replace('_', ' ', $k) }}</dt><dd>{{ $v }}</dd></div>
             @endforeach

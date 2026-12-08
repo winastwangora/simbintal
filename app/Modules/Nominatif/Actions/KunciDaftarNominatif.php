@@ -19,7 +19,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * US-10.3, VKB-04, G2: kunci daftar nominatif hanya bila validasi massal terakhir lebih baru daripada perubahan usulan
- * terakhir, tidak ada aturan blokir yang gagal, dan kuota desa/kelurahan tidak terlampaui.
+ * terakhir, tidak ada aturan blokir yang gagal, dan kuota desa/kelurahan tidak terlampaui. Simpanan pemohon pada usulan
+ * Draf atau Perlu Revisi tidak dihitung; usulan itu baru memengaruhi hasil validasi setelah dikirim atau diajukan ulang.
  */
 class KunciDaftarNominatif
 {
@@ -42,7 +43,9 @@ class KunciDaftarNominatif
                 throw new DomainException('Belum ada usulan yang disetujui MUI Kabupaten.');
             }
 
-            $terakhir = Usulan::withoutGlobalScopes()->where('tahun_anggaran_id', $tahun->id)->where('program', $program->value)->max('updated_at');
+            $terakhir = Usulan::withoutGlobalScopes()->where('tahun_anggaran_id', $tahun->id)->where('program', $program->value)
+                ->whereNotIn('status', [StatusUsulan::Draf->value, StatusUsulan::PerluRevisi->value])
+                ->max('updated_at');
 
             if ($daftar->validasi_massal_pada === null || ($terakhir !== null && $daftar->validasi_massal_pada->lt($terakhir))) {
                 throw new DomainException('Jalankan validasi massal terlebih dahulu; hasil terakhir lebih lama daripada perubahan usulan.');
