@@ -34,6 +34,7 @@ use Database\Seeders\PermissionSeeder;
 use DomainException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -277,6 +278,23 @@ class ValidasiTest extends TestCase
         $this->assertGreaterThan(0, HasilValidasi::count());
         $this->assertSame(0, HasilValidasi::where('usulan_id', $draf->id)->count(), 'draf tidak ikut');
         $this->assertSame(TahapValidasi::Massal, HasilValidasi::firstOrFail()->tahap);
+        Cache::flush();
+    }
+
+    public function test_validasi_massal_tidak_berkueri_per_aturan_per_usulan(): void
+    {
+        foreach (range(1, 10) as $i) {
+            $this->lengkapi($this->pemohon(sprintf('36030115019%05d', $i), "u{$i}@contoh.test"))->forceFill(['status' => StatusUsulan::Dikirim])->saveQuietly();
+        }
+        $kueri = 0;
+        DB::listen(function () use (&$kueri) {
+            $kueri++;
+        });
+
+        (new ValidasiMassal($this->tahun->id, 'guru_ngaji'))->handle(app(MesinValidasi::class));
+
+        $this->assertSame(10 * 7, HasilValidasi::where('tahap', TahapValidasi::Massal->value)->count());
+        $this->assertLessThan(10 * 10, $kueri);
         Cache::flush();
     }
 

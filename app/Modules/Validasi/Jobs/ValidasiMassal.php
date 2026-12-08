@@ -50,7 +50,7 @@ class ValidasiMassal implements ShouldQueue
         $selesai = 0;
         Cache::put($kunci, ['total' => $total, 'selesai' => 0, 'status' => 'berjalan'], 3600);
 
-        $q()->orderBy('id')->chunkById(500, function ($usulan) use ($mesin, $kunci, $total, &$selesai) {
+        $q()->with(['pemohon', 'pernyataan'])->orderBy('id')->chunkById(500, function ($usulan) use ($mesin, $kunci, $total, &$selesai) {
             foreach ($usulan as $u) {
                 $mesin->jalankan($u, TahapValidasi::Massal);
                 $selesai++;

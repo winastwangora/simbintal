@@ -3,6 +3,7 @@
 namespace App\Modules\Validasi\Rules;
 
 use App\Modules\Usulan\Enums\JenisPernyataan;
+use App\Modules\Usulan\Models\Pernyataan;
 use App\Modules\Validasi\Support\HasilAturan;
 use App\Modules\Validasi\Support\KonteksValidasi;
 use App\Modules\Wilayah\Enums\ProgramInsentif;
@@ -24,7 +25,9 @@ class Val07Val08Pernyataan implements AturanValidasi
 
     public function periksa(KonteksValidasi $k): HasilAturan
     {
-        $ada = $k->usulan->pernyataan()->where('jenis', $this->jenis->value)->where('versi_teks', JenisPernyataan::VERSI)->exists();
+        $ada = $k->usulan->relationLoaded('pernyataan')
+            ? $k->usulan->pernyataan->contains(fn (Pernyataan $p) => $p->jenis === $this->jenis && $p->versi_teks === JenisPernyataan::VERSI)
+            : $k->usulan->pernyataan()->where('jenis', $this->jenis->value)->where('versi_teks', JenisPernyataan::VERSI)->exists();
 
         return $ada
             ? HasilAturan::perluManusia("{$this->kode}: {$this->jenis->judul()} tercatat; verifikator memeriksa.")
