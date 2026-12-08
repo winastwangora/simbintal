@@ -34,6 +34,7 @@ use App\Modules\Konten\Policies\KontenPolicy;
 use App\Modules\Konten\Policies\MediaPolicy;
 use App\Modules\Konten\Policies\MenuPolicy;
 use App\Modules\Nominatif\Console\BuatTokenApi;
+use App\Modules\Notifikasi\Console\BersihkanNotifikasi;
 use App\Modules\Notifikasi\Listeners\PemberitahuanPetugas;
 use App\Modules\Usulan\Events\StatusUsulanBerubah;
 use App\Modules\Usulan\Listeners\CatatStatusUsulan;
@@ -97,7 +98,7 @@ class ModuleServiceProvider extends ServiceProvider
             Gate::policy($master, MasterDataPolicy::class);
         }
 
-        $this->commands([TerbitkanTerjadwal::class, BuatAdmin::class, BersihkanOtp::class, PengingatVerifikasiAkunCommand::class, ImporWilayahCommand::class, BuatTokenApi::class, CadanganBuat::class, CadanganBersihkan::class, CadanganUji::class, CadanganPulihkan::class, PeriksaKeamanan::class]);
+        $this->commands([TerbitkanTerjadwal::class, BuatAdmin::class, BersihkanOtp::class, PengingatVerifikasiAkunCommand::class, ImporWilayahCommand::class, BuatTokenApi::class, CadanganBuat::class, CadanganBersihkan::class, CadanganUji::class, CadanganPulihkan::class, PeriksaKeamanan::class, BersihkanNotifikasi::class]);
 
         foreach (self::MODULES as $module) {
             $migrations = app_path("Modules/{$module}/Database/migrations");

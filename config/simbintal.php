@@ -16,6 +16,12 @@ return [
     // buat dengan: php -r 'echo base64_encode(random_bytes(32)), PHP_EOL;'. Rotasi hanya lewat prosedur terdokumentasi.
     'blind_index_key' => env('BLIND_INDEX_KEY'),
 
+    // Rancangan Basis Data (retensi data).
+    'retensi' => [
+        'notifikasi_bulan' => 12,
+        'failed_jobs_jam' => 720,
+    ],
+
     'otp' => [
         'kanal' => env('OTP_KANAL', 'surel'), // O-12: kanal awal surel; SMS/WhatsApp lewat antarmuka OtpChannel
         'panjang' => 6,
