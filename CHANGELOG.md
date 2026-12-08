@@ -3,7 +3,7 @@
 Semua perubahan penting pada proyek SIMBINTAL dicatat di berkas ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.1.0] - 2026-12-08
 
 ### Diperbaiki
 
