@@ -26,8 +26,7 @@ class BeriRekomendasiKecamatan
     {
         $izin = self::PERAN[$peran]['izin'] ?? throw new DomainException('Peran rekomendasi tidak dikenal.');
         KonteksKecamatan::otorisasi($user, $usulan->kecamatan_id, $peran, $izin);
-        KonteksKecamatan::pastikanJadwalBuka($usulan->tahun_anggaran_id, $usulan->program);
-        KonteksKecamatan::pastikanRekapTerbuka($usulan->kecamatan_id, $usulan->tahun_anggaran_id, $usulan->program);
+        KonteksKecamatan::pastikanBisaDiputuskan($usulan);
 
         $catatan = $catatan === null ? null : trim($catatan);
 
@@ -54,7 +53,13 @@ class BeriRekomendasiKecamatan
 
             $lengkap = KeputusanVerifikasi::where('usulan_id', $kunci->id)->where('berlaku', true)->where('keputusan', 'merekomendasikan')->whereIn('jenjang', ['camat', 'mui_kecamatan'])->distinct()->count('jenjang') === 2;
 
-            return $lengkap ? app(UbahStatusUsulan::class)->jalankan($kunci, StatusUsulan::DirekomendasikanKecamatan, $user, 'Direkomendasikan Camat dan Ketua MUI Kecamatan.') : $kunci;
+            if (! $lengkap) {
+                return $kunci;
+            }
+
+            KeputusanVerifikasi::where('usulan_id', $kunci->id)->where('jenjang', 'kesra')->where('keputusan', 'klarifikasi')->update(['berlaku' => false]);
+
+            return app(UbahStatusUsulan::class)->jalankan($kunci, StatusUsulan::DirekomendasikanKecamatan, $user, 'Direkomendasikan Camat dan Ketua MUI Kecamatan.');
         });
     }
 }

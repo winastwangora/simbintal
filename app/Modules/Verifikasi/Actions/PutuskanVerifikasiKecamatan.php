@@ -19,8 +19,7 @@ class PutuskanVerifikasiKecamatan
     public function jalankan(Usulan $usulan, User $user, string $keputusan, ?string $catatan): Usulan
     {
         KonteksKecamatan::otorisasi($user, $usulan->kecamatan_id, 'kasi_kecamatan', 'verifikasi-kecamatan');
-        KonteksKecamatan::pastikanJadwalBuka($usulan->tahun_anggaran_id, $usulan->program);
-        KonteksKecamatan::pastikanRekapTerbuka($usulan->kecamatan_id, $usulan->tahun_anggaran_id, $usulan->program);
+        KonteksKecamatan::pastikanBisaDiputuskan($usulan);
 
         if (! in_array($keputusan, self::KEPUTUSAN, true)) {
             throw new DomainException('Keputusan tidak dikenal.');

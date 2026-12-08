@@ -16,8 +16,6 @@ use App\Modules\Verifikasi\Models\KeputusanVerifikasi;
 use App\Modules\Verifikasi\Models\RekapKecamatan;
 use App\Modules\Verifikasi\Support\KonteksKecamatan;
 use App\Modules\Wilayah\Enums\ProgramInsentif;
-use App\Modules\Wilayah\Enums\TahapJadwal;
-use App\Modules\Wilayah\Models\Jadwal;
 use App\Modules\Wilayah\Models\TahunAnggaran;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -63,11 +61,9 @@ class VerifikasiKecamatanController
 
         app(CatatAudit::class)->jalankan('usulan.lihat_nik', $usulan, null, null, $user->getKey());
 
-        $jadwal = Jadwal::where('tahun_anggaran_id', $usulan->tahun_anggaran_id)->where('program', $usulan->program->value)->where('tahap', TahapJadwal::VerifikasiKecamatan->value)->first();
-        $rekap = RekapKecamatan::where('kecamatan_id', $usulan->kecamatan_id)->where('tahun_anggaran_id', $usulan->tahun_anggaran_id)->where('program', $usulan->program->value)->first();
         $keputusan = KeputusanVerifikasi::where('usulan_id', $usulan->id)->latest('id')->get();
         $sudah = $keputusan->where('berlaku', true)->where('jenjang', $peran)->isNotEmpty();
-        $buka = $jadwal?->sedangBerlangsung() === true && $rekap?->ditutup() !== true;
+        $buka = KonteksKecamatan::bisaDiputuskan($usulan);
 
         return view('app.verifikasi-kecamatan.tampil', [
             'usulan' => $usulan, 'pemohon' => $usulan->pemohon, 'peran' => $peran, 'keputusan' => $keputusan,

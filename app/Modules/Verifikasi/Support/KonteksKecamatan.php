@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Akun\Support\PeranPetugas;
 use App\Modules\Usulan\Enums\StatusUsulan;
 use App\Modules\Usulan\Models\Usulan;
+use App\Modules\Verifikasi\Models\KeputusanVerifikasi;
 use App\Modules\Verifikasi\Models\RekapKecamatan;
 use App\Modules\Wilayah\Enums\ProgramInsentif;
 use App\Modules\Wilayah\Enums\TahapJadwal;
@@ -41,6 +42,36 @@ final class KonteksKecamatan
         if ($rekap?->ditutup()) {
             throw new DomainException('Rekap kecamatan untuk program ini sudah ditutup.');
         }
+    }
+
+    /** Usulan yang dikembalikan Tim Kesra lewat klarifikasi dan belum direkomendasikan ulang. */
+    public static function dalamKlarifikasi(Usulan $usulan): bool
+    {
+        return KeputusanVerifikasi::where('usulan_id', $usulan->id)->where('jenjang', 'kesra')->where('keputusan', 'klarifikasi')->where('berlaku', true)->exists();
+    }
+
+    /** Usulan biasa: jadwal verifikasi kecamatan buka dan rekap terbuka. Usulan klarifikasi: masa klarifikasi buka. */
+    public static function pastikanBisaDiputuskan(Usulan $usulan): void
+    {
+        if (self::dalamKlarifikasi($usulan)) {
+            KonteksKabupaten::pastikanJadwalBuka($usulan->tahun_anggaran_id, $usulan->program, TahapJadwal::Klarifikasi);
+
+            return;
+        }
+
+        self::pastikanJadwalBuka($usulan->tahun_anggaran_id, $usulan->program);
+        self::pastikanRekapTerbuka($usulan->kecamatan_id, $usulan->tahun_anggaran_id, $usulan->program);
+    }
+
+    public static function bisaDiputuskan(Usulan $usulan): bool
+    {
+        try {
+            self::pastikanBisaDiputuskan($usulan);
+        } catch (DomainException) {
+            return false;
+        }
+
+        return true;
     }
 
     /** @return Builder<Usulan> */

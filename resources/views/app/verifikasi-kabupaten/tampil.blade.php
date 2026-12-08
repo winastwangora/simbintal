@@ -81,7 +81,7 @@
         <section class="panel" aria-labelledby="judul-klar">
         <div class="panel-kepala"><h2 id="judul-klar" class="font-display text-lg font-semibold text-brand-900">Klarifikasi ke kecamatan</h2></div>
         <div class="panel-isi">
-            <p class="mt-1 text-muted">Hanya dalam masa klarifikasi. Rekap kecamatan dibuka kembali.</p>
+            <p class="mt-1 text-muted">Hanya dalam masa klarifikasi. Usulan kembali ke Kasi PMD kecamatan untuk diperiksa ulang.</p>
             <form method="post" action="{{ route('app.verifikasi-kabupaten.klarifikasi', $usulan->ulid) }}" class="mt-3 space-y-3">
                 @csrf
                 <label class="block"><span class="font-semibold">Catatan klarifikasi</span><textarea name="catatan" rows="3" maxlength="1000" required class="mt-1 block kendali w-full"></textarea></label>
