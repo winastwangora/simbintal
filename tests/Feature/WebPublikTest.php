@@ -67,4 +67,20 @@ class WebPublikTest extends TestCase
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     }
+
+    public function test_hsts_terkirim_lewat_proxy_tepercaya_berprotokol_https(): void
+    {
+        config(['trustedproxy.proxies' => '10.0.0.1']);
+
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.1'])->withHeaders(['X-Forwarded-Proto' => 'https'])
+            ->get('/masuk')->assertOk()->assertHeader('Strict-Transport-Security', 'max-age=31536000');
+    }
+
+    public function test_x_forwarded_proto_dari_alamat_tidak_tepercaya_diabaikan(): void
+    {
+        config(['trustedproxy.proxies' => '10.0.0.1']);
+
+        $this->withServerVariables(['REMOTE_ADDR' => '10.9.9.9'])->withHeaders(['X-Forwarded-Proto' => 'https'])
+            ->get('/masuk')->assertOk()->assertHeaderMissing('Strict-Transport-Security');
+    }
 }
