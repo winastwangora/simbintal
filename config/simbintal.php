@@ -22,6 +22,7 @@ return [
         'berlaku_menit' => 10,
         'maks_percobaan' => 5,
         'kirim_ulang_detik' => 60,
+        'kirim_ulang_per_jam' => 3,
     ],
 
     'sandi' => [

@@ -346,6 +346,31 @@ class PendaftaranPemohonTest extends TestCase
         $kelola->verifikasi($u, $kode);
     }
 
+    public function test_kirim_ulang_paling_banyak_tiga_kali_per_jam(): void
+    {
+        $u = $this->daftar();
+        $kelola = app(KelolaOtp::class);
+        $kelola->kirim($u);
+
+        foreach (range(1, 3) as $_) {
+            $this->travel(61)->seconds();
+            $kelola->kirimUlang($u);
+        }
+
+        $this->travel(61)->seconds();
+        try {
+            $kelola->kirimUlang($u);
+            $this->fail('batas per jam');
+        } catch (DomainException $e) {
+            $this->assertStringContainsString('Batas kirim ulang', $e->getMessage());
+        }
+        Notification::assertSentToTimes($u, KodeOtp::class, 4);
+
+        $this->travel(1)->hours();
+        $kelola->kirimUlang($u);
+        Notification::assertSentToTimes($u, KodeOtp::class, 5);
+    }
+
     public function test_kirim_ulang_baru_boleh_setelah_60_detik_dan_membatalkan_kode_lama(): void
     {
         $u = $this->daftar();
