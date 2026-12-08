@@ -93,6 +93,18 @@ class PendaftaranPemohonTest extends TestCase
         $this->assertSame('360301******0001', $p->nikTersamar());
     }
 
+    public function test_nik_di_luar_kabupaten_tangerang_ditolak_saat_daftar(): void
+    {
+        try {
+            $this->daftar(['nik' => '3671011501900001']);
+            $this->fail('awalan bukan 3603');
+        } catch (ValidationException $e) {
+            $this->assertStringContainsString('3603', $e->errors()['nik'][0]);
+        }
+
+        $this->assertSame(0, Pemohon::withoutGlobalScopes()->count());
+    }
+
     public function test_nik_dinormalkan_dari_titik_dan_spasi(): void
     {
         $u = $this->daftar(['nik' => '3603 0115 0190 0001']);

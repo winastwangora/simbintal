@@ -33,7 +33,15 @@ class DaftarPemohon
     public function jalankan(array $data, string $isiKtp): User
     {
         $v = Validator::make($data, [
-            'nik' => ['required', 'regex:/^[\d\s.\-]{16,22}$/', fn ($a, $nilai, $gagal) => strlen(BlindIndex::angka((string) $nilai)) === 16 ?: $gagal('NIK harus 16 digit.')],
+            'nik' => ['required', 'regex:/^[\d\s.\-]{16,22}$/', function ($a, $nilai, $gagal) {
+                $angka = BlindIndex::angka((string) $nilai);
+
+                if (strlen($angka) !== 16) {
+                    $gagal('NIK harus 16 digit.');
+                } elseif (! str_starts_with($angka, '3603')) {
+                    $gagal('NIK harus berawalan 3603 (Kabupaten Tangerang).');
+                }
+            }],
             'nama' => 'required|string|min:3|max:255',
             'email' => 'required|email:rfc|max:255',
             'no_ponsel' => 'nullable|regex:/^\+?[\d\s\-]{9,18}$/',
