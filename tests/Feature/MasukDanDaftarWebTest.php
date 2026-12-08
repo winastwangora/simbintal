@@ -12,6 +12,7 @@ use App\Modules\Akun\Notifications\KodeOtp;
 use App\Modules\Audit\Models\AuditLog;
 use App\Modules\Wilayah\Models\DesaKelurahan;
 use App\Modules\Wilayah\Models\Kecamatan;
+use Database\Seeders\AplikasiDemoSeeder;
 use Database\Seeders\PermissionSeeder;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -484,6 +485,30 @@ class MasukDanDaftarWebTest extends TestCase
         $this->assertTrue(Hash::check('KataSandi123', $u->password));
         $this->assertNotSame('KataSandi123', $u->password);
         $this->assertNotNull(Pemohon::withoutGlobalScopes()->where('user_id', $u->id)->first());
+    }
+
+    public function test_kode_pemulihan_2fa_akun_demo_terhash_dan_input_non_6_digit_tidak_500(): void
+    {
+        $this->seed(AplikasiDemoSeeder::class);
+
+        foreach (['mui_kabupaten@demo.test', 'admin_kesra@demo.test'] as $surel) {
+            $kodePemulihan = User::where('email', $surel)->firstOrFail()->getAppAuthenticationRecoveryCodes();
+            $this->assertNotEmpty($kodePemulihan);
+
+            foreach ($kodePemulihan as $hash) {
+                $this->assertNotNull(Hash::info($hash)['algo'], 'kode pemulihan harus tersimpan sebagai hash, bukan teks polos');
+            }
+        }
+
+        $this->post('/masuk', ['email' => 'mui_kabupaten@demo.test', 'password' => AplikasiDemoSeeder::SANDI])
+            ->assertRedirect('/masuk/dua-faktor');
+
+        $this->from('/masuk/dua-faktor')
+            ->post('/masuk/dua-faktor', ['kode' => AplikasiDemoSeeder::RAHASIA_TOTP])
+            ->assertRedirect('/masuk/dua-faktor')
+            ->assertSessionHasErrors('kode');
+
+        $this->assertGuest();
     }
 }
 

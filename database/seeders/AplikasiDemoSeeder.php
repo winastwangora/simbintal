@@ -74,8 +74,9 @@ class AplikasiDemoSeeder extends Seeder
         $u->forceFill(['status' => StatusAkun::Aktif, 'password' => Hash::make(self::SANDI), 'email_verified_at' => now()])->save();
 
         if ($u->wajibDuaFaktor()) {
-            $u->saveAppAuthenticationSecret(self::RAHASIA_TOTP);
-            $u->saveAppAuthenticationRecoveryCodes(AppAuthentication::make()->generateRecoveryCodes());
+            $provider = AppAuthentication::make();
+            $provider->saveSecret($u, self::RAHASIA_TOTP);
+            $provider->saveRecoveryCodes($u, $provider->generateRecoveryCodes());
         }
     }
 
