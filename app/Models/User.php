@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Modules\Akun\Enums\StatusAkun;
+use App\Modules\Akun\Models\Pemohon;
 use App\Modules\Akun\Notifications\TautanAturUlangSandi;
 use App\Modules\Akun\Support\PeranPetugas;
 use Carbon\CarbonInterface;
@@ -16,6 +17,7 @@ use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
@@ -61,6 +63,12 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     public function getRouteKeyName(): string
     {
         return 'ulid';
+    }
+
+    /** @return HasOne<Pemohon, $this> */
+    public function pemohon(): HasOne
+    {
+        return $this->hasOne(Pemohon::class)->withoutGlobalScopes();
     }
 
     /** Panel /admin hanya untuk Admin Kesra (PRD 4). */

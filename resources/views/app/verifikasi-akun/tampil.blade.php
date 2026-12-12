@@ -15,6 +15,7 @@
         <div class="panel-isi">
         <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 text-[0.95rem]">
             <dt class="text-muted">NIK</dt><dd class="font-mono">{{ $pemohon->nik }}</dd>
+            <dt class="text-muted">Nomor KK</dt><dd class="font-mono">{{ $pemohon->kkTersamar() ?? 'Belum diisi' }}</dd>
             <dt class="text-muted">Surel</dt><dd class="break-all">{{ $pemohon->pengguna->email }}</dd>
             <dt class="text-muted">Ponsel</dt><dd>{{ $pemohon->pengguna->no_ponsel ?? '-' }}</dd>
             <dt class="text-muted">Domisili</dt><dd>{{ $pemohon->desaKelurahan->nama }}, Kec. {{ $pemohon->desaKelurahan->kecamatan->nama }}</dd>

@@ -25,6 +25,7 @@
             <fieldset class="space-y-5">
                 <legend class="mb-1 flex items-center gap-3 font-display text-xl font-semibold text-brand-900">{!! $nomor(1, 'user') !!}<span>Data diri<span class="sr-only">, langkah 1 dari 4</span></span></legend>
                 <x-isian name="nik" label="NIK" inputmode="numeric" autocomplete="off" maxlength="22" petunjuk="16 digit sesuai KTP-el. Data ini dienkripsi dan hanya dipakai untuk verifikasi." />
+                <x-isian name="kk" label="Nomor Kartu Keluarga (KK)" inputmode="numeric" autocomplete="off" maxlength="22" petunjuk="16 digit sesuai Kartu Keluarga. Dienkripsi dan dipakai untuk memeriksa anggota keluarga yang juga mengajukan." />
                 <x-isian name="nama" label="Nama lengkap" autocomplete="name" petunjuk="Sesuai KTP-el." />
                 <div>
                     <label for="isian-desa_kelurahan_id" class="label-isian">Desa/kelurahan domisili</label>
@@ -75,7 +76,10 @@
                     <div class="rounded-2xl border-2 border-dashed border-brand-300 bg-brand-50/60 p-5 text-center">
                         <span class="mx-auto mb-3 inline-flex size-14 items-center justify-center rounded-full bg-white text-brand-600 shadow-sm" aria-hidden="true"><x-heroicon-o-camera class="size-7" /></span>
                         <p class="mb-3 text-sm font-medium text-brand-900" aria-hidden="true">Ambil foto atau pilih berkas</p>
-                    <input id="isian-ktp" name="ktp" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" required aria-required="true"
+                    @if ($ktpTersimpan)
+                        <p class="mb-3 flex items-center justify-center gap-2 text-sm font-semibold text-emerald-800" role="status"><x-heroicon-s-check-circle class="size-5 shrink-0" aria-hidden="true" />Foto KTP-el sudah terunggah. Pilih foto lain hanya bila ingin mengganti.</p>
+                    @endif
+                    <input id="isian-ktp" name="ktp" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" @unless ($ktpTersimpan) required aria-required="true" @endunless
                            class="input max-w-full cursor-pointer bg-white text-sm file:mr-4 file:cursor-pointer file:rounded-lg file:border-0 file:bg-brand-700 file:px-4 file:py-2 file:font-semibold file:text-white"
                            @error('ktp') aria-invalid="true" aria-describedby="isian-ktp-galat isian-ktp-petunjuk" @else aria-describedby="isian-ktp-petunjuk" @enderror>
                     </div>

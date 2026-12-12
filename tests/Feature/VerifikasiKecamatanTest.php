@@ -108,7 +108,7 @@ class VerifikasiKecamatanTest extends TestCase
     private function usulan(string $nik = '3603011501900001', string $surel = 'a@contoh.test'): Usulan
     {
         $u = app(DaftarPemohon::class)->jalankan([
-            'nik' => $nik, 'nama' => 'Pemohon '.substr($nik, -2), 'email' => $surel, 'desa_kelurahan_id' => $this->desa->id, 'program' => 'guru_ngaji',
+            'nik' => $nik, 'kk' => $nik, 'nama' => 'Pemohon '.substr($nik, -2), 'email' => $surel, 'desa_kelurahan_id' => $this->desa->id, 'program' => 'guru_ngaji',
             'sandi' => 'KataSandi123', 'sandi_confirmation' => 'KataSandi123', 'setuju' => '1',
         ], $this->jpeg());
         $u->forceFill(['status' => StatusAkun::Terverifikasi, 'email_verified_at' => now()])->save();
@@ -408,7 +408,7 @@ class VerifikasiKecamatanTest extends TestCase
         $this->actingAs($this->kasi)->get('/app/verifikasi-kecamatan')->assertOk()->assertSee('Pemohon 01');
         $this->actingAs($lain)->get('/app/verifikasi-kecamatan')->assertOk()->assertDontSee('Pemohon 01');
         $this->actingAs($this->kasi)->get("/app/verifikasi-kecamatan/{$a->ulid}")->assertOk()
-            ->assertDontSee('3603011501900001')->assertSee('360301******0001')->assertSee('Keputusan verifikasi administrasi')
+            ->assertDontSee('3603011501900001')->assertSee('360301******0001')->assertSee('**** 0001')->assertSee('Keputusan verifikasi administrasi')
             ->assertSee('Jumlah murid')->assertDontSee('jumlah murid');
         $this->actingAs($lain)->get("/app/verifikasi-kecamatan/{$a->ulid}")->assertNotFound();
     }

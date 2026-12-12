@@ -125,7 +125,7 @@ class LaporanTest extends TestCase
     private function usulan(string $nik, string $surel): Usulan
     {
         $u = app(DaftarPemohon::class)->jalankan([
-            'nik' => $nik, 'nama' => 'Pemohon '.substr($nik, -2), 'email' => $surel, 'desa_kelurahan_id' => $this->desa->id, 'program' => 'guru_ngaji',
+            'nik' => $nik, 'kk' => $nik, 'nama' => 'Pemohon '.substr($nik, -2), 'email' => $surel, 'desa_kelurahan_id' => $this->desa->id, 'program' => 'guru_ngaji',
             'sandi' => 'KataSandi123', 'sandi_confirmation' => 'KataSandi123', 'setuju' => '1',
         ], $this->jpeg());
         $u->forceFill(['status' => StatusAkun::Terverifikasi, 'email_verified_at' => now()])->save();

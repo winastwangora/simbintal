@@ -24,13 +24,43 @@ class DaftarPemohon
     public const PESAN_SUDAH_ADA = 'Pendaftaran tidak dapat diproses dengan data tersebut. Jika Anda sudah pernah mendaftar, gunakan Masuk atau Lupa sandi.';
 
     /**
-     * @param  array{nik: string, nama: string, email: string, no_ponsel?: string|null, desa_kelurahan_id: int|string, program: string, sandi: string, sandi_confirmation: string, setuju?: mixed}  $data
+     * @param  array{nik: string, kk?: string|null, nama: string, email: string, no_ponsel?: string|null, desa_kelurahan_id: int|string, program: string, sandi: string, sandi_confirmation: string, setuju?: mixed}  $data
      * @param  string  $isiKtp  isi berkas foto KTP-el
      *
      * @throws ValidationException bila isian tidak sah
      * @throws DomainException bila data sudah terdaftar atau foto KTP ditolak
      */
     public function jalankan(array $data, string $isiKtp): User
+    {
+        return $this->daftar($data, fn (): string => app(SimpanBerkasKtp::class)->jalankan($isiKtp));
+    }
+
+    /**
+     * Seperti jalankan(), tetapi foto KTP sudah diproses lebih dulu ke folder sementara (feedback QA No. 3).
+     *
+     * @param  array{nik: string, kk?: string|null, nama: string, email: string, no_ponsel?: string|null, desa_kelurahan_id: int|string, program: string, sandi: string, sandi_confirmation: string, setuju?: mixed}  $data
+     */
+    public function jalankanDenganKtpSementara(array $data, string $pathSementara): User
+    {
+        return $this->daftar($data, function () use ($pathSementara): string {
+            $disk = Storage::disk('private');
+
+            if (! str_starts_with($pathSementara, SimpanBerkasKtp::FOLDER_SEMENTARA.'/') || ! $disk->exists($pathSementara)) {
+                throw new DomainException('Foto KTP-el wajib diunggah.');
+            }
+
+            $tujuan = SimpanBerkasKtp::FOLDER.'/'.basename($pathSementara);
+            $disk->move($pathSementara, $tujuan);
+
+            return $tujuan;
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  callable(): string  $siapkanKtp
+     */
+    private function daftar(array $data, callable $siapkanKtp): User
     {
         $v = Validator::make($data, [
             'nik' => ['required', 'regex:/^[\d\s.\-]{16,22}$/', function ($a, $nilai, $gagal) {
@@ -40,6 +70,11 @@ class DaftarPemohon
                     $gagal('NIK harus 16 digit.');
                 } elseif (! str_starts_with($angka, '3603')) {
                     $gagal('NIK harus berawalan 3603 (Kabupaten Tangerang).');
+                }
+            }],
+            'kk' => ['required', 'regex:/^[\d\s.\-]{16,22}$/', function ($a, $nilai, $gagal) {
+                if (strlen(BlindIndex::angka((string) $nilai)) !== 16) {
+                    $gagal('Nomor KK harus 16 digit.');
                 }
             }],
             'nama' => 'required|string|min:3|max:255',
@@ -52,6 +87,8 @@ class DaftarPemohon
         ], [
             'nik.required' => 'NIK wajib diisi.',
             'nik.regex' => 'NIK harus 16 digit angka.',
+            'kk.required' => 'Nomor KK wajib diisi.',
+            'kk.regex' => 'Nomor KK harus 16 digit angka.',
             'sandi.confirmed' => 'Konfirmasi kata sandi tidak sama.',
             'setuju.accepted' => 'Anda harus menyetujui pernyataan dan pemberitahuan privasi.',
             'no_ponsel.regex' => 'Nomor ponsel tidak valid.',
@@ -64,6 +101,7 @@ class DaftarPemohon
 
         $nik = BlindIndex::angka($data['nik']);
         $nikHmac = BlindIndex::nik($nik);
+        $kk = BlindIndex::angka((string) $data['kk']);
         $email = strtolower(trim($data['email']));
         $ponsel = filled($data['no_ponsel'] ?? null) ? BlindIndex::normalPonsel($data['no_ponsel']) : null;
 
@@ -76,10 +114,10 @@ class DaftarPemohon
         }
 
         // Foto diproses setelah pemeriksaan duplikat agar berkas tidak menumpuk untuk pendaftaran yang ditolak.
-        $pathKtp = app(SimpanBerkasKtp::class)->jalankan($isiKtp);
+        $pathKtp = $siapkanKtp();
 
         try {
-            return DB::transaction(function () use ($data, $desa, $nik, $nikHmac, $email, $ponsel, $pathKtp) {
+            return DB::transaction(function () use ($data, $desa, $nik, $nikHmac, $kk, $email, $ponsel, $pathKtp) {
                 $user = new User;
                 $user->forceFill([
                     'name' => trim($data['nama']),
@@ -94,6 +132,8 @@ class DaftarPemohon
                     'user_id' => $user->id,
                     'nik' => $nik,
                     'nik_hmac' => $nikHmac,
+                    'kk' => $kk,
+                    'kk_hmac' => BlindIndex::kk($kk),
                     'tanggal_lahir' => Pemohon::tanggalLahirDariNik($nik),
                     'desa_kelurahan_id' => $desa->id,
                     'program' => $data['program'],

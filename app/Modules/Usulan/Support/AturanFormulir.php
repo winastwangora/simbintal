@@ -3,8 +3,9 @@
 namespace App\Modules\Usulan\Support;
 
 use App\Modules\Wilayah\Enums\ProgramInsentif;
+use Illuminate\Support\Facades\Validator;
 
-/** US-6.1: isian khusus per program (data_program) dan isian umum (rekening, NPWP). */
+/** US-6.1: isian khusus per program (data_program) dan isian umum (KK, rekening, NPWP). */
 final class AturanFormulir
 {
     /**
@@ -29,9 +30,50 @@ final class AturanFormulir
         };
 
         return $program + [
+            'kk' => [$w, 'regex:/^\d{16}$/'],
             'rekening_bjb' => [$w, 'regex:/^\d{8,20}$/'],
             'npwp' => [$w, 'regex:/^\d{15,16}$/'],
         ];
+    }
+
+    /**
+     * Batas keras simpan draf: hanya menolak isian bukan teks/angka atau terlalu panjang. Format (digit, rentang)
+     * tidak menolak draf, tetapi menjadi peringatan per isian (feedback QA No. 3).
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function batasDraf(ProgramInsentif $program): array
+    {
+        $skalar = function (string $atribut, mixed $nilai, \Closure $gagal): void {
+            if ($nilai !== null && ! is_scalar($nilai)) {
+                $gagal('Isian tidak sah.');
+            }
+        };
+
+        $aturan = [];
+        foreach (self::kunciProgram($program) as $k) {
+            $aturan["data_program.{$k}"] = ['nullable', $skalar, 'max:1000'];
+        }
+
+        return $aturan + [
+            'data_program' => ['nullable', 'array'],
+            'kk' => ['nullable', $skalar, 'max:30'],
+            'rekening_bjb' => ['nullable', $skalar, 'max:30'],
+            'npwp' => ['nullable', $skalar, 'max:30'],
+        ];
+    }
+
+    /**
+     * Pesan format pertama per isian (kunci bertitik, mis. data_program.jumlah_murid); isian kosong tidak diperingatkan.
+     *
+     * @param  array<string, mixed>  $isian
+     * @return array<string, string>
+     */
+    public static function peringatan(ProgramInsentif $program, array $isian): array
+    {
+        return collect(Validator::make($isian, self::aturan($program, false), self::pesan())->errors()->messages())
+            ->map(fn (array $pesan) => (string) $pesan[0])
+            ->all();
     }
 
     /** @return list<string> kunci data_program yang sah per program */
@@ -60,6 +102,8 @@ final class AturanFormulir
     public static function pesan(): array
     {
         return [
+            'kk.required' => 'Nomor KK wajib diisi.',
+            'kk.regex' => 'Nomor KK harus 16 digit angka.',
             'rekening_bjb.regex' => 'Nomor rekening Bank BJB harus 8 sampai 20 digit angka.',
             'npwp.regex' => 'NPWP harus 15 atau 16 digit angka (tanpa titik dan strip).',
             '*.required' => 'Wajib diisi.',

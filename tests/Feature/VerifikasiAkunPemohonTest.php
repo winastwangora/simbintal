@@ -12,6 +12,7 @@ use App\Modules\Akun\Models\Pemohon;
 use App\Modules\Akun\Models\VerifikasiAkun;
 use App\Modules\Akun\Notifications\AkunDiputuskan;
 use App\Modules\Akun\Notifications\PengingatVerifikasiAkun;
+use App\Modules\Akun\Support\BlindIndex;
 use App\Modules\Audit\Models\AuditLog;
 use App\Modules\Wilayah\Models\DesaKelurahan;
 use App\Modules\Wilayah\Models\Kecamatan;
@@ -58,7 +59,7 @@ class VerifikasiAkunPemohonTest extends TestCase
     private function pemohon(DesaKelurahan $desa, string $nik, string $surel, StatusAkun $status = StatusAkun::MenungguVerifikasi): Pemohon
     {
         $u = app(DaftarPemohon::class)->jalankan([
-            'nik' => $nik, 'nama' => 'Pemohon '.$surel, 'email' => $surel, 'desa_kelurahan_id' => $desa->id, 'program' => 'guru_ngaji',
+            'nik' => $nik, 'kk' => $nik, 'nama' => 'Pemohon '.$surel, 'email' => $surel, 'desa_kelurahan_id' => $desa->id, 'program' => 'guru_ngaji',
             'sandi' => 'KataSandi123', 'sandi_confirmation' => 'KataSandi123', 'setuju' => '1',
         ], $this->foto());
         $u->forceFill(['status' => $status, 'email_verified_at' => now()])->save();
@@ -335,13 +336,51 @@ class VerifikasiAkunPemohonTest extends TestCase
         $this->assertCount(1, Storage::disk('private')->allFiles(), 'tidak ada berkas yatim');
     }
 
-    public function test_perbaikan_hanya_untuk_akun_perlu_perbaikan(): void
+    public function test_data_akun_tidak_dapat_diubah_setelah_terverifikasi(): void
     {
-        $p = $this->pemohon($this->desaA, '3603011501900001', 'a@contoh.test');
+        $p = $this->pemohon($this->desaA, '3603011501900001', 'a@contoh.test', StatusAkun::Terverifikasi);
 
         $this->actingAs($p->pengguna)->get('/app/akun/perbaiki')->assertRedirect('/app');
-        $this->post('/app/akun/perbaiki', ['nama' => 'Peretas'])->assertSessionHasErrors('nama');
+        $this->post('/app/akun/perbaiki', ['nama' => 'Peretas', 'nik' => '3603011501900099'])->assertSessionHasErrors('nama');
         $this->assertNotSame('Peretas', $p->pengguna->fresh()->name);
+        $this->assertSame('3603011501900001', $p->fresh()->nik);
+    }
+
+    public function test_pemohon_menunggu_verifikasi_dapat_mengubah_nik_dan_kk(): void
+    {
+        $p = $this->pemohon($this->desaA, '3603011501900001', 'a@contoh.test');
+        $this->actingAs($p->pengguna);
+
+        $this->get('/app')->assertSee('Ubah data akun');
+        $this->get('/app/akun/perbaiki')->assertOk()->assertSee('Ubah data akun')
+            ->assertSee('value="3603011501900001"', false)->assertSee('name="kk"', false);
+
+        $this->post('/app/akun/perbaiki', ['nama' => 'Pemohon A', 'nik' => '3603 0155 0591 0002', 'kk' => '3603010202120005'])->assertRedirect('/app');
+
+        $q = $p->fresh();
+        $this->assertSame('3603015505910002', $q->nik);
+        $this->assertSame(BlindIndex::nik('3603015505910002'), $q->nik_hmac);
+        $this->assertSame('1991-05-15', $q->tanggal_lahir?->format('Y-m-d'));
+        $this->assertSame('3603010202120005', $q->kk);
+        $this->assertSame(BlindIndex::kk('3603010202120005'), $q->kk_hmac);
+        $this->assertSame(StatusAkun::MenungguVerifikasi, $p->pengguna->fresh()->status);
+
+        $audit = AuditLog::where('aksi', 'akun.ubah_data')->firstOrFail();
+        $this->assertTrue($audit->data_sesudah['nik_diubah']);
+        $this->assertStringNotContainsString('3603015505910002', json_encode($audit->getAttributes()));
+    }
+
+    public function test_nik_baru_harus_kabupaten_tangerang_dan_belum_dipakai_akun_lain(): void
+    {
+        $p = $this->pemohon($this->desaA, '3603011501900001', 'a@contoh.test');
+        $this->pemohon($this->desaA, '3603011501900002', 'b@contoh.test');
+        $this->actingAs($p->pengguna);
+
+        $this->post('/app/akun/perbaiki', ['nama' => 'Pemohon A', 'nik' => '3671011501900001'])->assertSessionHasErrors('nik');
+        $this->post('/app/akun/perbaiki', ['nama' => 'Pemohon A', 'nik' => '3603011501900002'])->assertSessionHasErrors('nik');
+        $this->post('/app/akun/perbaiki', ['nama' => 'Pemohon A', 'kk' => '12'])->assertSessionHasErrors('kk');
+
+        $this->assertSame('3603011501900001', $p->fresh()->nik);
     }
 
     public function test_perbaikan_dengan_ktp_rusak_tidak_mengubah_apa_pun(): void

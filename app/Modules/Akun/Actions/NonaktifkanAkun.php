@@ -4,7 +4,9 @@ namespace App\Modules\Akun\Actions;
 
 use App\Models\User;
 use App\Modules\Akun\Enums\StatusAkun;
+use App\Modules\Akun\Models\VerifikasiAkun;
 use App\Modules\Audit\Actions\CatatAudit;
+use App\Modules\Audit\Models\AuditLog;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
@@ -46,17 +48,35 @@ class NonaktifkanAkun
         });
     }
 
-    /** Aktifkan kembali akun petugas yang pernah aktif (bukan yang belum diaktivasi). */
+    /** Aktifkan kembali akun petugas yang pernah aktif (bukan yang belum diaktivasi), atau akun pemohon ke status sebelum dinonaktifkan. */
     public function aktifkanKembali(User $user, ?User $pelaku = null): User
     {
         if ($user->status !== StatusAkun::Nonaktif) {
             throw new DomainException('Hanya akun nonaktif yang dapat diaktifkan kembali.');
         }
 
-        $user->forceFill(['status' => $user->email_verified_at !== null ? StatusAkun::Aktif : StatusAkun::MenungguAktivasi])->save();
+        $user->forceFill(['status' => $user->hasRole('pemohon') ? $this->statusPemohon($user) : ($user->email_verified_at !== null ? StatusAkun::Aktif : StatusAkun::MenungguAktivasi)])->save();
         app(CatatAudit::class)->jalankan('akun.aktifkan_kembali', $user, ['status' => 'nonaktif'], ['status' => $user->status->value], $pelaku?->id);
 
         return $user;
+    }
+
+    private function statusPemohon(User $user): StatusAkun
+    {
+        $sebelum = AuditLog::where('aksi', 'akun.nonaktifkan')->where('entitas', $user->getTable())->where('entitas_id', (string) $user->getKey())->latest('id')->value('data_sebelum');
+        $status = is_array($sebelum) && is_string($sebelum['status'] ?? null) ? StatusAkun::tryFrom($sebelum['status']) : null;
+
+        if ($status !== null && $status !== StatusAkun::Nonaktif) {
+            return $status;
+        }
+
+        $keputusan = VerifikasiAkun::where('user_id', $user->id)->latest('id')->value('keputusan');
+
+        return match (true) {
+            is_string($keputusan) && StatusAkun::tryFrom($keputusan) !== null => StatusAkun::from($keputusan),
+            $user->email_verified_at !== null => StatusAkun::MenungguVerifikasi,
+            default => StatusAkun::MenungguOtp,
+        };
     }
 
     private function adminAktifLain(User $kecuali): int

@@ -3,6 +3,7 @@
 namespace App\Modules\Wilayah\Actions;
 
 use App\Modules\Audit\Actions\CatatAudit;
+use App\Modules\Wilayah\Enums\ProgramInsentif;
 use App\Modules\Wilayah\Models\TahunAnggaran;
 use DomainException;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +23,7 @@ class AktifkanTahunAnggaran
 
         $t = TahunAnggaran::create(['tahun' => $tahun, 'aktif' => false]);
         app(CatatAudit::class)->jalankan('wilayah.tahun_anggaran.buat', $t, null, ['tahun' => $tahun]);
+        $this->lengkapiParameter($t);
 
         return $t;
     }
@@ -38,6 +40,7 @@ class AktifkanTahunAnggaran
             // Nonaktifkan dulu agar indeks unik aktif_unik tidak bertabrakan.
             TahunAnggaran::where('aktif', true)->get()->each->update(['aktif' => false]);
             $tahun->update(['aktif' => true]);
+            $this->lengkapiParameter($tahun);
 
             app(CatatAudit::class)->jalankan(
                 'wilayah.tahun_anggaran.aktifkan',
@@ -48,5 +51,18 @@ class AktifkanTahunAnggaran
 
             return $tahun->refresh();
         });
+    }
+
+    private function lengkapiParameter(TahunAnggaran $tahun): void
+    {
+        $aktif = TahunAnggaran::aktif();
+
+        if ($aktif !== null && $tahun->tahun < $aktif->tahun) {
+            return;
+        }
+
+        foreach (ProgramInsentif::cases() as $program) {
+            app(SalinParameterBawaan::class)->jalankan($tahun->id, $program);
+        }
     }
 }

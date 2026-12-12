@@ -93,7 +93,7 @@ class AplikasiDemoSeeder extends Seeder
         $jpeg = (string) ob_get_clean();
 
         $u = User::where('email', $surel)->first() ?? app(DaftarPemohon::class)->jalankan([
-            'nik' => (string) $nik, 'nama' => 'Pemohon Demo '.substr((string) $nik, -2), 'email' => $surel, 'desa_kelurahan_id' => $desaId, 'program' => 'guru_ngaji',
+            'nik' => (string) $nik, 'kk' => (string) $nik, 'nama' => 'Pemohon Demo '.substr((string) $nik, -2), 'email' => $surel, 'desa_kelurahan_id' => $desaId, 'program' => 'guru_ngaji',
             'sandi' => self::SANDI, 'sandi_confirmation' => self::SANDI, 'setuju' => '1',
         ], $jpeg);
         $u->forceFill(['status' => StatusAkun::Terverifikasi, 'email_verified_at' => now(), 'password' => Hash::make(self::SANDI)])->save();

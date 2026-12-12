@@ -16,7 +16,7 @@ final class KatalogAturan
 {
     /** @var array<string, array{nama: string, bawaan: TindakanAturan, bawaan_pj?: TindakanAturan, nilai?: array<string, int>}> */
     private const ATURAN = [
-        'VAL-01' => ['nama' => 'Format NIK: 16 digit, awalan 3603, kode kecamatan sesuai pengusul', 'bawaan' => TindakanAturan::Blokir],
+        'VAL-01' => ['nama' => 'Format NIK: 16 digit, awalan 3603 (Kabupaten Tangerang)', 'bawaan' => TindakanAturan::Blokir],
         'VAL-02' => ['nama' => 'NIK tidak ganda dalam tahun anggaran (lintas program)', 'bawaan' => TindakanAturan::Blokir],
         'VAL-03' => ['nama' => 'NIK tidak merangkap program dalam tahun anggaran', 'bawaan' => TindakanAturan::Blokir],
         'VAL-04' => ['nama' => 'Kartu Keluarga tidak ganda pada program dan tahun anggaran yang sama', 'bawaan' => TindakanAturan::Blokir, 'bawaan_pj' => TindakanAturan::Tandai],

@@ -62,7 +62,7 @@ class PendaftaranPemohonTest extends TestCase
     private function data(array $ganti = []): array
     {
         return array_merge([
-            'nik' => '3603011501900001', 'nama' => 'Ahmad Fauzi', 'email' => 'ahmad@contoh.test', 'no_ponsel' => '081234567890',
+            'nik' => '3603011501900001', 'kk' => '3603010202120003', 'nama' => 'Ahmad Fauzi', 'email' => 'ahmad@contoh.test', 'no_ponsel' => '081234567890',
             'desa_kelurahan_id' => $this->desa->id, 'program' => 'guru_ngaji',
             'sandi' => 'KataSandi123', 'sandi_confirmation' => 'KataSandi123', 'setuju' => '1',
         ], $ganti);
@@ -93,6 +93,39 @@ class PendaftaranPemohonTest extends TestCase
         $mentah = DB::table('pemohon')->where('id', $p->id)->value('nik');
         $this->assertStringNotContainsString('3603011501900001', (string) $mentah, 'NIK terenkripsi di basis data');
         $this->assertSame('360301******0001', $p->nikTersamar());
+    }
+
+    public function test_nomor_kk_wajib_16_digit_saat_daftar(): void
+    {
+        foreach ([null, '', '123', '36030102021200031'] as $kk) {
+            try {
+                $this->daftar(['kk' => $kk]);
+                $this->fail('KK '.var_export($kk, true).' harus ditolak');
+            } catch (ValidationException $e) {
+                $this->assertArrayHasKey('kk', $e->errors());
+            }
+        }
+
+        $this->assertSame(0, Pemohon::withoutGlobalScopes()->count());
+    }
+
+    public function test_nomor_kk_disimpan_terenkripsi_dengan_indeks_hmac(): void
+    {
+        $u = $this->daftar(['kk' => '3603 0102 0212 0003']);
+
+        $p = Pemohon::withoutGlobalScopes()->where('user_id', $u->id)->firstOrFail();
+        $this->assertSame('3603010202120003', $p->kk);
+        $this->assertSame(BlindIndex::kk('3603010202120003'), $p->kk_hmac);
+        $this->assertStringNotContainsString('3603010202120003', (string) DB::table('pemohon')->where('id', $p->id)->value('kk'));
+        $this->assertSame('**** 0003', $p->kkTersamar());
+    }
+
+    public function test_nomor_kk_sama_boleh_dipakai_akun_lain(): void
+    {
+        $this->daftar();
+        $this->daftar(['nik' => '3603015501920002', 'email' => 'istri@contoh.test', 'no_ponsel' => '081234567891']);
+
+        $this->assertSame(2, Pemohon::withoutGlobalScopes()->where('kk_hmac', BlindIndex::kk('3603010202120003'))->count());
     }
 
     public function test_nik_di_luar_kabupaten_tangerang_ditolak_saat_daftar(): void

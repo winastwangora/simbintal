@@ -39,7 +39,7 @@ const PERAN = {
     'operator_desa@demo.test': { halaman: ['/app', '/app/verifikasi-desa', '/app/verifikasi-desa/surat/guru_ngaji', '/app/laporan', '/app/notifikasi'], detail: '/app/verifikasi-desa' },
     'kasi_kecamatan@demo.test': { halaman: ['/app', '/app/verifikasi-kecamatan', '/app/verifikasi-kecamatan/rekap/guru_ngaji', '/app/laporan'], detail: '/app/verifikasi-kecamatan' },
     'camat@demo.test': { halaman: ['/app/verifikasi-kecamatan'], detail: '/app/verifikasi-kecamatan' },
-    'admin_kesra@demo.test': { totp: true, halaman: ['/app', '/app/verifikasi-kabupaten', '/app/verifikasi-kabupaten/nominatif/guru_ngaji', '/app/sk/guru_ngaji', '/app/laporan', '/app/notifikasi', '/admin', '/admin/jejak-audit', '/admin/konten', '/admin/konten/create', '/admin/media', '/admin/kecamatan', '/admin/desa-kelurahan', '/admin/jadwal', '/admin/kuota', '/admin/akun-petugas'], detail: '/app/verifikasi-kabupaten' },
+    'admin_kesra@demo.test': { totp: true, halaman: ['/app', '/app/verifikasi-kabupaten', '/app/verifikasi-kabupaten/nominatif/guru_ngaji', '/app/sk/guru_ngaji', '/app/laporan', '/app/notifikasi', '/admin', '/admin/jejak-audit', '/admin/konten', '/admin/konten/create', '/admin/media', '/admin/kecamatan', '/admin/desa-kelurahan', '/admin/jadwal', '/admin/kuota', '/admin/akun-petugas', '/admin/akun-pemohon'], detail: '/app/verifikasi-kabupaten' },
     'mui_kabupaten@demo.test': { totp: true, halaman: ['/app/verifikasi-kabupaten'] },
     'pimpinan@demo.test': { halaman: ['/app', '/app/dasbor', '/app/laporan'] },
 };

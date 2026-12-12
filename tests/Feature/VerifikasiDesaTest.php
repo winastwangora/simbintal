@@ -111,7 +111,7 @@ class VerifikasiDesaTest extends TestCase
     private function usulanDikirim(string $nik, string $surel, ?DesaKelurahan $desa = null): Usulan
     {
         $u = app(DaftarPemohon::class)->jalankan([
-            'nik' => $nik, 'nama' => 'Pemohon '.substr($nik, -2), 'email' => $surel, 'desa_kelurahan_id' => ($desa ?? $this->desa)->id, 'program' => 'guru_ngaji',
+            'nik' => $nik, 'kk' => $nik, 'nama' => 'Pemohon '.substr($nik, -2), 'email' => $surel, 'desa_kelurahan_id' => ($desa ?? $this->desa)->id, 'program' => 'guru_ngaji',
             'sandi' => 'KataSandi123', 'sandi_confirmation' => 'KataSandi123', 'setuju' => '1',
         ], $this->jpeg());
         $u->forceFill(['status' => StatusAkun::Terverifikasi, 'email_verified_at' => now()])->save();
@@ -495,6 +495,7 @@ class VerifikasiDesaTest extends TestCase
         $lain = $this->usulanDikirim('3603011501900009', 'z@contoh.test', $this->desaLain);
 
         $this->actingAs($this->op)->get("/app/verifikasi-desa/{$a->ulid}")->assertOk()->assertSee('3603011501900001')
+            ->assertSee('Nomor KK')->assertSee('**** 0001')
             ->assertSee('Tempat mengajar')->assertDontSee('tempat mengajar');
         $audit = AuditLog::where('aksi', 'usulan.lihat_nik')->firstOrFail();
         $this->assertStringNotContainsString('3603011501900001', json_encode($audit->getAttributes()));

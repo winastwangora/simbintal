@@ -78,6 +78,13 @@ class Pemohon extends Model
         return strlen($nik) === 16 ? substr($nik, 0, 6).str_repeat('*', 6).substr($nik, -4) : str_repeat('*', strlen($nik));
     }
 
+    public function kkTersamar(): ?string
+    {
+        $kk = (string) $this->kk;
+
+        return $kk === '' ? null : '**** '.substr($kk, -4);
+    }
+
     /** @return BelongsTo<User, $this> */
     public function pengguna(): BelongsTo
     {

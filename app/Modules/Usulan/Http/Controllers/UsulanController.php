@@ -14,6 +14,7 @@ use App\Modules\Usulan\Actions\UnggahBerkasUsulan;
 use App\Modules\Usulan\Enums\JenisBerkas;
 use App\Modules\Usulan\Enums\JenisPernyataan;
 use App\Modules\Usulan\Models\Usulan;
+use App\Modules\Usulan\Support\AturanFormulir;
 use App\Modules\Validasi\Enums\TahapValidasi;
 use App\Modules\Validasi\Models\HasilValidasi;
 use App\Modules\Validasi\Support\MesinValidasi;
@@ -52,6 +53,9 @@ class UsulanController
         return view('app.usulan.tampil', [
             'usulan' => $usulan,
             'validasi' => $validasi,
+            'peringatan' => $usulan->status->bisaDiubahPemohon()
+                ? AturanFormulir::peringatan($usulan->program, ['data_program' => $usulan->data_program ?? [], 'kk' => $pemohon->kk, 'rekening_bjb' => $pemohon->rekening_bjb, 'npwp' => $pemohon->npwp])
+                : [],
             'pemohon' => $pemohon,
             'jadwal' => $jadwal,
             'jadwalBuka' => $jadwal?->sedangBerlangsung() ?? false,
@@ -70,14 +74,14 @@ class UsulanController
         $usulan = $this->usulanAktif($user);
 
         try {
-            app(SimpanDrafUsulan::class)->jalankan($usulan, $user, $request->only(['data_program', 'rekening_bjb', 'npwp']));
+            $peringatan = app(SimpanDrafUsulan::class)->jalankan($usulan, $user, $request->only(['data_program', 'kk', 'rekening_bjb', 'npwp']));
         } catch (ValidationException $e) {
             return response()->json(['galat' => $e->errors()], 422);
         } catch (DomainException $e) {
             return response()->json(['pesan' => $e->getMessage()], 409);
         }
 
-        return response()->json(['tersimpan_pada' => now()->format('H:i:s')]);
+        return response()->json(['tersimpan_pada' => now()->format('H:i:s'), 'peringatan' => $peringatan]);
     }
 
     public function unggah(Request $request, string $jenis): RedirectResponse

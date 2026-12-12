@@ -19,8 +19,13 @@ class SimpanBerkasKtp
 
     public const MAKS_PIKSEL = 25_000_000;
 
+    public const FOLDER = 'berkas-akun/ktp';
+
+    /** Foto pendaftaran yang belum jadi akun, agar tidak diunggah ulang saat isian lain galat (feedback QA No. 3). */
+    public const FOLDER_SEMENTARA = 'berkas-akun/ktp-sementara';
+
     /** @return string jalur relatif di disk private */
-    public function jalankan(string $isi): string
+    public function jalankan(string $isi, string $folder = self::FOLDER): string
     {
         if ($isi === '' || strlen($isi) > self::MAKS_BYTE) {
             throw new DomainException('Foto KTP harus berukuran maksimal 5 MB.');
@@ -45,7 +50,7 @@ class SimpanBerkasKtp
             throw new DomainException('Foto KTP tidak dapat dibaca. Coba foto ulang.');
         }
 
-        $path = 'berkas-akun/ktp/'.Str::ulid().'.jpg';
+        $path = $folder.'/'.Str::ulid().'.jpg';
         Storage::disk('private')->put($path, $jpeg);
 
         return $path;

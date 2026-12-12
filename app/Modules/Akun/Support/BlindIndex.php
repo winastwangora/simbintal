@@ -26,6 +26,11 @@ final class BlindIndex
         return self::hash(self::angka($nik));
     }
 
+    public static function kk(string $kk): string
+    {
+        return self::hash(self::angka($kk));
+    }
+
     public static function surel(string $surel): string
     {
         return self::hash(strtolower(trim($surel)));

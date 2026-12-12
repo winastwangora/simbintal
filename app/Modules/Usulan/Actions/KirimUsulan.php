@@ -53,7 +53,7 @@ class KirimUsulan
             }
 
             $pemohon = Pemohon::withoutGlobalScopes()->findOrFail($kunci->pemohon_id);
-            $isian = ['data_program' => $kunci->data_program ?? [], 'rekening_bjb' => $pemohon->rekening_bjb, 'npwp' => $pemohon->npwp];
+            $isian = ['data_program' => $kunci->data_program ?? [], 'kk' => $pemohon->kk, 'rekening_bjb' => $pemohon->rekening_bjb, 'npwp' => $pemohon->npwp];
             $v = Validator::make($isian, AturanFormulir::aturan($kunci->program, true), AturanFormulir::pesan());
 
             if ($v->fails()) {

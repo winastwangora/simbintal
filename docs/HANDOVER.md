@@ -62,10 +62,11 @@ Data demo:
 - `app/Filament`: panel admin (widget, dukungan); resource per modul ada di `app/Modules/*/Filament`.
 - Peran (`PeranPetugas`): operator_desa (desa), kasi_kecamatan/camat/mui_kecamatan (kecamatan), admin_kesra/mui_kabupaten/pimpinan (kabupaten), plus pemohon. Akses wilayah lewat `WilayahScope` (lintas wilayah = 404).
 - Hak akses tambahan R6 (`PeranPetugas::HAK_TAMBAHAN`: kelola akun, edit konten, terbitkan konten, lihat audit) adalah izin langsung per pengguna, bukan bagian peran `admin_kesra`. Diatur lewat aksi "Hak akses tambahan" di panel; `akun:buat-admin` memberi admin pertama keempatnya.
+- Panel admin punya menu "Akun petugas" dan "Akun pemohon" (jumlah per status, daftar, detail, nonaktifkan/aktifkan, kirim ulang OTP, ubah surel/ponsel, tautan atur ulang sandi, cabut sesi; butuh hak "kelola akun"). Menurut dokumen feedback: Admin perlu mengelola akun pemohon dan mengetahui jumlahnya (QA No. 6). Verifikasi akun pemohon tetap oleh operator desa.
 - Status usulan: enum `StatusUsulan` dengan `bolehMenjadi()`; transisi sah dan tidak sah diuji dataset Pest.
   - Pengajuan ulang setelah revisi kembali ke verifikator jenjang sebelumnya (`StatusUsulan::tujuanSetelahRevisi()`).
   - Klarifikasi kabupaten mengembalikan usulan ke Diajukan Desa tanpa membuka rekap; kecamatan memutusnya selama masa klarifikasi (`KonteksKecamatan::pastikanBisaDiputuskan()`).
-- Aturan validasi tanpa baris parameter memakai tindakan dan nilai bawaan `KatalogAturan`; baris parameter dari Admin (termasuk nonaktif) didahulukan.
+- Aturan validasi tanpa baris parameter memakai tindakan dan nilai bawaan `KatalogAturan`; baris parameter dari Admin (termasuk nonaktif) didahulukan. Parameter bawaan dibuat otomatis saat tahun anggaran dibuat atau diaktifkan. Menurut dokumen feedback: halaman parameter harus menampilkan aturan yang berlaku (QA No. 4).
   - VAL-06 syarat Guru Ngaji (nilai `lama_mengajar_min`, `murid_min`; bawaan 1 tahun dan 10 murid, blokir) dan VAL-09 kelengkapan lima berkas mengikuti Rancangan UI/UX v1.2.
   - VAL-07 (bukan Ketua RT/RW, khusus Pemulasaran) dan VAL-08 (tidak menerima bantuan sejenis) memeriksa pernyataan `JenisPernyataan::untuk($program)`; hasilnya perlu diperiksa verifikator.
 - Desa dapat mengembalikan usulan Dikirim ke pemohon (BPMN 03.2, `KembalikanUsulanDesa`); revisi desa yang tidak diajukan ulang ditutup bersama pemilihan desa.
@@ -80,7 +81,7 @@ Data demo:
 - Token warna di `resources/css/app.css`: `brand-*` magenta #a72583, `aksen-*` (navy #0c226f untuk fokus).
 - Logo:
   - `public/images/logo-tangerang-gemilang.png`: header, /app, auth, admin.
-  - `public/images/logo-kab-tangerang.*` (lambang): footer saja.
+  - `public/images/logo-kab-tangerang.*` (lambang): footer dan header publik (kiri nama instansi). Menurut dokumen feedback: lambang Kab. Tangerang di sebelah kiri teks "Pemerintah Kabupaten Tangerang" pada header (QA No. 7).
   - Ikon situs: `public/favicon.png` dan `public/apple-touch-icon.png`.
 
 ## 5. Konvensi

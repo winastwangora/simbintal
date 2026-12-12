@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Modules\Audit\Models\AuditLog;
 use App\Modules\Validasi\Support\KatalogAturan;
+use App\Modules\Wilayah\Actions\AktifkanTahunAnggaran;
 use App\Modules\Wilayah\Actions\AturJadwal;
 use App\Modules\Wilayah\Actions\AturKuota;
 use App\Modules\Wilayah\Actions\AturNominal;
@@ -282,6 +283,45 @@ class PengaturanTest extends TestCase
         $this->assertSame(9, ParameterAturan::count());
         $this->assertSame(TindakanAturan::Nonaktif, ParameterAturan::where('kode_aturan', 'VAL-01')->first()?->tindakan);
         $this->assertSame(0, app(SalinParameterBawaan::class)->jalankan($this->tahun->id, ProgramInsentif::GuruNgaji));
+    }
+
+    public function test_tahun_anggaran_baru_langsung_berisi_parameter_bawaan(): void
+    {
+        $t = app(AktifkanTahunAnggaran::class)->buat(2027);
+
+        $this->assertSame(count(KatalogAturan::kode()) * count(ProgramInsentif::cases()), ParameterAturan::where('tahun_anggaran_id', $t->id)->count());
+        $pj = ParameterAturan::where('tahun_anggaran_id', $t->id)->where('program', ProgramInsentif::PemulasaranJenazah->value)->where('kode_aturan', 'VAL-04')->first();
+        $this->assertSame(TindakanAturan::Tandai, $pj?->tindakan);
+    }
+
+    public function test_mengaktifkan_tahun_anggaran_melengkapi_parameter_tanpa_menimpa(): void
+    {
+        $t = TahunAnggaran::create(['tahun' => 2027]);
+        app(AturParameterAturan::class)->jalankan($t->id, ProgramInsentif::GuruNgaji, 'VAL-01', TindakanAturan::Nonaktif);
+
+        app(AktifkanTahunAnggaran::class)->jalankan($t);
+
+        $this->assertSame(count(KatalogAturan::kode()) * count(ProgramInsentif::cases()), ParameterAturan::where('tahun_anggaran_id', $t->id)->count());
+        $this->assertSame(TindakanAturan::Nonaktif, ParameterAturan::where('tahun_anggaran_id', $t->id)->where('program', 'guru_ngaji')->where('kode_aturan', 'VAL-01')->first()?->tindakan);
+    }
+
+    public function test_tahun_anggaran_lewat_dibuat_tanpa_parameter(): void
+    {
+        $t = app(AktifkanTahunAnggaran::class)->buat(2025);
+
+        $this->assertSame(0, ParameterAturan::where('tahun_anggaran_id', $t->id)->count());
+    }
+
+    public function test_migrasi_melengkapi_parameter_tahun_anggaran_yang_sudah_ada(): void
+    {
+        app(AturParameterAturan::class)->jalankan($this->tahun->id, ProgramInsentif::GuruNgaji, 'VAL-01', TindakanAturan::Nonaktif);
+
+        (require base_path('app/Modules/Wilayah/Database/migrations/2026_12_12_000100_lengkapi_parameter_aturan_bawaan.php'))->up();
+
+        $this->assertSame(count(KatalogAturan::kode()) * count(ProgramInsentif::cases()), ParameterAturan::where('tahun_anggaran_id', $this->tahun->id)->count());
+        $this->assertSame(TindakanAturan::Nonaktif, ParameterAturan::where('program', 'guru_ngaji')->where('kode_aturan', 'VAL-01')->first()?->tindakan);
+        $this->assertSame(['lama_mengajar_min' => 1, 'murid_min' => 10], ParameterAturan::where('program', 'guru_ngaji')->where('kode_aturan', 'VAL-06')->first()?->nilai);
+        $this->assertSame(KatalogAturan::kode(), ParameterAturan::aktif($this->tahun->id, ProgramInsentif::PemulasaranJenazah)->filter->exists->keys()->sort()->values()->all());
     }
 
     public function test_parameter_aktif_membuang_nonaktif_dan_di_cache_per_tahun(): void

@@ -74,7 +74,7 @@
         @if ($user->status === StatusAkun::MenungguVerifikasi)
             <div role="status" class="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4">
                 <x-heroicon-s-clock class="mt-0.5 size-6 shrink-0 text-amber-800" aria-hidden="true" />
-                <div><p class="font-semibold text-amber-950">Akun menunggu verifikasi desa/kelurahan</p><p class="text-sm text-amber-950">Operator desa/kelurahan Anda akan memeriksa data dan foto KTP-el. Anda dapat menyiapkan draf usulan, tetapi belum dapat mengirimnya.</p></div>
+                <div><p class="font-semibold text-amber-950">Akun menunggu verifikasi desa/kelurahan</p><p class="text-sm text-amber-950">Operator desa/kelurahan Anda akan memeriksa data dan foto KTP-el. Anda dapat menyiapkan draf usulan, tetapi belum dapat mengirimnya. Salah mengisi NIK atau Nomor KK? Ubah sebelum akun diverifikasi.</p><a href="{{ route('app.akun.perbaiki') }}" class="btn-outline mt-3">Ubah data akun</a></div>
             </div>
         @elseif ($user->status === StatusAkun::PerluPerbaikan)
             <div role="alert" class="flex items-start gap-3 rounded-xl border-2 border-red-700 bg-red-50 p-4">

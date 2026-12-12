@@ -43,18 +43,19 @@
             @csrf
             <fieldset @disabled(! $boleh) class="space-y-5">
                 @if ($usulan->program === ProgramInsentif::GuruNgaji)
-                    <x-isian name="data_program[lama_mengajar_tahun]" label="Lama mengajar (tahun)" type="number" inputmode="numeric" min="0" max="80" :nilai="$data['lama_mengajar_tahun'] ?? null" :wajib="false" />
-                    <x-isian name="data_program[jumlah_murid]" label="Jumlah murid" type="number" inputmode="numeric" min="1" max="500" :nilai="$data['jumlah_murid'] ?? null" :wajib="false" />
-                    <x-isian name="data_program[tempat_mengajar]" label="Tempat mengajar" maxlength="150" :nilai="$data['tempat_mengajar'] ?? null" :wajib="false" />
+                    <x-isian name="data_program[lama_mengajar_tahun]" :pesan-galat="$peringatan['data_program.lama_mengajar_tahun'] ?? null" label="Lama mengajar (tahun)" type="number" inputmode="numeric" min="0" max="80" :nilai="$data['lama_mengajar_tahun'] ?? null" :wajib="false" />
+                    <x-isian name="data_program[jumlah_murid]" :pesan-galat="$peringatan['data_program.jumlah_murid'] ?? null" label="Jumlah murid" type="number" inputmode="numeric" min="1" max="500" :nilai="$data['jumlah_murid'] ?? null" :wajib="false" />
+                    <x-isian name="data_program[tempat_mengajar]" :pesan-galat="$peringatan['data_program.tempat_mengajar'] ?? null" label="Tempat mengajar" maxlength="150" :nilai="$data['tempat_mengajar'] ?? null" :wajib="false" />
                 @else
                     <div>
                         <label for="isian-data_program-pengalaman" class="label-isian">Pengalaman</label>
                         <textarea id="isian-data_program-pengalaman" name="data_program[pengalaman]" rows="4" maxlength="1000" class="input">{{ $data['pengalaman'] ?? '' }}</textarea>
                     </div>
-                    <x-isian name="data_program[wilayah_layanan]" label="Wilayah layanan" maxlength="200" :nilai="$data['wilayah_layanan'] ?? null" :wajib="false" />
+                    <x-isian name="data_program[wilayah_layanan]" :pesan-galat="$peringatan['data_program.wilayah_layanan'] ?? null" label="Wilayah layanan" maxlength="200" :nilai="$data['wilayah_layanan'] ?? null" :wajib="false" />
                 @endif
-                <x-isian name="rekening_bjb" label="Nomor rekening Bank BJB" inputmode="numeric" maxlength="20" :nilai="$pemohon->rekening_bjb" :wajib="false" petunjuk="8 sampai 20 digit angka." />
-                <x-isian name="npwp" label="NPWP" inputmode="numeric" maxlength="16" :nilai="$pemohon->npwp" :wajib="false" petunjuk="15 atau 16 digit angka, tanpa titik dan strip." />
+                <x-isian name="kk" :pesan-galat="$peringatan['kk'] ?? null" label="Nomor Kartu Keluarga (KK)" inputmode="numeric" autocomplete="off" maxlength="22" :nilai="$pemohon->kk" petunjuk="16 digit sesuai Kartu Keluarga. Wajib diisi sebelum usulan dikirim." />
+                <x-isian name="rekening_bjb" :pesan-galat="$peringatan['rekening_bjb'] ?? null" label="Nomor rekening Bank BJB" inputmode="numeric" maxlength="20" :nilai="$pemohon->rekening_bjb" :wajib="false" petunjuk="8 sampai 20 digit angka." />
+                <x-isian name="npwp" :pesan-galat="$peringatan['npwp'] ?? null" label="NPWP" inputmode="numeric" maxlength="16" :nilai="$pemohon->npwp" :wajib="false" petunjuk="15 atau 16 digit angka, tanpa titik dan strip." />
             </fieldset>
             <p class="text-sm text-muted" role="status" aria-live="polite" data-draf-status>@if ($boleh) Perubahan tersimpan otomatis. @else Usulan sudah dikirim dan tidak dapat diubah. @endif</p>
             @if ($boleh)<noscript><button class="btn-primary">Simpan draf</button></noscript>@endif

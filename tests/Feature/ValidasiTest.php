@@ -76,7 +76,7 @@ class ValidasiTest extends TestCase
     private function pemohon(string $nik = '3603011501900001', string $surel = 'a@contoh.test', string $program = 'guru_ngaji'): User
     {
         $u = app(DaftarPemohon::class)->jalankan([
-            'nik' => $nik, 'nama' => 'Pemohon', 'email' => $surel, 'desa_kelurahan_id' => $this->desa->id, 'program' => $program,
+            'nik' => $nik, 'kk' => $nik, 'nama' => 'Pemohon', 'email' => $surel, 'desa_kelurahan_id' => $this->desa->id, 'program' => $program,
             'sandi' => 'KataSandi123', 'sandi_confirmation' => 'KataSandi123', 'setuju' => '1',
         ], $this->jpeg());
         $u->forceFill(['status' => StatusAkun::Terverifikasi, 'email_verified_at' => now()])->save();
@@ -179,15 +179,14 @@ class ValidasiTest extends TestCase
         app(KirimUsulan::class)->jalankan($usulan->fresh(), $u);
     }
 
-    public function test_val01_menolak_nik_dengan_kode_kecamatan_salah(): void
+    public function test_val01_menerima_nik_dari_kecamatan_lain_di_kabupaten_tangerang(): void
     {
         $usulan = $this->lengkapi($this->pemohon());
         Pemohon::withoutGlobalScopes()->firstOrFail()->forceFill(['nik' => '3603021501900001'])->save();
 
         $h = app(MesinValidasi::class)->jalankan($usulan, TahapValidasi::Input)->firstWhere('kode_aturan', 'VAL-01');
 
-        $this->assertSame(StatusHasil::Diblokir, $h->hasil);
-        $this->assertStringContainsString('kecamatan', $h->pesan);
+        $this->assertSame(StatusHasil::Lolos, $h->hasil);
     }
 
     public function test_val01_menolak_awalan_dan_panjang_salah(): void
@@ -219,7 +218,7 @@ class ValidasiTest extends TestCase
     {
         $u = $this->pemohon();
         $usulan = $this->lengkapi($u);
-        Pemohon::withoutGlobalScopes()->firstOrFail()->forceFill(['nik' => '3603021501900001'])->save();
+        Pemohon::withoutGlobalScopes()->firstOrFail()->forceFill(['nik' => '3671011501900001'])->save();
 
         $this->actingAs($u)->get('/app/usulan')->assertOk()->assertSee('Pemeriksaan data')->assertSee('VAL-01');
 
@@ -238,7 +237,7 @@ class ValidasiTest extends TestCase
     {
         $u = $this->pemohon();
         $usulan = $this->lengkapi($u);
-        Pemohon::withoutGlobalScopes()->firstOrFail()->forceFill(['nik' => '3603021501900001'])->save();
+        Pemohon::withoutGlobalScopes()->firstOrFail()->forceFill(['nik' => '3671011501900001'])->save();
 
         app(AturParameterAturan::class)->jalankan($this->tahun->id, ProgramInsentif::GuruNgaji, 'VAL-01', TindakanAturan::Tandai);
         $h = app(MesinValidasi::class)->jalankan($usulan, TahapValidasi::Input)->firstWhere('kode_aturan', 'VAL-01');

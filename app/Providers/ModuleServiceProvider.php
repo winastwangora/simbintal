@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Modules\Akun\Console\BersihkanKtpSementara;
 use App\Modules\Akun\Console\BersihkanOtp;
 use App\Modules\Akun\Console\BuatAdmin;
 use App\Modules\Akun\Console\PengingatVerifikasiAkunCommand;
@@ -101,7 +102,7 @@ class ModuleServiceProvider extends ServiceProvider
             Gate::policy($master, MasterDataPolicy::class);
         }
 
-        $this->commands([TerbitkanTerjadwal::class, BuatAdmin::class, BersihkanOtp::class, PengingatVerifikasiAkunCommand::class, ImporWilayahCommand::class, BuatTokenApi::class, CadanganBuat::class, CadanganBersihkan::class, CadanganUji::class, CadanganPulihkan::class, PeriksaKeamanan::class, BersihkanNotifikasi::class, UmumkanPeriodeDibuka::class, TinjauanAksesCommand::class]);
+        $this->commands([TerbitkanTerjadwal::class, BuatAdmin::class, BersihkanOtp::class, BersihkanKtpSementara::class, PengingatVerifikasiAkunCommand::class, ImporWilayahCommand::class, BuatTokenApi::class, CadanganBuat::class, CadanganBersihkan::class, CadanganUji::class, CadanganPulihkan::class, PeriksaKeamanan::class, BersihkanNotifikasi::class, UmumkanPeriodeDibuka::class, TinjauanAksesCommand::class]);
 
         foreach (self::MODULES as $module) {
             $migrations = app_path("Modules/{$module}/Database/migrations");

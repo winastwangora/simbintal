@@ -58,7 +58,7 @@ class MasukDanDaftarWebTest extends TestCase
     private function isian(array $ganti = []): array
     {
         return array_merge([
-            'nik' => '3603011501900001', 'nama' => 'Ahmad Fauzi', 'email' => 'ahmad@contoh.test', 'no_ponsel' => '081234567890',
+            'nik' => '3603011501900001', 'kk' => '3603010202120003', 'nama' => 'Ahmad Fauzi', 'email' => 'ahmad@contoh.test', 'no_ponsel' => '081234567890',
             'desa_kelurahan_id' => $this->desa->id, 'program' => 'guru_ngaji', 'sandi' => 'KataSandi123', 'sandi_confirmation' => 'KataSandi123',
             'setuju' => '1', 'ktp' => $this->ktp(),
         ], $ganti);
@@ -100,6 +100,14 @@ class MasukDanDaftarWebTest extends TestCase
             ->assertSee('Kecamatan Balaraja')->assertSee('Cangkudu (Desa)')->assertSee('Guru Ngaji')->assertSee('Petugas Pemulasaran Jenazah')
             ->assertSee('capture="environment"', false)->assertSee('enctype="multipart/form-data"', false)
             ->assertSee('Mengajar mengaji di desa/kelurahan Anda.')->assertSee('Melayani pemulasaran jenazah di lingkungan Anda.');
+    }
+
+    public function test_halaman_daftar_meminta_nomor_kk_dan_tetap_terisi_saat_galat(): void
+    {
+        $this->get('/daftar')->assertOk()->assertSee('name="kk"', false)->assertSee('Nomor Kartu Keluarga (KK)');
+
+        $this->from('/daftar')->post('/daftar', $this->isian(['nik' => '123']))->assertRedirect('/daftar');
+        $this->get('/daftar')->assertSee('value="3603010202120003"', false);
     }
 
     public function test_halaman_auth_memakai_kartu_dan_tombol_tampil_sandi(): void
@@ -159,6 +167,48 @@ class MasukDanDaftarWebTest extends TestCase
             ->assertDontSee('KataSandi123')             // kata sandi tidak dikembalikan ke form
             ->assertDontSee('value="lemah"', false);
         $this->assertSame(0, User::count());
+    }
+
+    public function test_foto_ktp_tidak_perlu_diunggah_ulang_saat_isian_lain_galat(): void
+    {
+        $this->from('/daftar')->post('/daftar', $this->isian(['nik' => '123']))->assertRedirect('/daftar');
+
+        $sementara = Storage::disk('private')->files('berkas-akun/ktp-sementara');
+        $this->assertCount(1, $sementara);
+        $this->get('/daftar')->assertOk()->assertSee('Foto KTP-el sudah terunggah')->assertDontSee('name="ktp" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" required', false);
+
+        $this->post('/daftar', array_diff_key($this->isian(), ['ktp' => 1]))->assertRedirect('/verifikasi');
+
+        $path = Pemohon::withoutGlobalScopes()->firstOrFail()->ktp_path;
+        $this->assertStringStartsWith('berkas-akun/ktp/', $path);
+        Storage::disk('private')->assertExists($path);
+        $this->assertSame([], Storage::disk('private')->files('berkas-akun/ktp-sementara'));
+        $this->assertNull(session('daftar_ktp'));
+    }
+
+    public function test_mengganti_foto_ktp_menghapus_foto_sementara_sebelumnya(): void
+    {
+        $this->from('/daftar')->post('/daftar', $this->isian(['nik' => '123']));
+        $pertama = Storage::disk('private')->files('berkas-akun/ktp-sementara');
+
+        $this->from('/daftar')->post('/daftar', $this->isian(['nik' => '123', 'ktp' => $this->ktp('lain.jpg')]));
+        $kedua = Storage::disk('private')->files('berkas-akun/ktp-sementara');
+
+        $this->assertCount(1, $kedua);
+        $this->assertNotSame($pertama, $kedua);
+    }
+
+    public function test_foto_ktp_sementara_lebih_dari_sehari_dibersihkan(): void
+    {
+        $disk = Storage::disk('private');
+        $disk->put('berkas-akun/ktp-sementara/lama.jpg', 'x');
+        $disk->put('berkas-akun/ktp-sementara/baru.jpg', 'x');
+        touch($disk->path('berkas-akun/ktp-sementara/lama.jpg'), now()->subHours(25)->getTimestamp());
+
+        $this->artisan('akun:bersihkan-ktp-sementara')->assertSuccessful();
+
+        $disk->assertMissing('berkas-akun/ktp-sementara/lama.jpg');
+        $disk->assertExists('berkas-akun/ktp-sementara/baru.jpg');
     }
 
     public function test_pendaftaran_ganda_tidak_membocorkan_data_mana_yang_sudah_ada(): void

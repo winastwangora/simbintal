@@ -3,6 +3,24 @@
 Semua perubahan penting pada proyek SIMBINTAL dicatat di berkas ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-12
+
+### Ditambahkan
+
+- Menu "Akun pemohon" di panel Admin (hak "kelola akun"): tab jumlah per status, daftar dengan NIK tersamar (cari nama/surel/NIK lengkap, filter program dan kecamatan), detail (KK tersamar, riwayat verifikasi desa, usulan), serta aksi nonaktifkan dengan alasan, aktifkan kembali ke status semula, kirim ulang kode OTP, ubah surel/ponsel (OTP dikirim ke surel baru), kirim tautan atur ulang sandi, dan cabut sesi. Dasbor menampilkan jumlah akun pemohon terdaftar (feedback QA No. 6).
+- Pemohon dapat mengubah data akun, termasuk NIK dan Nomor KK, selama akun belum diverifikasi operator desa/kelurahan (status menunggu verifikasi atau perlu perbaikan); tautan "Ubah data akun" di beranda. NIK baru wajib berawalan 3603 dan belum dipakai akun lain; tanggal lahir dihitung ulang; perubahan tercatat di audit dengan NIK disamarkan. Setelah terverifikasi, data terkunci (feedback QA No. 5).
+- Nomor Kartu Keluarga (KK) wajib diisi saat daftar akun (16 digit, terenkripsi dengan indeks HMAC; KK yang sama boleh dipakai anggota keluarga lain). Akun lama tanpa KK mengisinya di halaman usulan; usulan tidak dapat dikirim tanpa KK. Layar verifikasi petugas menampilkan KK tersamar. VAL-04 kini memeriksa anggota KK yang sama (feedback QA No. 1).
+
+### Diubah
+
+- Header situs publik menampilkan lambang Kabupaten Tangerang di kiri nama instansi; logo Tangerang Gemilang tetap di kanan (feedback QA No. 7).
+
+### Diperbaiki
+
+- Formulir tidak lagi "tereset" setelah galat (feedback QA No. 3): (1) daftar akun menyimpan foto KTP-el sementara sehingga tidak perlu diunggah ulang saat isian lain galat (dibersihkan otomatis setelah 24 jam; kata sandi tetap diketik ulang); (2) draf usulan menyimpan semua isian walau formatnya belum benar dan menampilkan peringatan di bawah isian yang salah (juga setelah halaman dimuat ulang), sebelumnya satu isian salah membuat seluruh draf tidak tersimpan; draf yang belum terkirim dikirim dulu sebelum formulir berkas/pernyataan/kirim. Format tetap ditegakkan saat usulan dikirim.
+- VAL-01 tidak lagi mencocokkan kode kecamatan pada NIK dengan kecamatan pengusul; syaratnya cukup NIK 16 digit berawalan 3603 (Kabupaten Tangerang). Sebelumnya pemohon yang KTP-nya beda kecamatan dengan domisili tidak dapat mengirim usulan (feedback QA No. 2).
+- Halaman parameter aturan validasi kini menampilkan aturan yang berlaku: parameter bawaan dibuat otomatis saat tahun anggaran dibuat atau diaktifkan, dan migrasi melengkapinya untuk tahun anggaran yang sudah ada (setelan Admin tidak ditimpa). Sebelumnya halaman kosong padahal aturan bawaan sudah berjalan (feedback QA No. 4).
+
 ## [1.2.0] - 2026-12-12
 
 ### Ditambahkan

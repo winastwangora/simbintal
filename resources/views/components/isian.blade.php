@@ -1,8 +1,8 @@
-@props(['name', 'label', 'type' => 'text', 'petunjuk' => null, 'wajib' => true, 'nilai' => null])
+@props(['name', 'label', 'type' => 'text', 'petunjuk' => null, 'wajib' => true, 'nilai' => null, 'pesanGalat' => null])
 
 @php
     $id = 'isian-'.str_replace(['.', '[', ']'], '-', $name);
-    $galat = $errors->first($name);
+    $galat = $errors->first($name) ?: $pesanGalat;
     $deskripsi = trim(($petunjuk ? "{$id}-petunjuk " : '').($galat ? "{$id}-galat" : ''));
     $sensitif = in_array($type, ['password'], true);
 @endphp

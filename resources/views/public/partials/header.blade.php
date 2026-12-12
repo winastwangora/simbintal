@@ -7,10 +7,10 @@
 <header class="sticky top-0 z-40 border-b border-brand-100 bg-white shadow-[0_6px_20px_-12px_rgb(79_17_61/0.18)]">
     <div class="pita-logo" aria-hidden="true"></div>
 
-    {{-- Baris identitas: nama instansi di kiri, logo daerah "Tangerang Gemilang" di kanan atas (latar putih). --}}
+    {{-- Baris identitas: lambang dan nama instansi di kiri, logo daerah "Tangerang Gemilang" di kanan atas (latar putih). --}}
     <div class="container-page flex h-16 items-center justify-between gap-2 sm:gap-3 lg:h-[4.5rem]">
-        <a href="{{ route('beranda') }}" class="group flex min-h-11 min-w-0 items-center gap-2.5 rounded-lg sm:gap-3">
-            <span class="h-10 w-1.5 shrink-0 rounded-full bg-gradient-to-b from-brand-500 via-brand-700 to-aksen-500 lg:h-12" aria-hidden="true"></span>
+        <a href="{{ route('beranda') }}" class="group flex min-h-11 min-w-0 items-center gap-2 rounded-lg sm:gap-3">
+            @include('public.partials.logo', ['kelas' => 'h-8 sm:h-10 lg:h-12', 'alt' => ''])
             <span class="flex min-w-0 flex-col leading-tight">
                 <span class="hidden text-[0.7rem] font-semibold tracking-[0.14em] text-brand-700 uppercase lg:block">Pemerintah Kabupaten Tangerang</span>
                 <span class="font-display text-[0.95rem] font-bold whitespace-nowrap text-brand-900 group-hover:text-brand-700 min-[360px]:text-base sm:hidden">Bagian Kesra</span>

@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Modules\Akun\Enums\StatusAkun;
+use App\Modules\Akun\Filament\Resources\AkunPemohonResource;
 use App\Modules\Akun\Models\Pemohon;
 use App\Modules\Konten\Enums\StatusKonten;
 use App\Modules\Konten\Models\Konten;
@@ -40,10 +41,24 @@ class RingkasanSimbintal extends StatsOverviewWidget
                 ->description('Verifikasi desa/kelurahan')
                 ->descriptionIcon(Heroicon::OutlinedIdentification)
                 ->color('warning'),
+            self::akunPemohon(),
             Stat::make('Konten menunggu tinjauan', number_format(Konten::where('status', StatusKonten::MenungguTinjauan->value)->count(), 0, ',', '.'))
                 ->description(number_format(Konten::where('status', StatusKonten::Terbit->value)->count(), 0, ',', '.').' konten terbit')
                 ->descriptionIcon(Heroicon::OutlinedNewspaper)
                 ->color('success'),
         ];
+    }
+
+    /** Menurut dokumen feedback QA No. 6: Admin perlu tahu jumlah akun pemohon. */
+    private static function akunPemohon(): Stat
+    {
+        $jumlah = AkunPemohonResource::jumlahPerStatus();
+        $angka = fn (StatusAkun $s) => number_format((int) ($jumlah[$s->value] ?? 0), 0, ',', '.');
+
+        return Stat::make('Akun pemohon terdaftar', number_format((int) $jumlah->sum(), 0, ',', '.'))
+            ->description($angka(StatusAkun::Terverifikasi).' terverifikasi, '.$angka(StatusAkun::MenungguOtp).' menunggu verifikasi kontak')
+            ->descriptionIcon(Heroicon::OutlinedUsers)
+            ->color('primary')
+            ->url(AkunPemohonResource::canViewAny() ? AkunPemohonResource::getUrl() : null);
     }
 }

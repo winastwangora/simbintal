@@ -7,6 +7,7 @@ use App\Modules\Akun\Actions\BuatAkunPetugas;
 use App\Modules\Akun\Actions\DaftarPemohon;
 use App\Modules\Akun\Enums\StatusAkun;
 use App\Modules\Akun\Models\Pemohon;
+use App\Modules\Akun\Support\BlindIndex;
 use App\Modules\Audit\Models\AuditLog;
 use App\Modules\Usulan\Actions\KirimUsulan;
 use App\Modules\Usulan\Actions\SetujuiPernyataan;
@@ -80,7 +81,7 @@ class UsulanTest extends TestCase
     private function pemohon(string $nik = '3603011501900001', string $surel = 'a@contoh.test', StatusAkun $status = StatusAkun::Terverifikasi, string $program = 'guru_ngaji'): User
     {
         $u = app(DaftarPemohon::class)->jalankan([
-            'nik' => $nik, 'nama' => 'Pemohon', 'email' => $surel, 'desa_kelurahan_id' => $this->desa->id, 'program' => $program,
+            'nik' => $nik, 'kk' => $nik, 'nama' => 'Pemohon', 'email' => $surel, 'desa_kelurahan_id' => $this->desa->id, 'program' => $program,
             'sandi' => 'KataSandi123', 'sandi_confirmation' => 'KataSandi123', 'setuju' => '1',
         ], $this->jpeg());
         $u->forceFill(['status' => $status, 'email_verified_at' => now()])->save();
@@ -229,17 +230,35 @@ class UsulanTest extends TestCase
         $this->actingAs($u)->get('/app/usulan')->assertOk()->assertSee('Pengalaman')->assertSee('Wilayah layanan')->assertDontSee('Jumlah murid');
     }
 
-    public function test_simpan_otomatis_menyimpan_dan_memvalidasi_format(): void
+    public function test_simpan_otomatis_menyimpan_isian_salah_format_dan_memberi_peringatan_per_isian(): void
     {
         $u = $this->pemohon();
         $usulan = app(SiapkanDrafUsulan::class)->jalankan($u);
+        $isian = ['data_program' => ['lama_mengajar_tahun' => 5, 'jumlah_murid' => 'banyak', 'tempat_mengajar' => 'Mushola'], 'kk' => '3603011501900001', 'rekening_bjb' => 'abc', 'npwp' => '123'];
 
-        $this->actingAs($u)->putJson('/app/usulan/draf', ['data_program' => ['jumlah_murid' => 15], 'rekening_bjb' => '', 'npwp' => ''])->assertOk()->assertJsonStructure(['tersimpan_pada']);
-        $this->assertSame(15, (int) $usulan->fresh()->data_program['jumlah_murid']);
+        $r = $this->actingAs($u)->putJson('/app/usulan/draf', $isian)->assertOk()->assertJsonStructure(['tersimpan_pada', 'peringatan']);
+        $this->assertEqualsCanonicalizing(['data_program.jumlah_murid', 'rekening_bjb', 'npwp'], array_keys($r->json('peringatan')));
+        $this->assertSame('Nomor rekening Bank BJB harus 8 sampai 20 digit angka.', $r->json('peringatan.rekening_bjb'));
 
-        $this->putJson('/app/usulan/draf', ['data_program' => ['jumlah_murid' => 'banyak']])->assertStatus(422);
-        $this->putJson('/app/usulan/draf', ['rekening_bjb' => 'abc'])->assertStatus(422);
-        $this->putJson('/app/usulan/draf', ['npwp' => '123'])->assertStatus(422);
+        $this->assertSame('banyak', $usulan->fresh()->data_program['jumlah_murid']);
+        $this->assertSame('Mushola', $usulan->fresh()->data_program['tempat_mengajar']);
+        $this->assertSame('abc', Pemohon::withoutGlobalScopes()->firstOrFail()->rekening_bjb);
+
+        $this->get('/app/usulan')->assertOk()->assertSee('value="banyak"', false)->assertSee('value="abc"', false)
+            ->assertSee('Nomor rekening Bank BJB harus 8 sampai 20 digit angka.');
+
+        $this->putJson('/app/usulan/draf', ['data_program' => ['jumlah_murid' => 20] + $isian['data_program'], 'kk' => '3603011501900001', 'rekening_bjb' => '1234567890', 'npwp' => '123456789012345'])
+            ->assertOk()->assertJsonPath('peringatan', []);
+    }
+
+    public function test_simpan_otomatis_menolak_isian_bukan_teks_atau_terlalu_panjang(): void
+    {
+        $u = $this->pemohon();
+        $usulan = app(SiapkanDrafUsulan::class)->jalankan($u);
+        $this->actingAs($u)->putJson('/app/usulan/draf', ['data_program' => ['jumlah_murid' => 15]])->assertOk();
+
+        $this->putJson('/app/usulan/draf', ['rekening_bjb' => ['x']])->assertStatus(422);
+        $this->putJson('/app/usulan/draf', ['data_program' => ['tempat_mengajar' => str_repeat('a', 1001)]])->assertStatus(422);
         $this->assertSame(15, (int) $usulan->fresh()->data_program['jumlah_murid'], 'isian tidak sah tidak menimpa data');
     }
 
@@ -252,6 +271,39 @@ class UsulanTest extends TestCase
         $mentah = DB::table('pemohon')->first();
         $this->assertStringNotContainsString('1234567890', (string) $mentah->rekening_bjb);
         $this->assertStringNotContainsString('123456789012345', (string) $mentah->npwp);
+    }
+
+    public function test_akun_lama_tanpa_kk_mengisi_kk_di_halaman_usulan_dan_kk_wajib_saat_kirim(): void
+    {
+        $u = $this->pemohon();
+        Pemohon::withoutGlobalScopes()->update(['kk' => null, 'kk_hmac' => null]);
+        $usulan = $this->lengkapi($u);
+
+        $this->actingAs($u)->get('/app/usulan')->assertOk()->assertSee('name="kk"', false)->assertSee('Nomor Kartu Keluarga (KK)');
+
+        try {
+            app(KirimUsulan::class)->jalankan($usulan, $u);
+            $this->fail('Kirim tanpa KK harus ditolak');
+        } catch (DomainException $e) {
+            $this->assertStringContainsString('Nomor KK', $e->getMessage());
+        }
+
+        $this->actingAs($u)->putJson('/app/usulan/draf', ['data_program' => ['lama_mengajar_tahun' => 5, 'jumlah_murid' => 20, 'tempat_mengajar' => 'Mushola Al-Ikhlas'], 'kk' => '3603 0102 0212 0009', 'rekening_bjb' => '1234567890', 'npwp' => '123456789012345'])->assertOk();
+        $p = Pemohon::withoutGlobalScopes()->firstOrFail();
+        $this->assertSame('3603010202120009', $p->kk);
+        $this->assertSame(BlindIndex::kk('3603010202120009'), $p->kk_hmac);
+
+        app(KirimUsulan::class)->jalankan($usulan->fresh(), $u);
+        $this->assertSame(StatusUsulan::Dikirim, $usulan->fresh()->status);
+    }
+
+    public function test_kk_dari_pendaftaran_tampil_di_halaman_usulan_dan_tidak_terhapus_draf_lain(): void
+    {
+        $u = $this->pemohon();
+        $this->actingAs($u)->get('/app/usulan')->assertOk()->assertSee('value="3603011501900001"', false);
+
+        $this->actingAs($u)->putJson('/app/usulan/draf', ['npwp' => '123456789012345'])->assertOk();
+        $this->assertSame('3603011501900001', Pemohon::withoutGlobalScopes()->firstOrFail()->kk);
     }
 
     // --- berkas --------------------------------------------------------------------------------

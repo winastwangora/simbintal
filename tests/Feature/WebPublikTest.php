@@ -25,7 +25,7 @@ class WebPublikTest extends TestCase
             ->assertSee('Insentif Guru Ngaji');
     }
 
-    public function test_logo_gemilang_di_header_dan_lambang_di_footer(): void
+    public function test_lambang_di_kiri_nama_instansi_gemilang_di_kanan_header_dan_lambang_di_footer(): void
     {
         $html = $this->get('/')->assertOk()->getContent();
         [, $setelahHead] = explode('<header', $html, 2);
@@ -34,7 +34,10 @@ class WebPublikTest extends TestCase
 
         $this->assertStringContainsString('images/logo-tangerang-gemilang.png', $kepala);
         $this->assertStringContainsString('alt="Kabupaten Tangerang Gemilang"', $kepala);
-        $this->assertStringNotContainsString('logo-kab-tangerang', $kepala);
+        $lambang = strpos($kepala, 'images/logo-kab-tangerang.png');
+        $this->assertNotFalse($lambang, 'Lambang Kabupaten Tangerang harus ada di header (feedback QA No. 7)');
+        $this->assertLessThan(strpos($kepala, 'Pemerintah Kabupaten Tangerang'), $lambang);
+        $this->assertLessThan(strpos($kepala, 'logo-tangerang-gemilang'), $lambang);
         $this->assertStringContainsString('logo-kab-tangerang', $kaki);
         $this->assertFileExists(public_path('images/logo-tangerang-gemilang.png'));
     }

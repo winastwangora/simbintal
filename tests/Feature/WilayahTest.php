@@ -5,11 +5,13 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Modules\Audit\Actions\CatatAudit;
 use App\Modules\Audit\Models\AuditLog;
+use App\Modules\Validasi\Support\KatalogAturan;
 use App\Modules\Wilayah\Actions\AktifkanTahunAnggaran;
 use App\Modules\Wilayah\Actions\HapusWilayah;
 use App\Modules\Wilayah\Actions\SimpanDesaKelurahan;
 use App\Modules\Wilayah\Actions\SimpanKecamatan;
 use App\Modules\Wilayah\Enums\JenisWilayah;
+use App\Modules\Wilayah\Enums\ProgramInsentif;
 use App\Modules\Wilayah\Filament\Resources\DesaKelurahanResource\Pages\CreateDesaKelurahan;
 use App\Modules\Wilayah\Filament\Resources\KecamatanResource\Pages\CreateKecamatan;
 use App\Modules\Wilayah\Filament\Resources\KecamatanResource\Pages\ListKecamatan;
@@ -244,8 +246,9 @@ class WilayahTest extends TestCase
 
         $this->assertEqualsCanonicalizing(
             ['wilayah.kecamatan.buat', 'wilayah.kecamatan.ubah', 'wilayah.tahun_anggaran.buat', 'wilayah.tahun_anggaran.aktifkan'],
-            AuditLog::pluck('aksi')->all(),
+            AuditLog::where('aksi', '!=', 'pengaturan.parameter_aturan')->pluck('aksi')->all(),
         );
+        $this->assertSame(count(KatalogAturan::kode()) * count(ProgramInsentif::cases()), AuditLog::where('aksi', 'pengaturan.parameter_aturan')->count());
 
         $ubah = AuditLog::where('aksi', 'wilayah.kecamatan.ubah')->firstOrFail();
         $this->assertSame($admin->id, $ubah->user_id);

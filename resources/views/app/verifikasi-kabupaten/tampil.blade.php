@@ -17,6 +17,7 @@
         <div class="panel-isi">
         <dl class="daftar-data">
             <div><dt>NIK</dt><dd>{{ $pemohon->nikTersamar() }}</dd></div>
+            <div><dt>Nomor KK</dt><dd>{{ $pemohon->kkTersamar() ?? 'Belum diisi' }}</dd></div>
             @foreach ($usulan->data_program ?? [] as $k => $v)
                 <div><dt>{{ \App\Modules\Usulan\Support\AturanFormulir::label($k) }}</dt><dd>{{ $v }}</dd></div>
             @endforeach
