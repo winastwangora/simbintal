@@ -18,13 +18,19 @@
         <dl class="daftar-data">
             <div><dt>NIK</dt><dd>{{ $pemohon->nikTersamar() }}</dd></div>
             @foreach ($usulan->data_program ?? [] as $k => $v)
-                <div><dt>{{ str_replace('_', ' ', $k) }}</dt><dd>{{ $v }}</dd></div>
+                <div><dt>{{ \App\Modules\Usulan\Support\AturanFormulir::label($k) }}</dt><dd>{{ $v }}</dd></div>
             @endforeach
         </dl>
         <ul class="grid gap-2 sm:grid-cols-2">@foreach ($usulan->berkas as $b)<li><a href="{{ $urlBerkas[$b->jenis->value] }}" target="_blank" rel="noopener" class="baris-tautan"><x-heroicon-o-paper-clip class="size-5 shrink-0 text-brand-600" aria-hidden="true" />{{ $b->jenis->label() }}</a></li>@endforeach</ul>
         </div>
     </section>
 
+    @if ($penerimaLalu->isNotEmpty())
+        <div role="status" class="flex items-start gap-3 rounded-xl border border-[#c3cdf0] bg-[#eef1fb] p-4 text-aksen-600"><x-heroicon-s-information-circle class="mt-0.5 size-5 shrink-0" aria-hidden="true" /><div>
+            Tercatat sebagai penerima tahun sebelumnya (data impor):
+            @foreach ($penerimaLalu as $pl){{ $pl->program->label() }} {{ $pl->tahun }}@if ($pl->nominal) (Rp{{ number_format($pl->nominal, 0, ',', '.') }})@endif{{ $loop->last ? '.' : ', ' }}@endforeach
+        </div></div>
+    @endif
     <section class="panel" aria-labelledby="judul-validasi">
         <div class="panel-kepala"><h2 id="judul-validasi" class="font-display text-lg font-semibold text-brand-900">Hasil validasi</h2></div>
         <div class="panel-isi">
@@ -85,7 +91,7 @@
             <form method="post" action="{{ route('app.verifikasi-kabupaten.klarifikasi', $usulan->ulid) }}" class="mt-3 space-y-3">
                 @csrf
                 <label class="block"><span class="font-semibold">Catatan klarifikasi</span><textarea name="catatan" rows="3" maxlength="1000" required class="mt-1 block kendali w-full"></textarea></label>
-                <button class="btn-outline" onclick="return confirm('Kirim klarifikasi ke kecamatan?')">Kirim klarifikasi</button>
+                <button class="btn-outline" data-konfirmasi="Kirim klarifikasi ke kecamatan?">Kirim klarifikasi</button>
             </form>
         </div>
     </section>

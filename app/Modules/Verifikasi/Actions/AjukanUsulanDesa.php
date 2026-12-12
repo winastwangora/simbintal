@@ -3,11 +3,13 @@
 namespace App\Modules\Verifikasi\Actions;
 
 use App\Models\User;
+use App\Modules\Notifikasi\Support\Pemberitahuan;
 use App\Modules\Usulan\Actions\UbahStatusUsulan;
 use App\Modules\Usulan\Enums\StatusUsulan;
 use App\Modules\Verifikasi\Models\SuratPengantar;
 use App\Modules\Verifikasi\Support\DaftarTerpilih;
 use App\Modules\Wilayah\Enums\ProgramInsentif;
+use App\Modules\Wilayah\Models\DesaKelurahan;
 use App\Modules\Wilayah\Models\TahunAnggaran;
 use DomainException;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +24,7 @@ class AjukanUsulanDesa
         DaftarTerpilih::otorisasi($user, $desaId);
         DaftarTerpilih::pastikanJadwalBuka($tahun->id, $program);
 
-        return DB::transaction(function () use ($user, $tahun, $program, $desaId) {
+        $n = DB::transaction(function () use ($user, $tahun, $program, $desaId) {
             $surat = SuratPengantar::where('desa_kelurahan_id', $desaId)->where('tahun_anggaran_id', $tahun->id)->where('program', $program->value)->lockForUpdate()->first();
 
             if ($surat === null || $surat->path_ttd === null) {
@@ -41,7 +43,7 @@ class AjukanUsulanDesa
             $n = 0;
 
             foreach (DaftarTerpilih::terpilih($desaId, $tahun->id, $program)->where('status', StatusUsulan::Dikirim->value)->orderBy('id')->get() as $u) {
-                $ubah->jalankan($u, StatusUsulan::DiajukanDesa, $user);
+                $ubah->jalankan($u, StatusUsulan::DiajukanDesa, $user, null, true);
                 $n++;
             }
 
@@ -53,5 +55,15 @@ class AjukanUsulanDesa
 
             return $n;
         });
+
+        $desa = DesaKelurahan::findOrFail($desaId);
+        Pemberitahuan::kirim(
+            Pemberitahuan::kecamatan(['kasi_kecamatan'], $desa->kecamatan_id),
+            'Usulan desa diajukan',
+            "{$n} usulan {$program->label()} dari Desa/Kelurahan {$desa->nama} diajukan ke kecamatan.",
+            '/app/verifikasi-kecamatan',
+        );
+
+        return $n;
     }
 }

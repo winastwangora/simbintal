@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Akun\Actions\BuatAkunPetugas;
 use App\Modules\Akun\Actions\DaftarPemohon;
 use App\Modules\Akun\Enums\StatusAkun;
+use App\Modules\Akun\Models\Pemohon;
 use App\Modules\Audit\Models\AuditLog;
 use App\Modules\Nominatif\Actions\BukaKunciNominatif;
 use App\Modules\Nominatif\Actions\KunciDaftarNominatif;
@@ -19,6 +20,7 @@ use App\Modules\Usulan\Actions\UnggahBerkasUsulan;
 use App\Modules\Usulan\Enums\JenisBerkas;
 use App\Modules\Usulan\Enums\JenisPernyataan;
 use App\Modules\Usulan\Enums\StatusUsulan;
+use App\Modules\Usulan\Models\PenerimaTahunLalu;
 use App\Modules\Usulan\Models\Usulan;
 use App\Modules\Validasi\Jobs\ValidasiMassal;
 use App\Modules\Validasi\Models\HasilValidasi;
@@ -38,6 +40,7 @@ use App\Modules\Wilayah\Models\DesaKelurahan;
 use App\Modules\Wilayah\Models\Jadwal;
 use App\Modules\Wilayah\Models\Kecamatan;
 use App\Modules\Wilayah\Models\Kuota;
+use App\Modules\Wilayah\Models\NominalInsentif;
 use App\Modules\Wilayah\Models\TahunAnggaran;
 use Database\Seeders\PermissionSeeder;
 use DomainException;
@@ -88,6 +91,7 @@ class ValidasiKabupatenTest extends TestCase
             $this->jadwal($t, true);
         }
         Kuota::unguarded(fn () => Kuota::create(['desa_kelurahan_id' => $this->desa->id, 'tahun_anggaran_id' => $this->tahun->id, 'program' => 'guru_ngaji', 'jumlah' => 5, 'terpilih' => 0]));
+        NominalInsentif::create(['tahun_anggaran_id' => $this->tahun->id, 'program' => 'guru_ngaji', 'nominal' => 300000]);
         $this->kasi = $this->petugas('kasi_kecamatan', 'kasi@contoh.test', $this->kec->id);
         $this->camat = $this->petugas('camat', 'camat@contoh.test', $this->kec->id);
         $this->muiKec = $this->petugas('mui_kecamatan', 'muikec@contoh.test', $this->kec->id);
@@ -149,7 +153,7 @@ class ValidasiKabupatenTest extends TestCase
         foreach ([JenisBerkas::PasFoto, JenisBerkas::SuratKeterangan, JenisBerkas::BukuTabungan, JenisBerkas::Npwp] as $j) {
             app(UnggahBerkasUsulan::class)->jalankan($usulan, $u, $j, $this->jpeg());
         }
-        foreach (JenisPernyataan::cases() as $p) {
+        foreach (JenisPernyataan::untuk($usulan->program) as $p) {
             app(SetujuiPernyataan::class)->jalankan($usulan, $u, $p, '127.0.0.1');
         }
         $usulan = app(KirimUsulan::class)->jalankan($usulan->fresh(), $u);
@@ -537,13 +541,48 @@ class ValidasiKabupatenTest extends TestCase
 
         $this->actingAs($this->admin)->get('/app/verifikasi-kabupaten')->assertOk()->assertSee('Pemohon 01')->assertSee('Validasi usulan terpilih');
         $this->actingAs($this->admin)->get("/app/verifikasi-kabupaten/{$a->ulid}")->assertOk()
-            ->assertDontSee('3603011501900001')->assertSee('360301******0001')->assertSee('Keputusan validasi Kesra');
+            ->assertDontSee('3603011501900001')->assertSee('360301******0001')->assertSee('Keputusan validasi Kesra')
+            ->assertSee('Lama mengajar (tahun)')->assertDontSee('lama mengajar tahun');
         $this->actingAs($this->admin)->post('/app/verifikasi-kabupaten/massal', ['ulid' => [$a->ulid, $b->ulid]])->assertSessionHas('status');
         $this->assertSame(2, Usulan::withoutGlobalScopes()->where('status', 'divalidasi_kesra')->count());
 
         $this->actingAs($this->mui)->get('/app/verifikasi-kabupaten')->assertOk()->assertSee('Pemohon 01');
         $this->actingAs($this->mui)->post("/app/verifikasi-kabupaten/{$a->ulid}/mui", ['keputusan' => 'disetujui'])->assertSessionHas('status');
         $this->assertSame(StatusUsulan::DisetujuiMuiKabupaten, $a->fresh()->status);
+    }
+
+    public function test_temuan_duplikasi_tampil_dan_dapat_digugurkan_dengan_alasan(): void
+    {
+        $a = $this->usulan('3603011501900001', 'a@contoh.test');
+        $b = $this->usulan('3603011501900002', 'b@contoh.test');
+        $this->tutupRekap();
+        Pemohon::withoutGlobalScopes()->whereIn('id', [$a->pemohon_id, $b->pemohon_id])->update(['kk_hmac' => str_repeat('a', 64)]);
+        $this->massal();
+
+        $this->actingAs($this->admin)->get('/app/verifikasi-kabupaten/temuan/guru_ngaji')->assertOk()
+            ->assertSee('KK sama')->assertSee('Balaraja / Cangkudu')->assertSee('Gugurkan')->assertDontSee('3603011501900001');
+        $this->actingAs($this->mui)->get('/app/verifikasi-kabupaten/temuan/guru_ngaji')->assertOk()->assertSee('Hanya Tim Verifikator Kesra');
+
+        $this->actingAs($this->admin)->post("/app/verifikasi-kabupaten/{$a->ulid}/gugurkan", ['alasan' => 'abc'])->assertSessionHas('galat');
+        $this->assertSame(StatusUsulan::DirekomendasikanKecamatan, $a->fresh()->status);
+        $this->actingAs($this->mui)->post("/app/verifikasi-kabupaten/{$a->ulid}/gugurkan", ['alasan' => 'Suami dan istri dalam satu KK'])->assertForbidden();
+
+        $this->actingAs($this->admin)->post("/app/verifikasi-kabupaten/{$a->ulid}/gugurkan", ['alasan' => 'Suami dan istri dalam satu KK'])->assertSessionHas('status');
+        $this->assertSame(StatusUsulan::Ditolak, $a->fresh()->status);
+        $this->assertTrue(AuditLog::where('aksi', 'usulan.gugurkan')->exists());
+
+        $this->massal();
+        $this->actingAs($this->admin)->get('/app/verifikasi-kabupaten/temuan/guru_ngaji')->assertOk()->assertSee('Tidak ada temuan terbuka');
+    }
+
+    public function test_detail_menandai_penerima_tahun_lalu_dari_data_impor(): void
+    {
+        $a = $this->usulan('3603011501900001', 'a@contoh.test');
+        $this->tutupRekap();
+        PenerimaTahunLalu::create(['tahun' => 2026, 'program' => 'guru_ngaji', 'nik_hmac' => Pemohon::withoutGlobalScopes()->findOrFail($a->pemohon_id)->nik_hmac, 'nama' => 'Pemohon 01', 'desa_kelurahan_id' => $this->desa->id, 'nominal' => 3600000]);
+
+        $this->actingAs($this->admin)->get("/app/verifikasi-kabupaten/{$a->ulid}")->assertOk()
+            ->assertSee('Tercatat sebagai penerima tahun sebelumnya')->assertSee('Guru Ngaji 2026 (Rp3.600.000)');
     }
 
     public function test_massal_mengabaikan_usulan_yang_gagal_tanpa_menggagalkan_lainnya(): void

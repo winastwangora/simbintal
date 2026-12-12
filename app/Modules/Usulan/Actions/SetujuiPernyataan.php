@@ -22,6 +22,10 @@ class SetujuiPernyataan
             throw new DomainException('Usulan yang sudah dikirim tidak dapat diubah.');
         }
 
+        if (! $jenis->berlakuUntuk($usulan->program)) {
+            throw new DomainException('"'.$jenis->judul().'" tidak berlaku untuk program '.$usulan->program->label().'.');
+        }
+
         return Pernyataan::firstOrCreate(
             ['usulan_id' => $usulan->id, 'jenis' => $jenis->value, 'versi_teks' => JenisPernyataan::VERSI],
             ['disetujui_pada' => now(), 'ip' => $ip],

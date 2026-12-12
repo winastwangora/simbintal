@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -54,7 +55,8 @@ class WebPublikTest extends TestCase
     public function test_tombol_pendaftaran_mengikuti_flag(): void
     {
         config(['simbintal.pendaftaran_aktif' => false]);
-        $this->get('/')->assertSee('Pendaftaran segera dibuka')->assertDontSee('Daftar SIMBINTAL');
+        $this->get('/')->assertSee('Pendaftaran segera dibuka')->assertDontSee('Daftar SIMBINTAL')
+            ->assertSee('href="'.url('/masuk').'"', false);
 
         config(['simbintal.pendaftaran_aktif' => true]);
         $this->get('/')->assertSee('Daftar SIMBINTAL');
@@ -66,6 +68,43 @@ class WebPublikTest extends TestCase
             ->assertHeader('X-Frame-Options', 'DENY')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    }
+
+    public function test_csp_publik_dan_app_hanya_mengizinkan_skrip_sendiri_dan_hash_no_js(): void
+    {
+        $hash = "'sha256-".base64_encode(hash('sha256', SecurityHeaders::SKRIP_NO_JS, true))."'";
+        $r = $this->get('/')->assertOk()->assertSee('<script>'.SecurityHeaders::SKRIP_NO_JS.'</script>', false);
+        $csp = (string) $r->headers->get('Content-Security-Policy');
+
+        $this->assertStringContainsString("script-src 'self' {$hash};", $csp);
+        $this->assertStringContainsString("frame-ancestors 'none'", $csp);
+        $this->assertStringContainsString("object-src 'none'", $csp);
+        $this->assertStringNotContainsString('unsafe-eval', $csp);
+        $this->assertDoesNotMatchRegularExpression('/script-src[^;]*unsafe-inline/', $csp);
+
+        $this->assertNotNull($this->get('/cek-status')->headers->get('Content-Security-Policy'));
+        $this->assertNull($this->get('/admin/login')->headers->get('Content-Security-Policy'), 'panel Filament memakai skrip inline');
+        $this->assertStringContainsString("frame-ancestors 'self'", SecurityHeaders::csp(true));
+    }
+
+    public function test_tampilan_tanpa_skrip_inline_atau_atribut_onclick(): void
+    {
+        $pelanggaran = [];
+
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(resource_path('views'))) as $f) {
+            if (! str_ends_with($f->getFilename(), '.blade.php') || str_contains($f->getPathname(), '/filament/') || str_contains($f->getPathname(), '/pdf/')) {
+                continue;
+            }
+
+            $isi = (string) file_get_contents($f->getPathname());
+            $isi = str_replace(['<script>{!! \\App\\Http\\Middleware\\SecurityHeaders::SKRIP_NO_JS !!}</script>', '<script type="application/json"'], '', $isi);
+
+            if (preg_match('/\son[a-z]+\s*=|<script(?![^>]*\ssrc=)[^>]*>/i', $isi) === 1) {
+                $pelanggaran[] = str_replace(resource_path('views').'/', '', $f->getPathname());
+            }
+        }
+
+        $this->assertSame([], $pelanggaran);
     }
 
     public function test_hsts_terkirim_lewat_proxy_tepercaya_berprotokol_https(): void

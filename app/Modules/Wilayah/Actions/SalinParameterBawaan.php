@@ -20,7 +20,7 @@ class SalinParameterBawaan
                 continue;
             }
 
-            app(AturParameterAturan::class)->jalankan($tahunId, $program, $kode, KatalogAturan::tindakanBawaan($kode, $program));
+            app(AturParameterAturan::class)->jalankan($tahunId, $program, $kode, KatalogAturan::tindakanBawaan($kode, $program), KatalogAturan::nilaiBawaan($kode));
             $baru++;
         }
 

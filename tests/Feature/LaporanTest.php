@@ -134,7 +134,7 @@ class LaporanTest extends TestCase
         foreach ([JenisBerkas::PasFoto, JenisBerkas::SuratKeterangan, JenisBerkas::BukuTabungan, JenisBerkas::Npwp] as $j) {
             app(UnggahBerkasUsulan::class)->jalankan($usulan, $u, $j, $this->jpeg());
         }
-        foreach (JenisPernyataan::cases() as $p) {
+        foreach (JenisPernyataan::untuk($usulan->program) as $p) {
             app(SetujuiPernyataan::class)->jalankan($usulan, $u, $p, '127.0.0.1');
         }
         $usulan = app(KirimUsulan::class)->jalankan($usulan->fresh(), $u);
@@ -206,6 +206,22 @@ class LaporanTest extends TestCase
 
         $this->actingAs($this->admin)->get('/app/laporan?program=pemulasaran_jenazah')->assertSee('Total usulan: 0');
         $this->actingAs($this->admin)->get('/app/laporan?program=guru_ngaji')->assertSee('Total usulan: 1');
+    }
+
+    public function test_laporan_dan_dasbor_dapat_membuka_tahun_anggaran_lama(): void
+    {
+        $this->usulan('3603011501900001', 'a@contoh.test');
+        $lama = $this->tahun;
+        $lama->update(['aktif' => false]);
+        TahunAnggaran::create(['tahun' => 2028, 'aktif' => true]);
+
+        $this->actingAs($this->admin)->get('/app/laporan')->assertOk()->assertSee('Total usulan: 0');
+        $this->actingAs($this->admin)->get("/app/laporan?tahun_anggaran={$lama->id}")->assertOk()
+            ->assertSee('Total usulan: 1')->assertSee('Tahun anggaran '.$lama->tahun);
+        $this->actingAs($this->pimpinan())->get("/app/dasbor?tahun_anggaran={$lama->id}")->assertOk()->assertSee('Balaraja');
+
+        $this->actingAs($this->admin)->post('/app/laporan/ekspor', ['format' => 'csv', 'tahun_anggaran' => $lama->id])->assertRedirect();
+        $this->assertSame($lama->id, EksporLaporan::latest('id')->firstOrFail()->tahun_anggaran_id);
     }
 
     public function test_dasbor_hanya_untuk_pimpinan(): void

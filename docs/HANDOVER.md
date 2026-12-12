@@ -11,10 +11,10 @@ SIMBINTAL: sistem pengajuan insentif Guru Ngaji dan Petugas Pemulasaran Jenazah,
 | E0–E13 (fondasi s.d. keamanan/cadangan) | Selesai di kode, teruji otomatis |
 | Revamp UI (tema magenta Pemkab, Poppins, logo Tangerang Gemilang) | Selesai: publik, /app, auth, panel admin |
 | CI GitHub Actions (`test`, `qa-web`, `docker`) | Hijau pada commit terakhir |
-| Uji | 696 tes Pest lulus; Larastan level 6 tanpa ignore; Pint; `qa:app` dan `qa:web` lolos |
+| Uji | 728 tes Pest lulus; Larastan level 6 tanpa ignore; Pint; `qa:app` dan `qa:web` lolos |
 | Sisa Tahap 1 (S6) | UAT, manual pengguna, laporan pengujian, BAST, serta celah di bagian 8 |
 
-Rencana sprint dan keputusan PPK/PPTK: [RENCANA-PENGEMBANGAN.md](RENCANA-PENGEMBANGAN.md). Operasional (cadangan, hardening, k6, API, QA): [OPERASIONAL.md](OPERASIONAL.md).
+Rencana sprint dan keputusan PPK/PPTK: [RENCANA-PENGEMBANGAN.md](RENCANA-PENGEMBANGAN.md). Operasional (cadangan, hardening, surel dan Horizon, k6, API, QA): [OPERASIONAL.md](OPERASIONAL.md).
 
 Dokumen rancangan (sumber kebenaran desain):
 
@@ -65,7 +65,13 @@ Data demo:
 - Status usulan: enum `StatusUsulan` dengan `bolehMenjadi()`; transisi sah dan tidak sah diuji dataset Pest.
   - Pengajuan ulang setelah revisi kembali ke verifikator jenjang sebelumnya (`StatusUsulan::tujuanSetelahRevisi()`).
   - Klarifikasi kabupaten mengembalikan usulan ke Diajukan Desa tanpa membuka rekap; kecamatan memutusnya selama masa klarifikasi (`KonteksKecamatan::pastikanBisaDiputuskan()`).
-- Aturan validasi tanpa baris parameter memakai tindakan bawaan `KatalogAturan`; baris parameter dari Admin (termasuk nonaktif) didahulukan.
+- Aturan validasi tanpa baris parameter memakai tindakan dan nilai bawaan `KatalogAturan`; baris parameter dari Admin (termasuk nonaktif) didahulukan.
+  - VAL-06 syarat Guru Ngaji (nilai `lama_mengajar_min`, `murid_min`; bawaan 1 tahun dan 10 murid, blokir) dan VAL-09 kelengkapan lima berkas mengikuti Rancangan UI/UX v1.2.
+  - VAL-07 (bukan Ketua RT/RW, khusus Pemulasaran) dan VAL-08 (tidak menerima bantuan sejenis) memeriksa pernyataan `JenisPernyataan::untuk($program)`; hasilnya perlu diperiksa verifikator.
+- Desa dapat mengembalikan usulan Dikirim ke pemohon (BPMN 03.2, `KembalikanUsulanDesa`); revisi desa yang tidak diajukan ulang ditutup bersama pemilihan desa.
+- Notifikasi lonceng lewat `Pemberitahuan` (Notifikasi/Support). Aksi massal memanggil `UbahStatusUsulan` dengan `$massal = true` dan mengirim satu ringkasan.
+- Pengaturan (jadwal, kuota, nominal, parameter) untuk tahun anggaran sebelum tahun aktif terkunci (`TahunAnggaran::pastikanBisaDiatur`). Batas akhir jadwal antartahap harus berurutan (`TahapJadwal::sebelumnya`).
+- Content-Security-Policy dipasang `SecurityHeaders` untuk situs publik dan /app (tanpa skrip inline; konfirmasi lewat atribut `data-konfirmasi`). /admin, Horizon, dan dokumentasi API dikecualikan.
 - Tampilan:
   - Publik: `resources/views/public` (layout, partials header/footer/logo).
   - Aplikasi: `resources/views/app` (layout + komponen `x-app.*`).
@@ -107,6 +113,7 @@ Data demo:
 | `APP_KEY` | Mengenkripsi data; berubah = data terenkripsi tak terbaca |
 | `BLIND_INDEX_KEY` | Indeks pencarian NIK/KK; berubah = pencarian tidak cocok (belum ada prosedur rotasi) |
 | `BACKUP_KEY` | Membuka cadangan; hilang = cadangan tak bisa dipulihkan |
+| `MAIL_*` | SMTP untuk OTP pendaftaran, aktivasi, atur ulang sandi, dan notifikasi; `log` = surel tidak terkirim. Butuh Horizon berjalan (lihat OPERASIONAL.md) |
 | `TRUSTED_PROXIES` | IP/CIDR proxy TLS di depan nginx; tanpa ini HSTS tidak terkirim dan URL memakai `http://` (lihat OPERASIONAL.md) |
 
 `php artisan keamanan:periksa` wajib lolos di staging/production.
@@ -124,15 +131,17 @@ Belum diverifikasi di lingkungan nyata:
 Belum dibangun / keputusan terbuka:
 
 - OTP SMS/WhatsApp (kini surel saja; menunggu keputusan O-12).
-- Content-Security-Policy.
 - Prosedur rotasi `BLIND_INDEX_KEY`.
 - Cadangan ke penyimpanan jarak jauh.
 - `npm run qa:app` belum masuk CI.
 - Mode gelap panel admin dimatikan; CSS tema admin sekitar 722 kB (76 kB setelah gzip nginx; sebagian besar bawaan Filament).
-- Revisi dari Kasi PMD masih kembali ke Kasi, belum ke desa seperti BPMN 04.2: desa belum bisa mengembalikan atau menolak usulan, dan surat pengantar serta kuota desa sudah terkunci. Perlu desain bersama.
-- Nonaktifkan akun petugas tanpa isian alasan (rancangan: `nonaktifkan(alasan)`).
-- Notifikasi perubahan status massal (mis. buka kunci nominatif) dikirim per usulan, belum diringkas.
-- Lampiran SK bisa bernilai Rp0 bila nominal belum diisi; `BuatDrafSk` dan kunci nominatif belum memeriksa nominal.
+- Revisi dari Kasi PMD masih kembali ke Kasi, belum ke desa seperti BPMN 04.2, karena surat pengantar dan kuota desa sudah terkunci saat usulan diajukan. Perlu desain bersama. Desa sudah dapat mengembalikan usulan ke pemohon sebelum diajukan (BPMN 03.2); desa belum dapat menolak usulan (BPMN tidak memintanya).
+- Perlu konfirmasi Kesra:
+  - Teks dua pernyataan baru (bukan Ketua RT/RW, tidak menerima bantuan sejenis).
+  - Templat impor penerima tahun lalu (`tahun, program, nik, nama, kode_desa, nominal`) dibuat sendiri karena templat baku BPMN 01.3 tidak ada di repo; cocokkan dengan contoh data Kesra.
+- Validasi kabupaten massal tetap ada: PRD US-10.1 membolehkan, Rancangan UI hal. 27 melarang. Perlu keputusan PPTK.
+- Usulan yang sudah dikirim sebelum dua pernyataan baru berlaku akan ditandai VAL-07/VAL-08 saat validasi massal (tidak memblokir).
+- Impor wilayah tetap sekali coba (`ImporWilayahJob::$tries = 1`); job antrean berat lain mencoba ulang 3 kali.
 - Ikon situs 180 px (sumber logo kecil); butuh logo resolusi tinggi/SVG untuk ikon PWA 512 px.
 
 Dokumen S6: manual pengguna per peran, laporan pengujian, Berita Acara UAT, paket serah terima, BAST.

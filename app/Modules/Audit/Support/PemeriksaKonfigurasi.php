@@ -27,6 +27,7 @@ class PemeriksaKonfigurasi
         $cek('session.lifetime', (int) config('session.lifetime') <= 60, 'SESSION_LIFETIME maksimal 60 menit.');
         $cek('session.driver', in_array(config('session.driver'), ['database', 'redis'], true), 'SESSION_DRIVER harus database atau redis.');
         $cek('queue', config('queue.default') !== 'sync', 'QUEUE_CONNECTION tidak boleh sync.');
+        $cek('mail', ! in_array(config('mail.default'), ['log', 'array'], true), 'MAIL_MAILER tidak boleh log atau array (surel OTP dan notifikasi tidak terkirim).');
         $cek('db', config('database.default') === 'mysql', 'DB_CONNECTION harus mysql.');
         $cek('blind_index_key', $blind !== null, 'BLIND_INDEX_KEY harus base64 dari 32 byte.');
         $cek('blind_index_terpisah', $blind !== null && $blind !== $backup && ! str_contains($appKey, base64_encode($blind)), 'BLIND_INDEX_KEY harus berbeda dari APP_KEY dan BACKUP_KEY.');

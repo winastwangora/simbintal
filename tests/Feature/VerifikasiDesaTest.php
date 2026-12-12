@@ -7,6 +7,7 @@ use App\Modules\Akun\Actions\BuatAkunPetugas;
 use App\Modules\Akun\Actions\DaftarPemohon;
 use App\Modules\Akun\Enums\StatusAkun;
 use App\Modules\Audit\Models\AuditLog;
+use App\Modules\Usulan\Actions\AjukanUlangRevisi;
 use App\Modules\Usulan\Actions\KirimUsulan;
 use App\Modules\Usulan\Actions\SetujuiPernyataan;
 use App\Modules\Usulan\Actions\SiapkanDrafUsulan;
@@ -19,6 +20,7 @@ use App\Modules\Validasi\Models\HasilValidasi;
 use App\Modules\Verifikasi\Actions\AjukanUsulanDesa;
 use App\Modules\Verifikasi\Actions\BatalPilihUsulanDesa;
 use App\Modules\Verifikasi\Actions\BuatSuratPengantar;
+use App\Modules\Verifikasi\Actions\KembalikanUsulanDesa;
 use App\Modules\Verifikasi\Actions\PilihUsulanDesa;
 use App\Modules\Verifikasi\Actions\TutupPemilihanDesa;
 use App\Modules\Verifikasi\Actions\UnggahSuratPengantar;
@@ -118,7 +120,7 @@ class VerifikasiDesaTest extends TestCase
         foreach ([JenisBerkas::PasFoto, JenisBerkas::SuratKeterangan, JenisBerkas::BukuTabungan, JenisBerkas::Npwp] as $j) {
             app(UnggahBerkasUsulan::class)->jalankan($usulan, $u, $j, $this->jpeg());
         }
-        foreach (JenisPernyataan::cases() as $p) {
+        foreach (JenisPernyataan::untuk($usulan->program) as $p) {
             app(SetujuiPernyataan::class)->jalankan($usulan, $u, $p, '127.0.0.1');
         }
 
@@ -411,6 +413,59 @@ class VerifikasiDesaTest extends TestCase
         $this->assertSame(2, Usulan::withoutGlobalScopes()->where('status', 'dikirim')->count(), 'terpilih tetap dikirim');
     }
 
+    public function test_desa_mengembalikan_usulan_ke_pemohon_dengan_catatan_dan_melepas_kuota(): void
+    {
+        [$a] = $this->tiga();
+        app(PilihUsulanDesa::class)->jalankan($a, $this->op);
+        $this->assertSame(1, $this->kuotaRow()->terpilih);
+
+        $this->actingAs($this->op)->get("/app/verifikasi-desa/{$a->ulid}")->assertOk()->assertSee('Kembalikan ke pemohon');
+        $this->actingAs($this->op)->post("/app/verifikasi-desa/{$a->ulid}/kembalikan", ['catatan' => 'abc'])->assertSessionHas('galat');
+        $this->actingAs($this->op)->post("/app/verifikasi-desa/{$a->ulid}/kembalikan", ['catatan' => 'Foto KTP-el buram, unggah ulang.'])->assertSessionHas('status');
+
+        $a->refresh();
+        $this->assertSame(StatusUsulan::PerluRevisi, $a->status);
+        $this->assertFalse($a->terpilih_desa);
+        $this->assertSame(0, $this->kuotaRow()->terpilih);
+        $this->assertSame('Foto KTP-el buram, unggah ulang.', $a->riwayat()->latest('id')->value('catatan'));
+
+        app(AjukanUlangRevisi::class)->jalankan($a, $a->pengguna);
+        $this->assertSame(StatusUsulan::Dikirim, $a->fresh()->status, 'kembali ke antrean desa');
+    }
+
+    public function test_desa_tidak_dapat_mengembalikan_setelah_diajukan_atau_di_luar_jadwal_atau_desa_lain(): void
+    {
+        $lain = $this->usulanDikirim('3603011501900009', 'z@contoh.test', $this->desaLain);
+        try {
+            app(KembalikanUsulanDesa::class)->jalankan($lain, $this->op, 'Data tidak sesuai');
+            $this->fail('desa lain');
+        } catch (AuthorizationException) {
+            $this->assertSame(StatusUsulan::Dikirim, $lain->fresh()->status);
+        }
+
+        [$a] = $this->tiga();
+        $this->jadwal('verifikasi_desa', false);
+
+        try {
+            app(KembalikanUsulanDesa::class)->jalankan($a, $this->op, 'Data tidak sesuai');
+            $this->fail('di luar jadwal');
+        } catch (DomainException) {
+            $this->assertSame(StatusUsulan::Dikirim, $a->fresh()->status);
+        }
+    }
+
+    public function test_revisi_desa_yang_tidak_diajukan_ulang_ditutup_bersama_pemilihan(): void
+    {
+        [$a] = $this->tiga();
+        app(KembalikanUsulanDesa::class)->jalankan($a, $this->op, 'Lengkapi surat keterangan');
+
+        $this->jadwal('verifikasi_desa', false);
+        $this->artisan('usulan:tutup-pemilihan-desa')->assertSuccessful();
+
+        $this->assertSame(StatusUsulan::TidakDiajukan, $a->fresh()->status);
+        $this->assertNull($a->fresh()->kembali_ke_jenjang);
+    }
+
     // --- antarmuka web -----------------------------------------------------------------------------
 
     public function test_daftar_hanya_memuat_usulan_desa_sendiri_dan_menampilkan_kuota(): void
@@ -439,7 +494,8 @@ class VerifikasiDesaTest extends TestCase
         [$a] = $this->tiga();
         $lain = $this->usulanDikirim('3603011501900009', 'z@contoh.test', $this->desaLain);
 
-        $this->actingAs($this->op)->get("/app/verifikasi-desa/{$a->ulid}")->assertOk()->assertSee('3603011501900001');
+        $this->actingAs($this->op)->get("/app/verifikasi-desa/{$a->ulid}")->assertOk()->assertSee('3603011501900001')
+            ->assertSee('Tempat mengajar')->assertDontSee('tempat mengajar');
         $audit = AuditLog::where('aksi', 'usulan.lihat_nik')->firstOrFail();
         $this->assertStringNotContainsString('3603011501900001', json_encode($audit->getAttributes()));
 

@@ -16,9 +16,7 @@ class AturParameterAturan
     /** @param  array<string, mixed>|null  $nilai */
     public function jalankan(int $tahunId, ProgramInsentif $program, string $kode, TindakanAturan $tindakan, ?array $nilai = null): ParameterAturan
     {
-        if (! TahunAnggaran::whereKey($tahunId)->exists()) {
-            throw new DomainException('Tahun anggaran tidak ditemukan.');
-        }
+        TahunAnggaran::pastikanBisaDiatur($tahunId);
 
         if (! KatalogAturan::ada($kode)) {
             throw new DomainException("Kode aturan {$kode} tidak dikenal.");

@@ -10,10 +10,12 @@ use App\Modules\Konten\Enums\StatusKonten;
 use App\Modules\Konten\Filament\Resources\KontenResource\Pages\CreateKonten;
 use App\Modules\Konten\Filament\Resources\KontenResource\Pages\ListKonten;
 use App\Modules\Konten\Models\Konten;
+use App\Modules\Notifikasi\Notifications\TindakanMenunggu;
 use Database\Seeders\PermissionSeeder;
 use Filament\Actions\Testing\TestAction;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
@@ -131,6 +133,20 @@ class CmsAdminTest extends TestCase
 
         $this->assertFalse($penulis->can('terbitkan', $k), 'penulis tidak boleh menerbitkan sendiri');
         $this->assertTrue($penerbit->can('terbitkan', $k));
+    }
+
+    public function test_penerbit_lain_diberi_tahu_saat_konten_diajukan(): void
+    {
+        Notification::fake();
+        $penulis = $this->pengguna('admin_kesra');
+        $penerbit = $this->pengguna('admin_kesra');
+        $k = $this->draf($penulis);
+        $this->actingAs($penulis);
+
+        app(UbahStatusKonten::class)->ajukanTinjauan($k);
+
+        Notification::assertSentTo($penerbit, TindakanMenunggu::class, fn (TindakanMenunggu $n) => $n->judul === 'Konten menunggu tinjauan' && $n->tautan === "/admin/konten/{$k->id}/edit");
+        Notification::assertNotSentTo($penulis, TindakanMenunggu::class);
     }
 
     public function test_satu_tingkat_boleh_langsung_terbit(): void

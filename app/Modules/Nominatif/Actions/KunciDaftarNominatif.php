@@ -13,13 +13,14 @@ use App\Modules\Validasi\Models\HasilValidasi;
 use App\Modules\Verifikasi\Support\KonteksKabupaten;
 use App\Modules\Wilayah\Enums\ProgramInsentif;
 use App\Modules\Wilayah\Models\Kuota;
+use App\Modules\Wilayah\Models\NominalInsentif;
 use App\Modules\Wilayah\Models\TahunAnggaran;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
 /**
  * US-10.3, VKB-04, G2: kunci daftar nominatif hanya bila validasi massal terakhir lebih baru daripada perubahan usulan
- * terakhir, tidak ada aturan blokir yang gagal, dan kuota desa/kelurahan tidak terlampaui. Simpanan pemohon pada usulan
+ * terakhir, nominal insentif sudah ditetapkan, tidak ada aturan blokir yang gagal, dan kuota desa/kelurahan tidak terlampaui. Simpanan pemohon pada usulan
  * Draf atau Perlu Revisi tidak dihitung; usulan itu baru memengaruhi hasil validasi setelah dikirim atau diajukan ulang.
  */
 class KunciDaftarNominatif
@@ -42,6 +43,8 @@ class KunciDaftarNominatif
             if ($usulan->isEmpty()) {
                 throw new DomainException('Belum ada usulan yang disetujui MUI Kabupaten.');
             }
+
+            NominalInsentif::wajib($tahun->id, $program);
 
             $terakhir = Usulan::withoutGlobalScopes()->where('tahun_anggaran_id', $tahun->id)->where('program', $program->value)
                 ->whereNotIn('status', [StatusUsulan::Draf->value, StatusUsulan::PerluRevisi->value])
@@ -66,7 +69,7 @@ class KunciDaftarNominatif
             $ubah = app(UbahStatusUsulan::class);
 
             foreach ($usulan as $u) {
-                $ubah->jalankan($u, StatusUsulan::Nominatif, $user, 'Daftar nominatif dikunci.');
+                $ubah->jalankan($u, StatusUsulan::Nominatif, $user, 'Daftar nominatif dikunci.', true);
             }
 
             $daftar->forceFill(['terkunci' => true, 'dikunci_oleh' => $user->id, 'dikunci_pada' => now()])->save();

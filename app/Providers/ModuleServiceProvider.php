@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Akun\Console\BersihkanOtp;
 use App\Modules\Akun\Console\BuatAdmin;
 use App\Modules\Akun\Console\PengingatVerifikasiAkunCommand;
+use App\Modules\Akun\Console\TinjauanAksesCommand;
 use App\Modules\Akun\Contracts\OtpChannel;
 use App\Modules\Akun\Listeners\CatatLoginTerakhir;
 use App\Modules\Akun\Listeners\CatatVersiSesi;
@@ -38,7 +39,9 @@ use App\Modules\Notifikasi\Console\BersihkanNotifikasi;
 use App\Modules\Notifikasi\Listeners\PemberitahuanPetugas;
 use App\Modules\Usulan\Events\StatusUsulanBerubah;
 use App\Modules\Usulan\Listeners\CatatStatusUsulan;
+use App\Modules\Usulan\Models\ImporPenerima;
 use App\Modules\Wilayah\Console\ImporWilayahCommand;
+use App\Modules\Wilayah\Console\UmumkanPeriodeDibuka;
 use App\Modules\Wilayah\Models\DesaKelurahan;
 use App\Modules\Wilayah\Models\ImporWilayah;
 use App\Modules\Wilayah\Models\Jadwal;
@@ -94,11 +97,11 @@ class ModuleServiceProvider extends ServiceProvider
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(Pemohon::class, PemohonPolicy::class);
         Gate::policy(ParameterAturan::class, ParameterAturanPolicy::class);
-        foreach ([Kecamatan::class, DesaKelurahan::class, TahunAnggaran::class, Kuota::class, NominalInsentif::class, Jadwal::class, ImporWilayah::class] as $master) {
+        foreach ([Kecamatan::class, DesaKelurahan::class, TahunAnggaran::class, Kuota::class, NominalInsentif::class, Jadwal::class, ImporWilayah::class, ImporPenerima::class] as $master) {
             Gate::policy($master, MasterDataPolicy::class);
         }
 
-        $this->commands([TerbitkanTerjadwal::class, BuatAdmin::class, BersihkanOtp::class, PengingatVerifikasiAkunCommand::class, ImporWilayahCommand::class, BuatTokenApi::class, CadanganBuat::class, CadanganBersihkan::class, CadanganUji::class, CadanganPulihkan::class, PeriksaKeamanan::class, BersihkanNotifikasi::class]);
+        $this->commands([TerbitkanTerjadwal::class, BuatAdmin::class, BersihkanOtp::class, PengingatVerifikasiAkunCommand::class, ImporWilayahCommand::class, BuatTokenApi::class, CadanganBuat::class, CadanganBersihkan::class, CadanganUji::class, CadanganPulihkan::class, PeriksaKeamanan::class, BersihkanNotifikasi::class, UmumkanPeriodeDibuka::class, TinjauanAksesCommand::class]);
 
         foreach (self::MODULES as $module) {
             $migrations = app_path("Modules/{$module}/Database/migrations");

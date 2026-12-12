@@ -42,6 +42,6 @@ class NotifikasiController
     /** Hanya jalur internal /app/...; mencegah pengalihan terbuka. */
     private function aman(string $tautan): bool
     {
-        return preg_match('#^/app(/[A-Za-z0-9_\-/]*)?$#', $tautan) === 1;
+        return preg_match('#^/(app|admin)(/[A-Za-z0-9_\-/]*)?$#', $tautan) === 1;
     }
 }

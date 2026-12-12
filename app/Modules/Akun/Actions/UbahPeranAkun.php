@@ -5,6 +5,7 @@ namespace App\Modules\Akun\Actions;
 use App\Models\User;
 use App\Modules\Akun\Support\PeranPetugas;
 use App\Modules\Audit\Actions\CatatAudit;
+use App\Modules\Notifikasi\Support\Pemberitahuan;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 
@@ -23,7 +24,7 @@ class UbahPeranAkun
 
         [$tipe, $wilayah] = app(BuatAkunPetugas::class)->cakupan($peranBaru, $wilayahId);
 
-        return DB::transaction(function () use ($user, $peranBaru, $tipe, $wilayah, $pelaku) {
+        $hasil = DB::transaction(function () use ($user, $peranBaru, $tipe, $wilayah, $pelaku) {
             $lama = $user->getRoleNames()->all();
 
             if (in_array('admin_kesra', $lama, true) && $peranBaru !== 'admin_kesra'
@@ -51,5 +52,9 @@ class UbahPeranAkun
 
             return $user;
         });
+
+        Pemberitahuan::kirim([$hasil], 'Peran Anda diubah', 'Peran Anda sekarang '.PeranPetugas::label($peranBaru).'. Sesi lama ditutup; menu mengikuti peran baru.', '/app');
+
+        return $hasil;
     }
 }

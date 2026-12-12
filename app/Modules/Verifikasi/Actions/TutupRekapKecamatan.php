@@ -4,9 +4,13 @@ namespace App\Modules\Verifikasi\Actions;
 
 use App\Models\User;
 use App\Modules\Audit\Actions\CatatAudit;
+use App\Modules\Notifikasi\Support\Pemberitahuan;
+use App\Modules\Usulan\Enums\StatusUsulan;
+use App\Modules\Usulan\Models\Usulan;
 use App\Modules\Verifikasi\Models\RekapKecamatan;
 use App\Modules\Verifikasi\Support\KonteksKecamatan;
 use App\Modules\Wilayah\Enums\ProgramInsentif;
+use App\Modules\Wilayah\Models\Kecamatan;
 use App\Modules\Wilayah\Models\TahunAnggaran;
 use DomainException;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +23,7 @@ class TutupRekapKecamatan
         $kecId = (int) $user->wilayah_id;
         KonteksKecamatan::otorisasi($user, $kecId, 'kasi_kecamatan', 'kelola-rekap-kecamatan');
 
-        return DB::transaction(function () use ($user, $tahun, $program, $kecId) {
+        $rekap = DB::transaction(function () use ($user, $tahun, $program, $kecId) {
             $rekap = RekapKecamatan::where('kecamatan_id', $kecId)->where('tahun_anggaran_id', $tahun->id)->where('program', $program->value)->lockForUpdate()->first();
 
             if ($rekap === null || $rekap->beritaAcara?->path_ttd === null) {
@@ -43,5 +47,16 @@ class TutupRekapKecamatan
 
             return $rekap;
         });
+
+        $siap = Usulan::withoutGlobalScopes()->where('kecamatan_id', $kecId)->where('tahun_anggaran_id', $tahun->id)->where('program', $program->value)
+            ->where('status', StatusUsulan::DirekomendasikanKecamatan->value)->count();
+        Pemberitahuan::kirim(
+            Pemberitahuan::petugas(['admin_kesra']),
+            'Rekap kecamatan ditutup',
+            'Rekap Kecamatan '.Kecamatan::whereKey($kecId)->value('nama')." ({$program->label()}) ditutup: {$siap} usulan siap divalidasi.",
+            '/app/verifikasi-kabupaten',
+        );
+
+        return $rekap;
     }
 }

@@ -5,6 +5,7 @@ namespace App\Modules\Verifikasi\Http\Controllers;
 use App\Models\User;
 use App\Modules\Audit\Actions\CatatAudit;
 use App\Modules\Usulan\Enums\StatusUsulan;
+use App\Modules\Usulan\Models\PenerimaTahunLalu;
 use App\Modules\Usulan\Models\Usulan;
 use App\Modules\Validasi\Models\HasilValidasi;
 use App\Modules\Verifikasi\Actions\BeriRekomendasiKecamatan;
@@ -68,6 +69,7 @@ class VerifikasiKecamatanController
         return view('app.verifikasi-kecamatan.tampil', [
             'usulan' => $usulan, 'pemohon' => $usulan->pemohon, 'peran' => $peran, 'keputusan' => $keputusan,
             'validasi' => HasilValidasi::where('usulan_id', $usulan->id)->orderBy('kode_aturan')->get(),
+            'penerimaLalu' => PenerimaTahunLalu::where('nik_hmac', $usulan->pemohon->nik_hmac)->orderByDesc('tahun')->get(),
             'urlBerkas' => $usulan->berkas->mapWithKeys(fn ($b) => [$b->jenis->value => ['url' => URL::temporarySignedRoute('berkas.usulan', now()->addMinutes(5), ['berkas' => $b->ulid]), 'pdf' => $b->mime === 'application/pdf']]),
             'urlKtp' => $usulan->pemohon->ktp_path ? URL::temporarySignedRoute('berkas.ktp', now()->addMinutes(5), ['pemohon' => $usulan->pemohon->ulid]) : null,
             'bisaKasi' => $peran === 'kasi_kecamatan' && $buka && $usulan->status === StatusUsulan::DiajukanDesa,

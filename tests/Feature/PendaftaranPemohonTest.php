@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Modules\Akun\Actions\BuatAkunPetugas;
 use App\Modules\Akun\Actions\DaftarPemohon;
 use App\Modules\Akun\Actions\KelolaOtp;
 use App\Modules\Akun\Actions\SimpanBerkasKtp;
@@ -12,6 +13,7 @@ use App\Modules\Akun\Models\Pemohon;
 use App\Modules\Akun\Notifications\KodeOtp;
 use App\Modules\Akun\Support\BlindIndex;
 use App\Modules\Audit\Models\AuditLog;
+use App\Modules\Notifikasi\Notifications\TindakanMenunggu;
 use App\Modules\Wilayah\Models\DesaKelurahan;
 use App\Modules\Wilayah\Models\Kecamatan;
 use Database\Seeders\PermissionSeeder;
@@ -314,6 +316,19 @@ class PendaftaranPemohonTest extends TestCase
         $this->assertNotNull($u->fresh()->email_verified_at);
         $this->assertSame(0, Otp::count());
         $this->assertTrue($u->fresh()->status->bolehMasuk(), 'boleh masuk menyiapkan draf (AUTH-11)');
+    }
+
+    public function test_operator_desa_diberi_tahu_setelah_otp_terverifikasi(): void
+    {
+        $operator = app(BuatAkunPetugas::class)->jalankan(['nama' => 'Operator', 'email' => 'op@contoh.test', 'peran' => 'operator_desa', 'wilayah_id' => $this->desa->id]);
+        $operator->forceFill(['status' => StatusAkun::Aktif])->save();
+        $u = $this->daftar();
+        $kelola = app(KelolaOtp::class);
+        $kelola->kirim($u);
+
+        $kelola->verifikasi($u, $this->kodeTerkirim($u));
+
+        Notification::assertSentTo($operator, TindakanMenunggu::class, fn (TindakanMenunggu $n) => $n->judul === 'Akun pemohon menunggu verifikasi' && $n->tautan === '/app/verifikasi-akun');
     }
 
     public function test_kode_salah_menambah_percobaan_dan_terkunci_setelah_5(): void

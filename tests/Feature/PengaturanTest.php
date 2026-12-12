@@ -398,9 +398,64 @@ class PengaturanTest extends TestCase
     public function test_jadwal_tahun_anggaran_lain_tidak_berlaku(): void
     {
         $lama = TahunAnggaran::create(['tahun' => 2025]);
-        app(AturJadwal::class)->jalankan($lama->id, ProgramInsentif::GuruNgaji, TahapJadwal::Pendaftaran, Carbon::parse('2026-12-01'), Carbon::parse('2026-12-31'));
+        Jadwal::create(['tahun_anggaran_id' => $lama->id, 'program' => 'guru_ngaji', 'tahap' => 'pendaftaran', 'mulai' => Carbon::parse('2026-12-01'), 'selesai' => Carbon::parse('2026-12-31')]);
 
         $this->assertFalse(app(PeriksaJadwal::class)->terbuka(ProgramInsentif::GuruNgaji, TahapJadwal::Pendaftaran, Carbon::parse('2026-12-15')));
+    }
+
+    public function test_batas_akhir_jadwal_harus_berurutan_antartahap(): void
+    {
+        $this->jadwal('2026-12-01 08:00', '2026-12-20 17:00');
+
+        foreach ([
+            fn () => $this->jadwal('2026-12-01 08:00', '2026-12-15 17:00', TahapJadwal::VerifikasiDesa),
+            fn () => $this->jadwal('2026-12-01 08:00', '2026-12-19 17:00', TahapJadwal::Klarifikasi),
+        ] as $atur) {
+            try {
+                $atur();
+                $this->fail('batas akhir sebelum pendaftaran harus ditolak');
+            } catch (DomainException $e) {
+                $this->assertStringContainsString('tidak boleh sebelum batas akhir Pendaftaran', $e->getMessage());
+            }
+        }
+
+        $this->jadwal('2026-12-21 08:00', '2026-12-31 17:00', TahapJadwal::VerifikasiDesa);
+        $this->jadwal('2027-01-01 08:00', '2027-01-15 17:00', TahapJadwal::VerifikasiKecamatan);
+
+        try {
+            $this->jadwal('2026-12-01 08:00', '2027-01-05 17:00');
+            $this->fail('pendaftaran tidak boleh berakhir setelah batas desa');
+        } catch (DomainException $e) {
+            $this->assertStringContainsString('tidak boleh setelah batas akhir Verifikasi desa', $e->getMessage());
+        }
+
+        $this->expectExceptionMessage('tidak boleh sebelum batas akhir Verifikasi kecamatan');
+        $this->jadwal('2027-01-02 08:00', '2027-01-10 17:00', TahapJadwal::ValidasiKabupaten);
+    }
+
+    public function test_pengaturan_tahun_anggaran_yang_sudah_lewat_tidak_dapat_diubah(): void
+    {
+        $lama = TahunAnggaran::create(['tahun' => 2025]);
+        $desa = DesaKelurahan::firstOrFail();
+
+        foreach ([
+            fn () => app(AturJadwal::class)->jalankan($lama->id, ProgramInsentif::GuruNgaji, TahapJadwal::Pendaftaran, Carbon::parse('2025-01-01'), Carbon::parse('2025-01-31')),
+            fn () => app(AturKuota::class)->jalankan($desa->id, $lama->id, ProgramInsentif::GuruNgaji, 12),
+            fn () => app(AturNominal::class)->jalankan($lama->id, ProgramInsentif::GuruNgaji, 300000),
+            fn () => app(AturParameterAturan::class)->jalankan($lama->id, ProgramInsentif::GuruNgaji, 'VAL-01', TindakanAturan::Tandai),
+            fn () => app(IsiKuotaBawaan::class)->jalankan($lama->id, ProgramInsentif::GuruNgaji),
+        ] as $i => $atur) {
+            try {
+                $atur();
+                $this->fail("aksi {$i} harus ditolak");
+            } catch (DomainException $e) {
+                $this->assertStringContainsString('sudah lewat', $e->getMessage());
+            }
+        }
+
+        $berikut = TahunAnggaran::create(['tahun' => 2027]);
+        app(AturNominal::class)->jalankan($berikut->id, ProgramInsentif::GuruNgaji, 300000);
+        $this->assertSame(1, NominalInsentif::where('tahun_anggaran_id', $berikut->id)->count());
     }
 
     public function test_sedang_berlangsung_memakai_waktu_sekarang(): void

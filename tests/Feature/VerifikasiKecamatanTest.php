@@ -117,7 +117,7 @@ class VerifikasiKecamatanTest extends TestCase
         foreach ([JenisBerkas::PasFoto, JenisBerkas::SuratKeterangan, JenisBerkas::BukuTabungan, JenisBerkas::Npwp] as $j) {
             app(UnggahBerkasUsulan::class)->jalankan($usulan, $u, $j, $this->jpeg());
         }
-        foreach (JenisPernyataan::cases() as $p) {
+        foreach (JenisPernyataan::untuk($usulan->program) as $p) {
             app(SetujuiPernyataan::class)->jalankan($usulan, $u, $p, '127.0.0.1');
         }
         $usulan = app(KirimUsulan::class)->jalankan($usulan->fresh(), $u);
@@ -408,7 +408,8 @@ class VerifikasiKecamatanTest extends TestCase
         $this->actingAs($this->kasi)->get('/app/verifikasi-kecamatan')->assertOk()->assertSee('Pemohon 01');
         $this->actingAs($lain)->get('/app/verifikasi-kecamatan')->assertOk()->assertDontSee('Pemohon 01');
         $this->actingAs($this->kasi)->get("/app/verifikasi-kecamatan/{$a->ulid}")->assertOk()
-            ->assertDontSee('3603011501900001')->assertSee('360301******0001')->assertSee('Keputusan verifikasi administrasi');
+            ->assertDontSee('3603011501900001')->assertSee('360301******0001')->assertSee('Keputusan verifikasi administrasi')
+            ->assertSee('Jumlah murid')->assertDontSee('jumlah murid');
         $this->actingAs($lain)->get("/app/verifikasi-kecamatan/{$a->ulid}")->assertNotFound();
     }
 
@@ -426,10 +427,12 @@ class VerifikasiKecamatanTest extends TestCase
     public function test_pemohon_dan_operator_desa_tidak_mengakses_verifikasi_kecamatan(): void
     {
         $a = $this->usulan();
-        $this->actingAs(User::findOrFail($a->user_id))->get('/app/verifikasi-kecamatan')->assertForbidden();
+        $this->actingAs(User::findOrFail($a->user_id))->get('/app/verifikasi-kecamatan')->assertForbidden()
+            ->assertSee('Cara meminta akses')->assertSee('operator desa/kelurahan');
         $op = app(BuatAkunPetugas::class)->jalankan(['nama' => 'Op', 'email' => 'op@contoh.test', 'peran' => 'operator_desa', 'wilayah_id' => $this->desa->id]);
         $op->forceFill(['status' => StatusAkun::Aktif])->save();
-        $this->actingAs($op)->get('/app/verifikasi-kecamatan')->assertForbidden();
+        $this->actingAs($op)->get('/app/verifikasi-kecamatan')->assertForbidden()
+            ->assertSee('Pengelola Akun')->assertSee('Operator Desa/Kelurahan');
         $this->actingAs($this->camat)->get('/app/verifikasi-kecamatan/rekap/guru_ngaji')->assertForbidden();
     }
 

@@ -14,6 +14,7 @@ use App\Modules\Akun\Enums\StatusAkun;
 use App\Modules\Akun\Notifications\UndanganAktivasi;
 use App\Modules\Akun\Support\PeranPetugas;
 use App\Modules\Audit\Models\AuditLog;
+use App\Modules\Notifikasi\Notifications\TindakanMenunggu;
 use App\Modules\Wilayah\Models\DesaKelurahan;
 use App\Modules\Wilayah\Models\Kecamatan;
 use Database\Seeders\PermissionSeeder;
@@ -23,6 +24,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Schedule;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -267,7 +269,7 @@ class AkunTest extends TestCase
             ['id' => 's2', 'user_id' => $admin->id, 'payload' => '', 'last_activity' => time()],
         ]);
 
-        app(NonaktifkanAkun::class)->jalankan($u, $admin);
+        app(NonaktifkanAkun::class)->jalankan($u, $admin, 'Pindah tugas ke dinas lain');
 
         $u->refresh();
         $this->assertSame(StatusAkun::Nonaktif, $u->status);
@@ -320,13 +322,53 @@ class AkunTest extends TestCase
         app(NonaktifkanAkun::class)->jalankan($admin);
     }
 
+    public function test_nonaktifkan_oleh_petugas_wajib_alasan_dan_alasan_diaudit(): void
+    {
+        $admin = $this->admin();
+        $u = $this->petugas();
+        $u->forceFill(['status' => StatusAkun::Aktif])->save();
+
+        foreach ([null, '  ', 'abc'] as $alasan) {
+            try {
+                app(NonaktifkanAkun::class)->jalankan($u, $admin, $alasan);
+                $this->fail('alasan wajib');
+            } catch (DomainException $e) {
+                $this->assertStringContainsString('Alasan', $e->getMessage());
+                $this->assertSame(StatusAkun::Aktif, $u->fresh()->status);
+            }
+        }
+
+        app(NonaktifkanAkun::class)->jalankan($u, $admin, 'Pensiun per 1 Desember');
+
+        $this->assertSame('Pensiun per 1 Desember', AuditLog::where('aksi', 'akun.nonaktifkan')->firstOrFail()->data_sesudah['alasan']);
+    }
+
+    public function test_tinjauan_akses_berkala_memberi_tahu_pengelola_akun_dan_diaudit(): void
+    {
+        $admin = $this->admin();
+        $lama = $this->petugas();
+        $lama->forceFill(['status' => StatusAkun::Aktif, 'last_login_at' => now()->subDays(120)])->save();
+        $baru = $this->petugas(email: 'baru@contoh.test');
+        $baru->forceFill(['status' => StatusAkun::Aktif, 'last_login_at' => now()->subDay()])->save();
+        Notification::fake();
+
+        $this->artisan('akun:tinjauan-akses')->assertSuccessful();
+
+        $audit = AuditLog::where('aksi', 'akun.tinjauan_akses')->firstOrFail();
+        $this->assertSame(1, $audit->data_sesudah['tidak_dipakai']);
+        $this->assertSame(1, $audit->data_sesudah['hak_tambahan']);
+        Notification::assertSentTo($admin, TindakanMenunggu::class, fn (TindakanMenunggu $n) => $n->judul === 'Tinjauan akses berkala' && str_contains($n->isi, 'lebih dari 90 hari: 1'));
+        Notification::assertNotSentTo($lama, TindakanMenunggu::class);
+        $this->assertTrue(collect(Schedule::events())->contains(fn ($e) => str_contains((string) $e->command, 'akun:tinjauan-akses')));
+    }
+
     public function test_aktifkan_kembali_akun_nonaktif(): void
     {
         $admin = $this->admin();
         $u = $this->petugas();
         $u->forceFill(['status' => StatusAkun::Aktif, 'email_verified_at' => now()])->save();
 
-        app(NonaktifkanAkun::class)->jalankan($u, $admin);
+        app(NonaktifkanAkun::class)->jalankan($u, $admin, 'Cuti panjang');
         app(NonaktifkanAkun::class)->aktifkanKembali($u->fresh(), $admin);
 
         $this->assertSame(StatusAkun::Aktif, $u->fresh()->status);
@@ -350,6 +392,7 @@ class AkunTest extends TestCase
         app(UbahPeranAkun::class)->jalankan($u, 'pimpinan', null, $admin);
         $this->assertNull($u->fresh()->wilayah_type);
         $this->assertNull($u->fresh()->wilayah_id);
+        Notification::assertSentTo($u, TindakanMenunggu::class, fn (TindakanMenunggu $n) => $n->judul === 'Peran Anda diubah' && str_contains($n->isi, 'Pimpinan'));
     }
 
     public function test_ubah_peran_menolak_diri_sendiri_pemohon_dan_admin_terakhir(): void
@@ -393,7 +436,9 @@ class AkunTest extends TestCase
         $admin = $this->admin();
         $lain = $this->admin('lain@c.test');
 
+        Notification::fake();
         app(UbahHakAkses::class)->jalankan($admin, $lain, ['edit-konten', 'lihat-audit']);
+        Notification::assertSentTo($lain, TindakanMenunggu::class, fn (TindakanMenunggu $n) => $n->judul === 'Hak akses Anda diperbarui');
 
         $this->assertEqualsCanonicalizing(['edit-konten', 'lihat-audit'], $lain->fresh()->getDirectPermissions()->pluck('name')->all());
         $log = AuditLog::where('aksi', 'akun.ubah_hak')->firstOrFail();

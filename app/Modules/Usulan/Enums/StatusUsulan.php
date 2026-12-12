@@ -71,7 +71,7 @@ enum StatusUsulan: string
     public function tujuanSah(): array
     {
         return match ($this) {
-            self::Draf => [self::Dikirim],
+            self::Draf => [self::Dikirim, self::TidakDiajukan],
             self::Dikirim => [self::DiajukanDesa, self::TidakDiajukan, self::PerluRevisi, self::Ditolak],
             self::DiajukanDesa => [self::DiverifikasiKecamatan, self::PerluRevisi, self::Ditolak],
             self::DiverifikasiKecamatan => [self::DirekomendasikanKecamatan, self::PerluRevisi, self::Ditolak],
@@ -81,7 +81,7 @@ enum StatusUsulan: string
             self::DisetujuiMuiKabupaten => [self::Nominatif, self::DiajukanDesa, self::PerluRevisi, self::Ditolak],
             self::Nominatif => [self::SkDitetapkan, self::DisetujuiMuiKabupaten],
             // Kembali ke verifikator jenjang sebelumnya (kembali_ke_jenjang menentukan yang mana).
-            self::PerluRevisi => [self::Dikirim, self::DiajukanDesa, self::DiverifikasiKecamatan, self::DirekomendasikanKecamatan, self::DivalidasiKesra],
+            self::PerluRevisi => [self::TidakDiajukan, self::Dikirim, self::DiajukanDesa, self::DiverifikasiKecamatan, self::DirekomendasikanKecamatan, self::DivalidasiKesra],
             self::TidakDiajukan, self::SkDitetapkan, self::Ditolak => [],
         };
     }

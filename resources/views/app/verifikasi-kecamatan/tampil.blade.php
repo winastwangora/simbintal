@@ -17,7 +17,7 @@
         <dl class="daftar-data">
             <div><dt>NIK</dt><dd>{{ $pemohon->nikTersamar() }}</dd></div>
             @foreach ($usulan->data_program ?? [] as $k => $v)
-                <div><dt>{{ str_replace('_', ' ', $k) }}</dt><dd>{{ $v }}</dd></div>
+                <div><dt>{{ \App\Modules\Usulan\Support\AturanFormulir::label($k) }}</dt><dd>{{ $v }}</dd></div>
             @endforeach
         </dl>
         </div>
@@ -44,18 +44,15 @@
             <img id="pratinjau-gambar" alt="" class="mt-3 max-h-[70vh] w-full object-contain">
             <form method="dialog" class="mt-3"><button class="btn-outline">Tutup</button></form>
         </dialog>
-        <script>
-            document.querySelectorAll('[data-pratinjau]').forEach((t) => t.addEventListener('click', () => {
-                const d = document.getElementById('pratinjau');
-                document.getElementById('pratinjau-judul').textContent = t.dataset.judul;
-                document.getElementById('pratinjau-gambar').src = t.dataset.pratinjau;
-                document.getElementById('pratinjau-gambar').alt = t.dataset.judul;
-                d.showModal();
-            }));
-        </script>
         </div>
     </section>
 
+    @if ($penerimaLalu->isNotEmpty())
+        <div role="status" class="flex items-start gap-3 rounded-xl border border-[#c3cdf0] bg-[#eef1fb] p-4 text-aksen-600"><x-heroicon-s-information-circle class="mt-0.5 size-5 shrink-0" aria-hidden="true" /><div>
+            Tercatat sebagai penerima tahun sebelumnya (data impor):
+            @foreach ($penerimaLalu as $pl){{ $pl->program->label() }} {{ $pl->tahun }}@if ($pl->nominal) (Rp{{ number_format($pl->nominal, 0, ',', '.') }})@endif{{ $loop->last ? '.' : ', ' }}@endforeach
+        </div></div>
+    @endif
     <section class="panel" aria-labelledby="judul-validasi">
         <div class="panel-kepala"><h2 id="judul-validasi" class="font-display text-lg font-semibold text-brand-900">Hasil validasi</h2></div>
         <div class="panel-isi">

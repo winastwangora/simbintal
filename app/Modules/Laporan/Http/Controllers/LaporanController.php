@@ -12,6 +12,7 @@ use App\Modules\Wilayah\Models\TahunAnggaran;
 use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -29,12 +30,12 @@ class LaporanController
             throw new AuthorizationException('Anda tidak berwenang.');
         }
 
-        $tahun = TahunAnggaran::aktif();
+        $tahun = $this->tahun($request);
         $program = ProgramInsentif::tryFrom((string) $request->query('program'));
         $ekspor = $user->hasRole('admin_kesra') && $user->can('ekspor-data');
 
         return view('app.laporan.index', [
-            'tahun' => $tahun, 'program' => $program, 'ekspor' => $ekspor,
+            'tahun' => $tahun, 'daftarTahun' => $this->daftarTahun(), 'program' => $program, 'ekspor' => $ekspor,
             'rekap' => $tahun ? app(RekapLaporan::class)->untuk($tahun->id, $program) : null,
             'riwayat' => $ekspor ? EksporLaporan::where('user_id', $user->getKey())->latest('id')->limit(10)->get()->map(fn (EksporLaporan $e) => [
                 'model' => $e, 'url' => $e->status === 'selesai' ? URL::temporarySignedRoute('berkas.ekspor', now()->addMinutes(5), ['ekspor' => $e->id]) : null,
@@ -50,15 +51,15 @@ class LaporanController
             throw new AuthorizationException('Anda tidak berwenang.');
         }
 
-        $tahun = TahunAnggaran::aktif();
+        $tahun = $this->tahun($request);
 
-        return view('app.laporan.dasbor', ['tahun' => $tahun, 'rekap' => $tahun ? app(RekapLaporan::class)->untuk($tahun->id, null) : null]);
+        return view('app.laporan.dasbor', ['tahun' => $tahun, 'daftarTahun' => $this->daftarTahun(), 'rekap' => $tahun ? app(RekapLaporan::class)->untuk($tahun->id, null) : null]);
     }
 
     public function ekspor(Request $request): RedirectResponse
     {
-        $data = $request->validate(['format' => ['required', 'in:xlsx,csv'], 'program' => ['nullable', 'in:'.implode(',', array_column(ProgramInsentif::cases(), 'value'))]]);
-        $tahun = TahunAnggaran::aktif() ?? abort(404);
+        $data = $request->validate(['format' => ['required', 'in:xlsx,csv'], 'program' => ['nullable', 'in:'.implode(',', array_column(ProgramInsentif::cases(), 'value'))], 'tahun_anggaran' => ['nullable', 'integer']]);
+        $tahun = $this->tahun($request) ?? abort(404);
 
         try {
             $e = app(MintaEksporLaporan::class)->jalankan($this->pengguna($request), $tahun, PenulisEkspor::programDari($data['program'] ?? null), $data['format']);
@@ -78,6 +79,20 @@ class LaporanController
             'Content-Type' => $ekspor->format === 'csv' ? 'text/csv; charset=UTF-8' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff',
         ]);
+    }
+
+    /** Tahun anggaran yang dipilih (?tahun_anggaran=id) agar data tahun lalu tetap dapat dibuka; bawaan tahun aktif. */
+    private function tahun(Request $request): ?TahunAnggaran
+    {
+        $id = $request->integer('tahun_anggaran');
+
+        return ($id > 0 ? TahunAnggaran::find($id) : null) ?? TahunAnggaran::aktif();
+    }
+
+    /** @return Collection<int, TahunAnggaran> */
+    private function daftarTahun(): Collection
+    {
+        return TahunAnggaran::orderByDesc('tahun')->get(['id', 'tahun', 'aktif']);
     }
 
     private function pengguna(Request $request): User

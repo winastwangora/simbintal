@@ -3,6 +3,7 @@
 namespace App\Modules\Wilayah\Models;
 
 use App\Modules\Wilayah\Enums\ProgramInsentif;
+use DomainException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -21,6 +22,18 @@ class NominalInsentif extends Model
     protected function casts(): array
     {
         return ['program' => ProgramInsentif::class, 'nominal' => 'integer'];
+    }
+
+    /** Nominal rupiah yang sudah ditetapkan; galat bila belum ada, agar SK tidak terbit dengan Rp0. */
+    public static function wajib(int $tahunId, ProgramInsentif $program): int
+    {
+        $nominal = (int) static::where('tahun_anggaran_id', $tahunId)->where('program', $program->value)->value('nominal');
+
+        if ($nominal <= 0) {
+            throw new DomainException('Nominal insentif '.$program->label().' tahun anggaran ini belum ditetapkan. Atur di Pengaturan, Nominal insentif.');
+        }
+
+        return $nominal;
     }
 
     /** @return BelongsTo<TahunAnggaran, $this> */

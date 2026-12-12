@@ -69,7 +69,7 @@ class KirimUsulan
 
             $disetujui = $kunci->pernyataan()->where('versi_teks', JenisPernyataan::VERSI)->pluck('jenis')->map(fn ($j) => $j->value)->all();
 
-            foreach (JenisPernyataan::cases() as $p) {
+            foreach (JenisPernyataan::untuk($kunci->program) as $p) {
                 if (! in_array($p->value, $disetujui, true)) {
                     throw new DomainException('Setujui "'.$p->judul().'" terlebih dahulu.');
                 }
@@ -87,7 +87,7 @@ class KirimUsulan
                 throw new DomainException(self::GALAT_NIK_GANDA);
             }
 
-            $kunci->forceFill(['dikirim_pada' => now()])->save();
+            $kunci->forceFill(['dikirim_pada' => now(), 'nomor' => $kunci->nomor ?? Usulan::nomorUntuk($kunci)])->save();
 
             return app(UbahStatusUsulan::class)->jalankan($kunci, StatusUsulan::Dikirim, $user);
         });

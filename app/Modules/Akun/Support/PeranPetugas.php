@@ -26,6 +26,22 @@ final class PeranPetugas
     /** Hak akses tambahan R6 yang dapat diberikan langsung (PRD 4). */
     public const HAK_TAMBAHAN = ['kelola-akun', 'edit-konten', 'terbitkan-konten', 'lihat-audit'];
 
+    /** @var array<string, string> */
+    public const LABEL = [
+        'operator_desa' => 'Operator Desa/Kelurahan',
+        'kasi_kecamatan' => 'Kasi PMD Kecamatan',
+        'camat' => 'Camat',
+        'mui_kecamatan' => 'Ketua MUI Kecamatan',
+        'admin_kesra' => 'Admin Kesra / Tim Verifikator',
+        'mui_kabupaten' => 'MUI Kabupaten',
+        'pimpinan' => 'Pimpinan',
+    ];
+
+    public static function label(string $peran): string
+    {
+        return self::LABEL[$peran] ?? $peran;
+    }
+
     /** @return list<string> */
     public static function semua(): array
     {

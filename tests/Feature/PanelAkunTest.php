@@ -220,7 +220,12 @@ class PanelAkunTest extends TestCase
         $u->forceFill(['status' => StatusAkun::Aktif, 'email_verified_at' => now()])->save();
 
         Livewire::test(ListAkunPetugas::class)
-            ->callAction(TestAction::make('nonaktifkan')->table($u))
+            ->callAction(TestAction::make('nonaktifkan')->table($u), ['alasan' => ''])
+            ->assertHasActionErrors(['alasan' => 'required']);
+        $this->assertSame(StatusAkun::Aktif, $u->fresh()->status);
+
+        Livewire::test(ListAkunPetugas::class)
+            ->callAction(TestAction::make('nonaktifkan')->table($u), ['alasan' => 'Mutasi ke kecamatan lain'])
             ->assertNotified('Akun dinonaktifkan');
         $this->assertSame(StatusAkun::Nonaktif, $u->fresh()->status);
 
@@ -246,7 +251,7 @@ class PanelAkunTest extends TestCase
 
         // Dua admin aktif: boleh.
         Livewire::test(ListAkunPetugas::class)
-            ->callAction(TestAction::make('nonaktifkan')->table($this->admin))
+            ->callAction(TestAction::make('nonaktifkan')->table($this->admin), ['alasan' => 'Serah terima jabatan'])
             ->assertNotified('Akun dinonaktifkan');
 
         // Tinggal satu admin aktif ('lain'); admin ketiga tidak bisa menonaktifkannya karena dia terakhir.

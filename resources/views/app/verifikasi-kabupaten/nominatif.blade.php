@@ -28,8 +28,9 @@
         <div class="panel-isi">
             <div class="mt-3 flex flex-wrap gap-3">
                 <form method="post" action="{{ route('app.verifikasi-kabupaten.validasi-massal', $program->value) }}">@csrf<button class="btn-outline">Jalankan validasi massal</button></form>
+                <a class="btn-outline" href="{{ route('app.verifikasi-kabupaten.temuan', $program->value) }}">Temuan duplikasi</a>
                 @if (! $daftar?->terkunci)
-                    <form method="post" action="{{ route('app.verifikasi-kabupaten.kunci', $program->value) }}">@csrf<button class="btn-primary" onclick="return confirm('Kunci daftar nominatif? Usulan tidak dapat diubah setelahnya.')">Kunci daftar nominatif</button></form>
+                    <form method="post" action="{{ route('app.verifikasi-kabupaten.kunci', $program->value) }}">@csrf<button class="btn-primary" data-konfirmasi="Kunci daftar nominatif? Usulan tidak dapat diubah setelahnya.">Kunci daftar nominatif</button></form>
                 @endif
             </div>
             @if ($daftar?->terkunci)
@@ -37,7 +38,7 @@
                 <form method="post" action="{{ route('app.verifikasi-kabupaten.buka-kunci', $program->value) }}" class="mt-4 space-y-3">
                     @csrf
                     <label class="block"><span class="font-semibold">Alasan membuka kunci</span><textarea name="alasan" rows="2" maxlength="1000" required class="mt-1 block kendali w-full"></textarea></label>
-                    <button class="btn-outline" onclick="return confirm('Buka kunci daftar nominatif?')">Buka kunci</button>
+                    <button class="btn-outline" data-konfirmasi="Buka kunci daftar nominatif?">Buka kunci</button>
                 </form>
             @endif
         </div>

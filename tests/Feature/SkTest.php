@@ -143,7 +143,7 @@ class SkTest extends TestCase
         foreach ([JenisBerkas::PasFoto, JenisBerkas::SuratKeterangan, JenisBerkas::BukuTabungan, JenisBerkas::Npwp] as $j) {
             app(UnggahBerkasUsulan::class)->jalankan($usulan, $u, $j, $this->jpeg());
         }
-        foreach (JenisPernyataan::cases() as $p) {
+        foreach (JenisPernyataan::untuk($usulan->program) as $p) {
             app(SetujuiPernyataan::class)->jalankan($usulan, $u, $p, '127.0.0.1');
         }
         $usulan = app(KirimUsulan::class)->jalankan($usulan->fresh(), $u);
@@ -241,6 +241,32 @@ class SkTest extends TestCase
         app(BuatDrafSk::class)->jalankan($this->admin, $this->tahun, ProgramInsentif::GuruNgaji, '  ');
     }
 
+    public function test_kunci_dan_draf_ditolak_bila_nominal_belum_ditetapkan(): void
+    {
+        $this->sampaiMui();
+        $this->massal();
+
+        try {
+            app(KunciDaftarNominatif::class)->jalankan($this->admin, $this->tahun, ProgramInsentif::GuruNgaji);
+            $this->fail('nominal belum ditetapkan');
+        } catch (DomainException $e) {
+            $this->assertStringContainsString('Nominal insentif', $e->getMessage());
+            $this->assertSame(2, Usulan::withoutGlobalScopes()->where('status', StatusUsulan::DisetujuiMuiKabupaten->value)->count());
+        }
+
+        NominalInsentif::create(['tahun_anggaran_id' => $this->tahun->id, 'program' => 'guru_ngaji', 'nominal' => 300000]);
+        app(KunciDaftarNominatif::class)->jalankan($this->admin, $this->tahun, ProgramInsentif::GuruNgaji);
+        $d = app(BuatDrafSk::class)->jalankan($this->admin, $this->tahun, ProgramInsentif::GuruNgaji, 'A/1');
+        NominalInsentif::query()->delete();
+
+        (new GenerateDrafSk($d->id))->handle(app(GeneratorSk::class));
+        $this->assertSame('gagal', $d->fresh()->status);
+        $this->assertStringContainsString('Nominal insentif', (string) $d->fresh()->pesan_galat);
+
+        $this->expectExceptionMessage('Nominal insentif');
+        app(BuatDrafSk::class)->jalankan($this->admin, $this->tahun, ProgramInsentif::GuruNgaji, 'B/2');
+    }
+
     public function test_versi_naik_dan_versi_lama_tetap_ada(): void
     {
         $this->terkunci();
@@ -261,6 +287,25 @@ class SkTest extends TestCase
 
         $this->assertSame('gagal', $d->status);
         $this->assertStringContainsString('PDF', (string) $d->pesan_galat);
+    }
+
+    public function test_kegagalan_layanan_pdf_dicoba_ulang_sampai_tiga_kali(): void
+    {
+        $this->terkunci();
+        $this->statusPdf = 500;
+        $d = app(BuatDrafSk::class)->jalankan($this->admin, $this->tahun, ProgramInsentif::GuruNgaji, 'A/1');
+
+        $job = (new GenerateDrafSk($d->id))->withFakeQueueInteractions();
+        $job->handle(app(GeneratorSk::class));
+        $job->assertReleased(60);
+        $this->assertSame('menunggu', $d->fresh()->status);
+
+        $job = (new GenerateDrafSk($d->id))->withFakeQueueInteractions();
+        $job->job->attempts = 3;
+        $job->handle(app(GeneratorSk::class));
+        $job->assertNotReleased();
+        $this->assertSame('gagal', $d->fresh()->status);
+        $this->assertSame(3, $job->tries);
     }
 
     public function test_templat_docx_berversi_dan_dipakai(): void

@@ -8,7 +8,10 @@ use App\Modules\Validasi\Support\HasilAturan;
 use App\Modules\Validasi\Support\KonteksValidasi;
 use App\Modules\Wilayah\Enums\ProgramInsentif;
 
-/** VAL-07/VAL-08: pernyataan elektronik harus tercatat; bila ada, verifikator tetap memeriksa isinya (perlu_manusia). */
+/**
+ * VAL-07 (bukan Ketua RT/RW, Pemulasaran Jenazah) dan VAL-08 (tidak menerima bantuan sejenis): pernyataan elektronik
+ * harus tercatat; bila ada, verifikator tetap memeriksa kebenarannya (perlu_manusia, BPMN 05.3).
+ */
 class Val07Val08Pernyataan implements AturanValidasi
 {
     public function __construct(private readonly string $kode, private readonly JenisPernyataan $jenis) {}
@@ -20,7 +23,7 @@ class Val07Val08Pernyataan implements AturanValidasi
 
     public function berlakuUntuk(ProgramInsentif $program): bool
     {
-        return true;
+        return $this->jenis->berlakuUntuk($program);
     }
 
     public function periksa(KonteksValidasi $k): HasilAturan

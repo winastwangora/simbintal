@@ -4,6 +4,7 @@ namespace App\Modules\Sk\Actions;
 
 use App\Models\User;
 use App\Modules\Audit\Actions\CatatAudit;
+use App\Modules\Notifikasi\Support\Pemberitahuan;
 use App\Modules\Sk\Models\DrafSk;
 use App\Modules\Usulan\Actions\UbahStatusUsulan;
 use App\Modules\Usulan\Enums\StatusUsulan;
@@ -31,7 +32,7 @@ class UnggahSkBertandatangan
             throw new DomainException('SK bertanda tangan harus berupa berkas PDF.');
         }
 
-        return DB::transaction(function () use ($user, $draf, $isi) {
+        [$n, $perDesa, $nomor] = DB::transaction(function () use ($user, $draf, $isi) {
             $draf = DrafSk::with('daftar')->lockForUpdate()->findOrFail($draf->id);
             $daftar = $draf->daftar;
 
@@ -62,13 +63,19 @@ class UnggahSkBertandatangan
                 ->where('status', StatusUsulan::Nominatif->value)->orderBy('id')->get();
 
             foreach ($semua as $u) {
-                $ubah->jalankan($u, StatusUsulan::SkDitetapkan, $user, "SK {$draf->nomor_sk} ditetapkan.");
+                $ubah->jalankan($u, StatusUsulan::SkDitetapkan, $user, "SK {$draf->nomor_sk} ditetapkan.", true);
                 $n++;
             }
 
             app(CatatAudit::class)->jalankan('sk.ttd_unggah', $draf, null, ['versi' => $draf->versi, 'jumlah' => $n], $user->getKey());
 
-            return $n;
+            return [$n, $semua->countBy('desa_kelurahan_id'), $draf->nomor_sk];
         });
+
+        foreach ($perDesa as $desaId => $jumlah) {
+            Pemberitahuan::kirim(Pemberitahuan::operatorDesa((int) $desaId), 'SK ditetapkan', "SK {$nomor} ditetapkan: {$jumlah} penerima insentif dari desa/kelurahan Anda.", '/app/verifikasi-desa');
+        }
+
+        return $n;
     }
 }

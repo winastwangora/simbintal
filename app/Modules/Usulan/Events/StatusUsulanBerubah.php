@@ -12,5 +12,6 @@ class StatusUsulanBerubah
         public readonly StatusUsulan $ke,
         public readonly ?int $penggunaId,
         public readonly ?string $catatan,
+        public readonly bool $massal = false,
     ) {}
 }

@@ -16,7 +16,7 @@
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     {{-- Dijalankan sebelum render agar menu ponsel tidak berkedip; tanpa JavaScript kelas no-js tetap ada dan menu tampil. --}}
-    <script>document.documentElement.classList.remove('no-js')</script>
+    <script>{!! \App\Http\Middleware\SecurityHeaders::SKRIP_NO_JS !!}</script>
     @stack('head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

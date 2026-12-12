@@ -7,7 +7,6 @@ use App\Modules\Wilayah\Enums\ProgramInsentif;
 use App\Modules\Wilayah\Models\DesaKelurahan;
 use App\Modules\Wilayah\Models\Kuota;
 use App\Modules\Wilayah\Models\TahunAnggaran;
-use DomainException;
 
 /** Mengisi kuota bawaan (Guru Ngaji 12; Pemulasaran tanpa batas) untuk desa/kelurahan aktif yang belum punya kuota. */
 class IsiKuotaBawaan
@@ -15,9 +14,7 @@ class IsiKuotaBawaan
     /** @return int jumlah kuota baru yang dibuat; yang sudah ada tidak diubah */
     public function jalankan(int $tahunId, ProgramInsentif $program): int
     {
-        if (! TahunAnggaran::whereKey($tahunId)->exists()) {
-            throw new DomainException('Tahun anggaran tidak ditemukan.');
-        }
+        TahunAnggaran::pastikanBisaDiatur($tahunId);
 
         $sudah = Kuota::where('tahun_anggaran_id', $tahunId)->where('program', $program->value)->pluck('desa_kelurahan_id')->all();
         $baru = 0;

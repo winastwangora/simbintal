@@ -5,6 +5,7 @@ namespace App\Modules\Nominatif\Actions;
 use App\Models\User;
 use App\Modules\Audit\Actions\CatatAudit;
 use App\Modules\Nominatif\Models\DaftarNominatif;
+use App\Modules\Notifikasi\Support\Pemberitahuan;
 use App\Modules\Sk\Models\DrafSk;
 use App\Modules\Usulan\Actions\UbahStatusUsulan;
 use App\Modules\Usulan\Enums\StatusUsulan;
@@ -27,7 +28,7 @@ class BukaKunciNominatif
             throw new DomainException('Alasan membuka kunci wajib diisi.');
         }
 
-        return DB::transaction(function () use ($user, $tahun, $program, $alasan) {
+        $n = DB::transaction(function () use ($user, $tahun, $program, $alasan) {
             $daftar = DaftarNominatif::where('tahun_anggaran_id', $tahun->id)->where('program', $program->value)->lockForUpdate()->first();
 
             if ($daftar === null || ! $daftar->terkunci) {
@@ -44,7 +45,7 @@ class BukaKunciNominatif
             $n = 0;
 
             foreach ((clone $semua)->where('status', StatusUsulan::Nominatif->value)->orderBy('id')->get() as $u) {
-                $ubah->jalankan($u, StatusUsulan::DisetujuiMuiKabupaten, $user, 'Kunci nominatif dibuka: '.trim($alasan));
+                $ubah->jalankan($u, StatusUsulan::DisetujuiMuiKabupaten, $user, 'Kunci nominatif dibuka: '.trim($alasan), true);
                 $n++;
             }
 
@@ -54,5 +55,14 @@ class BukaKunciNominatif
 
             return $n;
         });
+
+        Pemberitahuan::kirim(
+            Pemberitahuan::petugas(['admin_kesra']),
+            'Kunci nominatif dibuka',
+            "Daftar nominatif {$program->label()} {$tahun->tahun} dibuka kembali: {$n} usulan kembali ke Disetujui MUI Kabupaten. Alasan: ".trim($alasan),
+            '/app/verifikasi-kabupaten/nominatif/'.$program->value,
+        );
+
+        return $n;
     }
 }

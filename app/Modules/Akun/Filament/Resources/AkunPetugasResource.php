@@ -20,6 +20,7 @@ use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
@@ -54,15 +55,7 @@ class AkunPetugasResource extends Resource
     /** @return array<string, string> */
     public static function opsiPeran(): array
     {
-        return [
-            'operator_desa' => 'Operator Desa/Kelurahan',
-            'kasi_kecamatan' => 'Kasi PMD Kecamatan',
-            'camat' => 'Camat',
-            'mui_kecamatan' => 'Ketua MUI Kecamatan',
-            'admin_kesra' => 'Admin Kesra / Tim Verifikator',
-            'mui_kabupaten' => 'MUI Kabupaten',
-            'pimpinan' => 'Pimpinan',
-        ];
+        return PeranPetugas::LABEL;
     }
 
     /** Hanya akun petugas; akun pemohon tidak muncul di sini. */
@@ -256,7 +249,9 @@ class AkunPetugasResource extends Resource
             ->authorize('nonaktifkan')
             ->requiresConfirmation()
             ->modalDescription('Akun tidak dihapus. Sesi dan token akun ini dicabut dan tidak dapat masuk lagi.')
-            ->action(fn (User $record) => self::coba(fn () => app(NonaktifkanAkun::class)->jalankan($record, auth()->user()), 'Akun dinonaktifkan'));
+            ->schema([Textarea::make('alasan')->label('Alasan penonaktifan')->required()->minLength(5)->maxLength(500)->rows(3)
+                ->helperText('Dicatat di audit. Contoh: mutasi, pensiun, atau akun disalahgunakan.')])
+            ->action(fn (User $record, array $data) => self::coba(fn () => app(NonaktifkanAkun::class)->jalankan($record, auth()->user(), $data['alasan']), 'Akun dinonaktifkan'));
     }
 
     public static function aksiAktifkanKembali(): Action

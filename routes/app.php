@@ -38,6 +38,7 @@ Route::middleware(['auth', 'dua.faktor'])->group(function () {
         Route::get('/{usulan}', [VerifikasiDesaController::class, 'tampil'])->name('app.verifikasi-desa.tampil');
         Route::post('/{usulan}/pilih', [VerifikasiDesaController::class, 'pilih'])->name('app.verifikasi-desa.pilih');
         Route::post('/{usulan}/batal', [VerifikasiDesaController::class, 'batalPilih'])->name('app.verifikasi-desa.batal');
+        Route::post('/{usulan}/kembalikan', [VerifikasiDesaController::class, 'kembalikan'])->name('app.verifikasi-desa.kembalikan');
     });
 
     // E9: verifikasi kecamatan (Kasi PMD, Camat, MUI Kecamatan); otorisasi per peran di controller dan Action.
@@ -79,10 +80,12 @@ Route::middleware(['auth', 'dua.faktor'])->group(function () {
         Route::post('/nominatif/{program}/validasi-massal', [VerifikasiKabupatenController::class, 'jalankanValidasiMassal'])->name('app.verifikasi-kabupaten.validasi-massal');
         Route::post('/nominatif/{program}/kunci', [VerifikasiKabupatenController::class, 'kunci'])->name('app.verifikasi-kabupaten.kunci');
         Route::post('/nominatif/{program}/buka-kunci', [VerifikasiKabupatenController::class, 'bukaKunci'])->name('app.verifikasi-kabupaten.buka-kunci');
+        Route::get('/temuan/{program}', [VerifikasiKabupatenController::class, 'temuan'])->name('app.verifikasi-kabupaten.temuan');
         Route::get('/{usulan}', [VerifikasiKabupatenController::class, 'tampil'])->name('app.verifikasi-kabupaten.tampil');
         Route::post('/{usulan}/putuskan', [VerifikasiKabupatenController::class, 'putuskan'])->name('app.verifikasi-kabupaten.putuskan');
         Route::post('/{usulan}/mui', [VerifikasiKabupatenController::class, 'setujuiMui'])->name('app.verifikasi-kabupaten.mui');
         Route::post('/{usulan}/klarifikasi', [VerifikasiKabupatenController::class, 'klarifikasi'])->name('app.verifikasi-kabupaten.klarifikasi');
+        Route::post('/{usulan}/gugurkan', [VerifikasiKabupatenController::class, 'gugurkan'])->name('app.verifikasi-kabupaten.gugurkan');
     });
 
     // Pemohon memperbaiki akun yang ditandai perlu_perbaikan.

@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $tahun_anggaran_id
  * @property ProgramInsentif $program
  * @property TahapJadwal $tahap
+ * @property CarbonInterface|null $diumumkan_pada
  * @property CarbonInterface $mulai
  * @property CarbonInterface $selesai
  */
@@ -24,7 +25,7 @@ class Jadwal extends Model
 
     protected function casts(): array
     {
-        return ['program' => ProgramInsentif::class, 'tahap' => TahapJadwal::class, 'mulai' => 'datetime', 'selesai' => 'datetime'];
+        return ['program' => ProgramInsentif::class, 'tahap' => TahapJadwal::class, 'mulai' => 'datetime', 'selesai' => 'datetime', 'diumumkan_pada' => 'datetime'];
     }
 
     /** @return BelongsTo<TahunAnggaran, $this> */

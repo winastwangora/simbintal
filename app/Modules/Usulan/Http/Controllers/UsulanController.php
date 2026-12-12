@@ -19,6 +19,7 @@ use App\Modules\Validasi\Models\HasilValidasi;
 use App\Modules\Validasi\Support\MesinValidasi;
 use App\Modules\Wilayah\Enums\TahapJadwal;
 use App\Modules\Wilayah\Models\Jadwal;
+use App\Modules\Wilayah\Models\TahunAnggaran;
 use DomainException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -58,6 +59,7 @@ class UsulanController
             'urlBerkas' => $usulan->berkas->mapWithKeys(fn ($b) => [$b->jenis->value => URL::temporarySignedRoute('berkas.usulan', now()->addMinutes(5), ['berkas' => $b->ulid])]),
             'setuju' => $usulan->pernyataan->where('versi_teks', JenisPernyataan::VERSI)->map(fn ($p) => $p->jenis->value)->all(),
             'bisaKirim' => $user->can('kirim-usulan') && $user->status === StatusAkun::Terverifikasi && $jadwal?->sedangBerlangsung() === true,
+            'sebelumnya' => Usulan::where('user_id', $user->id)->whereKeyNot($usulan->id)->with('tahunAnggaran')->get()->sortByDesc(fn (Usulan $u) => $u->tahunAnggaran->tahun)->values(),
         ]);
     }
 
@@ -65,7 +67,7 @@ class UsulanController
     public function simpanDraf(Request $request): JsonResponse
     {
         $user = $this->pengguna($request);
-        $usulan = Usulan::where('user_id', $user->id)->latest('id')->firstOrFail();
+        $usulan = $this->usulanAktif($user);
 
         try {
             app(SimpanDrafUsulan::class)->jalankan($usulan, $user, $request->only(['data_program', 'rekening_bjb', 'npwp']));
@@ -82,7 +84,7 @@ class UsulanController
     {
         $user = $this->pengguna($request);
         $jenisBerkas = JenisBerkas::tryFrom($jenis) ?? abort(404);
-        $usulan = Usulan::where('user_id', $user->id)->latest('id')->firstOrFail();
+        $usulan = $this->usulanAktif($user);
         $berkas = $request->file('berkas');
 
         if ($berkas === null || ! $berkas->isValid()) {
@@ -101,10 +103,10 @@ class UsulanController
     public function setuju(Request $request): RedirectResponse
     {
         $user = $this->pengguna($request);
-        $usulan = Usulan::where('user_id', $user->id)->latest('id')->firstOrFail();
+        $usulan = $this->usulanAktif($user);
 
         try {
-            foreach (JenisPernyataan::cases() as $jenis) {
+            foreach (JenisPernyataan::untuk($usulan->program) as $jenis) {
                 if ($request->boolean('pernyataan.'.$jenis->value)) {
                     app(SetujuiPernyataan::class)->jalankan($usulan, $user, $jenis, $request->ip());
                 }
@@ -119,7 +121,7 @@ class UsulanController
     public function kirim(Request $request): RedirectResponse
     {
         $user = $this->pengguna($request);
-        $usulan = Usulan::where('user_id', $user->id)->latest('id')->firstOrFail();
+        $usulan = $this->usulanAktif($user);
 
         try {
             app(KirimUsulan::class)->jalankan($usulan, $user);
@@ -134,7 +136,7 @@ class UsulanController
     public function ajukanUlang(Request $request): RedirectResponse
     {
         $user = $this->pengguna($request);
-        $usulan = Usulan::where('user_id', $user->id)->latest('id')->firstOrFail();
+        $usulan = $this->usulanAktif($user);
 
         try {
             app(AjukanUlangRevisi::class)->jalankan($usulan, $user);
@@ -143,6 +145,12 @@ class UsulanController
         }
 
         return back()->with('status', 'Usulan diajukan ulang.');
+    }
+
+    /** Aksi pemohon hanya untuk usulan tahun anggaran aktif; usulan tahun lalu hanya dapat dilihat. */
+    private function usulanAktif(User $user): Usulan
+    {
+        return Usulan::where('user_id', $user->id)->where('tahun_anggaran_id', TahunAnggaran::aktif()->id ?? 0)->firstOrFail();
     }
 
     private function pengguna(Request $request): User

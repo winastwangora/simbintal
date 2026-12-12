@@ -22,6 +22,11 @@ class ValidasiMassal implements ShouldQueue
 
     public int $timeout = 1800;
 
+    public int $tries = 3;
+
+    /** @var list<int> */
+    public array $backoff = [60, 300];
+
     public function __construct(public int $tahunAnggaranId, public string $program)
     {
         $this->onQueue('berat');
@@ -50,7 +55,7 @@ class ValidasiMassal implements ShouldQueue
         $selesai = 0;
         Cache::put($kunci, ['total' => $total, 'selesai' => 0, 'status' => 'berjalan'], 3600);
 
-        $q()->with(['pemohon', 'pernyataan'])->orderBy('id')->chunkById(500, function ($usulan) use ($mesin, $kunci, $total, &$selesai) {
+        $q()->with(['pemohon', 'pernyataan', 'berkas'])->orderBy('id')->chunkById(500, function ($usulan) use ($mesin, $kunci, $total, &$selesai) {
             foreach ($usulan as $u) {
                 $mesin->jalankan($u, TahapValidasi::Massal);
                 $selesai++;

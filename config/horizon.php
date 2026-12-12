@@ -198,7 +198,7 @@ return [
     |
     */
 
-    // Tiga antrean sesuai PRD bagian 11: notifikasi (tinggi), default, berat (rendah, timeout 600 detik).
+    // Tiga antrean sesuai PRD bagian 11: notifikasi (tinggi), default, berat (rendah, timeout 600 detik, 3 kali coba).
     'defaults' => [
         'notifikasi' => [
             'connection' => 'redis',
@@ -234,7 +234,7 @@ return [
             'maxTime' => 0,
             'maxJobs' => 0,
             'memory' => 512,
-            'tries' => 1,
+            'tries' => 3,
             'timeout' => 600,
             'nice' => 10,
         ],

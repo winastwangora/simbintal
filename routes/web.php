@@ -13,6 +13,7 @@ use App\Modules\Konten\Models\Konten;
 use App\Modules\Laporan\Http\Controllers\LaporanController;
 use App\Modules\Sk\Http\Controllers\SkController;
 use App\Modules\Usulan\Http\Controllers\BerkasUsulanController;
+use App\Modules\Usulan\Http\Controllers\CekStatusController;
 use App\Modules\Verifikasi\Http\Controllers\VerifikasiDesaController;
 use App\Modules\Verifikasi\Http\Controllers\VerifikasiKecamatanController;
 use Illuminate\Support\Facades\Route;
@@ -38,6 +39,10 @@ foreach (['berita', 'agenda', 'galeri', 'unduhan'] as $bagian) {
 }
 
 Route::get('/cari', [KontenPublikController::class, 'cari'])->name('cari');
+
+// W-03: cek status usulan tanpa masuk akun (nomor usulan + tanggal lahir). Tidak di-cache karena memuat token CSRF.
+Route::get('/cek-status', [CekStatusController::class, 'form'])->name('cek-status');
+Route::post('/cek-status', [CekStatusController::class, 'periksa'])->name('cek-status.periksa');
 
 Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');

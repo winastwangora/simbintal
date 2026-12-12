@@ -19,8 +19,12 @@ class BacaBerkasWilayah
 
     public const MAKS_BARIS = 5000;
 
-    /** @return list<array{baris: int, data: array<string, string>}> */
-    public function baca(string $path): array
+    /**
+     * @param  list<string>  $wajib
+     * @param  list<string>  $opsional
+     * @return list<array{baris: int, data: array<string, string>}>
+     */
+    public function baca(string $path, array $wajib = self::KOLOM_WAJIB, array $opsional = self::KOLOM_OPSIONAL): array
     {
         try {
             $reader = IOFactory::createReaderForFile($path);
@@ -40,7 +44,7 @@ class BacaBerkasWilayah
         }
 
         $kepala = array_map(fn ($k) => strtolower(trim((string) $k)), array_shift($semua));
-        $kurang = array_diff(self::KOLOM_WAJIB, $kepala);
+        $kurang = array_diff($wajib, $kepala);
 
         if ($kurang !== []) {
             throw new DomainException('Kolom wajib tidak ditemukan: '.implode(', ', $kurang).'.');
@@ -51,7 +55,7 @@ class BacaBerkasWilayah
         foreach ($semua as $i => $sel) {
             $data = [];
             foreach ($kepala as $j => $nama) {
-                if (in_array($nama, [...self::KOLOM_WAJIB, ...self::KOLOM_OPSIONAL], true)) {
+                if (in_array($nama, [...$wajib, ...$opsional], true)) {
                     $data[$nama] = $this->teks($sel[$j] ?? null);
                 }
             }

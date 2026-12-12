@@ -71,6 +71,6 @@ QA browser: `npm run qa:web` (website publik) dan `npm run qa:app` (aplikasi per
 ## Dokumentasi
 
 - [docs/HANDOVER.md](docs/HANDOVER.md): status proyek, struktur kode, konvensi, celah.
-- [docs/OPERASIONAL.md](docs/OPERASIONAL.md): cadangan, hardening, uji beban, API.
+- [docs/OPERASIONAL.md](docs/OPERASIONAL.md): cadangan, hardening, surel dan Horizon, uji beban, API.
 - [docs/RENCANA-PENGEMBANGAN.md](docs/RENCANA-PENGEMBANGAN.md): rencana sprint Tahap 1.
 - Rancangan Tahap 1 (PDF) di `docs/`: arsitektur UML/flowchart, proses bisnis BPMN, UI/UX, basis data.

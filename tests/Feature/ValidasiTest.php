@@ -84,15 +84,19 @@ class ValidasiTest extends TestCase
         return $u;
     }
 
-    private function lengkapi(User $u): Usulan
+    /** @param  array<string, mixed>|null  $data */
+    private function lengkapi(User $u, ?array $data = null): Usulan
     {
         $usulan = app(SiapkanDrafUsulan::class)->jalankan($u);
-        $this->actingAs($u)->putJson('/app/usulan/draf', ['data_program' => ['lama_mengajar_tahun' => 5, 'jumlah_murid' => 20, 'tempat_mengajar' => 'Mushola'], 'rekening_bjb' => '1234567890', 'npwp' => '123456789012345'])->assertOk();
+        $data ??= $usulan->program === ProgramInsentif::GuruNgaji
+            ? ['lama_mengajar_tahun' => 5, 'jumlah_murid' => 20, 'tempat_mengajar' => 'Mushola']
+            : ['pengalaman' => 'Memandikan jenazah sejak 2015', 'wilayah_layanan' => 'Cangkudu'];
+        $this->actingAs($u)->putJson('/app/usulan/draf', ['data_program' => $data, 'rekening_bjb' => '1234567890', 'npwp' => '123456789012345'])->assertOk();
 
         foreach ([JenisBerkas::PasFoto, JenisBerkas::SuratKeterangan, JenisBerkas::BukuTabungan, JenisBerkas::Npwp] as $j) {
             app(UnggahBerkasUsulan::class)->jalankan($usulan, $u, $j, $this->jpeg());
         }
-        foreach (JenisPernyataan::cases() as $p) {
+        foreach (JenisPernyataan::untuk($usulan->program) as $p) {
             app(SetujuiPernyataan::class)->jalankan($usulan, $u, $p, '127.0.0.1');
         }
 
@@ -104,17 +108,75 @@ class ValidasiTest extends TestCase
         return HasilValidasi::where('usulan_id', $u->id)->where('kode_aturan', $kode)->firstOrFail();
     }
 
+    private function kuota(?int $jumlah = 12, int $terpilih = 0, string $program = 'guru_ngaji'): void
+    {
+        Kuota::unguarded(fn () => Kuota::create(['desa_kelurahan_id' => $this->desa->id, 'tahun_anggaran_id' => $this->tahun->id, 'program' => $program, 'jumlah' => $jumlah, 'terpilih' => $terpilih]));
+    }
+
     public function test_usulan_sah_lolos_dan_pernyataan_perlu_pemeriksaan_manusia(): void
     {
+        $this->kuota();
         $usulan = $this->lengkapi($this->pemohon());
         app(MesinValidasi::class)->jalankan($usulan, TahapValidasi::Input);
 
-        foreach (['VAL-01', 'VAL-02', 'VAL-03', 'VAL-05'] as $k) {
+        foreach (['VAL-01', 'VAL-02', 'VAL-03', 'VAL-05', 'VAL-06', 'VAL-09'] as $k) {
             $this->assertSame(StatusHasil::Lolos, $this->hasil($usulan, $k)->hasil, $k);
         }
-        $this->assertSame(StatusHasil::PerluManusia, $this->hasil($usulan, 'VAL-07')->hasil);
         $this->assertSame(StatusHasil::PerluManusia, $this->hasil($usulan, 'VAL-08')->hasil);
-        $this->assertSame(0, HasilValidasi::where('usulan_id', $usulan->id)->whereIn('kode_aturan', ['VAL-06', 'VAL-09'])->count());
+        $this->assertStringContainsString('bantuan sejenis', $this->hasil($usulan, 'VAL-08')->pesan);
+        $this->assertSame(0, HasilValidasi::where('usulan_id', $usulan->id)->where('kode_aturan', 'VAL-07')->count(), 'VAL-07 hanya Pemulasaran Jenazah');
+    }
+
+    public function test_val06_syarat_guru_ngaji_memakai_nilai_parameter(): void
+    {
+        $usulan = $this->lengkapi($this->pemohon(), ['lama_mengajar_tahun' => 0, 'jumlah_murid' => 20, 'tempat_mengajar' => 'Mushola']);
+        $h = app(MesinValidasi::class)->jalankan($usulan, TahapValidasi::Input)->firstWhere('kode_aturan', 'VAL-06');
+        $this->assertSame(StatusHasil::Diblokir, $h->hasil);
+        $this->assertStringContainsString('Perbup 30/2020', $h->pesan);
+
+        $usulan->forceFill(['data_program' => ['lama_mengajar_tahun' => 3, 'jumlah_murid' => 9, 'tempat_mengajar' => 'Mushola']])->save();
+        $this->assertSame(StatusHasil::Diblokir, app(MesinValidasi::class)->jalankan($usulan, TahapValidasi::Input)->firstWhere('kode_aturan', 'VAL-06')->hasil);
+
+        app(AturParameterAturan::class)->jalankan($this->tahun->id, ProgramInsentif::GuruNgaji, 'VAL-06', TindakanAturan::Blokir, ['lama_mengajar_min' => '1', 'murid_min' => '5']);
+        $this->assertSame(StatusHasil::Lolos, app(MesinValidasi::class)->jalankan($usulan, TahapValidasi::Input)->firstWhere('kode_aturan', 'VAL-06')->hasil);
+        $this->assertSame(['lama_mengajar_min' => 1, 'murid_min' => 10], ParameterAturan::where('kode_aturan', 'VAL-06')->where('program', 'pemulasaran_jenazah')->firstOrFail()->nilai);
+    }
+
+    public function test_val07_pernyataan_bukan_ketua_rt_rw_hanya_untuk_pemulasaran(): void
+    {
+        $u = $this->pemohon(program: 'pemulasaran_jenazah');
+        $usulan = $this->lengkapi($u);
+        $hasil = app(MesinValidasi::class)->jalankan($usulan, TahapValidasi::Input);
+
+        $this->assertSame(StatusHasil::PerluManusia, $hasil->firstWhere('kode_aturan', 'VAL-07')->hasil);
+        $this->assertStringContainsString('Ketua RT/RW', $hasil->firstWhere('kode_aturan', 'VAL-07')->pesan);
+        $this->assertNull($hasil->firstWhere('kode_aturan', 'VAL-06'), 'VAL-06 hanya Guru Ngaji');
+
+        $gn = $this->pemohon('3603011501900002', 'b@contoh.test');
+        $draf = app(SiapkanDrafUsulan::class)->jalankan($gn);
+        $this->expectException(DomainException::class);
+        app(SetujuiPernyataan::class)->jalankan($draf, $gn, JenisPernyataan::BukanKetuaRtRw, '127.0.0.1');
+    }
+
+    public function test_val09_memblokir_bila_berkas_wajib_belum_lengkap(): void
+    {
+        $usulan = $this->lengkapi($this->pemohon());
+        $usulan->berkas()->where('jenis', JenisBerkas::Npwp->value)->delete();
+
+        $h = app(MesinValidasi::class)->jalankan($usulan->fresh(), TahapValidasi::Input)->firstWhere('kode_aturan', 'VAL-09');
+
+        $this->assertSame(StatusHasil::Diblokir, $h->hasil);
+        $this->assertStringContainsString('NPWP', $h->pesan);
+    }
+
+    public function test_kirim_wajib_menyetujui_pernyataan_bantuan_sejenis(): void
+    {
+        $u = $this->pemohon();
+        $usulan = $this->lengkapi($u);
+        $usulan->pernyataan()->where('jenis', JenisPernyataan::TidakMenerimaBantuan->value)->delete();
+
+        $this->expectExceptionMessage('bantuan sejenis');
+        app(KirimUsulan::class)->jalankan($usulan->fresh(), $u);
     }
 
     public function test_val01_menolak_nik_dengan_kode_kecamatan_salah(): void
@@ -149,7 +211,7 @@ class ValidasiTest extends TestCase
 
         $this->assertSame(0, ParameterAturan::count());
         $this->assertSame(StatusHasil::Diblokir, $hasil->firstWhere('kode_aturan', 'VAL-01')->hasil);
-        $this->assertSame(StatusHasil::PerluManusia, $hasil->firstWhere('kode_aturan', 'VAL-07')->hasil);
+        $this->assertSame(StatusHasil::PerluManusia, $hasil->firstWhere('kode_aturan', 'VAL-08')->hasil);
         $this->assertTrue(MesinValidasi::adaBlokir($hasil));
     }
 
@@ -233,10 +295,22 @@ class ValidasiTest extends TestCase
         $this->assertSame(StatusHasil::PerluManusia, app(MesinValidasi::class)->jalankan($usulan, TahapValidasi::Input)->firstWhere('kode_aturan', 'VAL-04')->hasil);
     }
 
+    public function test_val05_menandai_bila_kuota_belum_ditetapkan_seperti_pemilihan_desa(): void
+    {
+        $usulan = $this->lengkapi($this->pemohon());
+        $h = app(MesinValidasi::class)->jalankan($usulan, TahapValidasi::Input)->firstWhere('kode_aturan', 'VAL-05');
+
+        $this->assertSame(StatusHasil::Ditandai, $h->hasil);
+        $this->assertStringContainsString('belum ditetapkan', $h->pesan);
+
+        $this->kuota(null);
+        $this->assertSame(StatusHasil::Lolos, app(MesinValidasi::class)->jalankan($usulan, TahapValidasi::Input)->firstWhere('kode_aturan', 'VAL-05')->hasil);
+    }
+
     public function test_val05_menandai_bila_kuota_desa_penuh(): void
     {
         $usulan = $this->lengkapi($this->pemohon());
-        Kuota::unguarded(fn () => Kuota::create(['desa_kelurahan_id' => $this->desa->id, 'tahun_anggaran_id' => $this->tahun->id, 'program' => 'guru_ngaji', 'jumlah' => 2, 'terpilih' => 2]));
+        $this->kuota(2, 2);
 
         $this->assertSame(StatusHasil::Ditandai, app(MesinValidasi::class)->jalankan($usulan, TahapValidasi::Input)->firstWhere('kode_aturan', 'VAL-05')->hasil);
 
@@ -244,13 +318,13 @@ class ValidasiTest extends TestCase
         $this->assertSame(StatusHasil::Lolos, app(MesinValidasi::class)->jalankan($usulan, TahapValidasi::Input)->firstWhere('kode_aturan', 'VAL-05')->hasil);
     }
 
-    public function test_val07_gagal_bila_pernyataan_belum_disetujui(): void
+    public function test_val08_gagal_bila_pernyataan_belum_disetujui(): void
     {
         $u = $this->pemohon();
         $usulan = app(SiapkanDrafUsulan::class)->jalankan($u);
 
         $h = app(MesinValidasi::class)->jalankan($usulan, TahapValidasi::Input);
-        $this->assertSame(StatusHasil::Ditandai, $h->firstWhere('kode_aturan', 'VAL-07')->hasil);
+        $this->assertSame(StatusHasil::Ditandai, $h->firstWhere('kode_aturan', 'VAL-08')->hasil);
     }
 
     public function test_hasil_di_upsert_per_usulan_per_kode_dan_mencatat_tahap(): void
@@ -293,7 +367,7 @@ class ValidasiTest extends TestCase
 
         (new ValidasiMassal($this->tahun->id, 'guru_ngaji'))->handle(app(MesinValidasi::class));
 
-        $this->assertSame(10 * 7, HasilValidasi::where('tahap', TahapValidasi::Massal->value)->count());
+        $this->assertSame(10 * 8, HasilValidasi::where('tahap', TahapValidasi::Massal->value)->count());
         $this->assertLessThan(10 * 10, $kueri);
         Cache::flush();
     }

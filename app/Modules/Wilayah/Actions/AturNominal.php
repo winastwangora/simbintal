@@ -13,9 +13,7 @@ class AturNominal
 {
     public function jalankan(int $tahunId, ProgramInsentif $program, int $nominal): NominalInsentif
     {
-        if (! TahunAnggaran::whereKey($tahunId)->exists()) {
-            throw new DomainException('Tahun anggaran tidak ditemukan.');
-        }
+        TahunAnggaran::pastikanBisaDiatur($tahunId);
 
         if ($nominal <= 0 || $nominal > 100_000_000) {
             throw new DomainException('Nominal harus lebih dari 0 dan tidak lebih dari Rp100.000.000.');

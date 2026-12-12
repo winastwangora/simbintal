@@ -31,7 +31,7 @@ class GeneratorSk
     public function baris(DrafSk $draf): array
     {
         $daftar = $draf->daftar;
-        $nominal = (int) (NominalInsentif::where('tahun_anggaran_id', $daftar->tahun_anggaran_id)->where('program', $daftar->program->value)->value('nominal') ?? 0);
+        $nominal = NominalInsentif::wajib($daftar->tahun_anggaran_id, $daftar->program);
         $usulan = Usulan::withoutGlobalScopes()->with('desaKelurahan')->where('tahun_anggaran_id', $daftar->tahun_anggaran_id)->where('program', $daftar->program->value)
             ->where('status', StatusUsulan::Nominatif->value)->orderBy('desa_kelurahan_id')->orderBy('id')->get();
         $pemohon = Pemohon::withoutGlobalScopes()->with('pengguna')->whereIn('id', $usulan->pluck('pemohon_id'))->get()->keyBy('id');
@@ -52,7 +52,7 @@ class GeneratorSk
     private function umum(DrafSk $draf, int $jumlah): array
     {
         $daftar = $draf->daftar;
-        $nominal = (int) (NominalInsentif::where('tahun_anggaran_id', $daftar->tahun_anggaran_id)->where('program', $daftar->program->value)->value('nominal') ?? 0);
+        $nominal = NominalInsentif::wajib($daftar->tahun_anggaran_id, $daftar->program);
 
         return [
             'nomor_sk' => $draf->nomor_sk, 'tahun' => (string) $daftar->tahunAnggaran->tahun, 'program' => $daftar->program->label(),
@@ -239,7 +239,7 @@ class GeneratorSk
         $respons = Http::timeout(120)->attach('files', $docx, 'lampiran.docx')->post(rtrim($url, '/').'/forms/libreoffice/convert');
 
         if (! $respons->successful() || ! str_starts_with($respons->body(), '%PDF-')) {
-            throw new DomainException('Konversi PDF gagal. Coba lagi beberapa saat.');
+            throw new GagalSementara('Konversi PDF gagal. Coba lagi beberapa saat.');
         }
 
         return $respons->body();

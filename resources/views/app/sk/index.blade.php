@@ -43,7 +43,7 @@
                     <form method="post" action="{{ route('app.sk.unggah-sk', $m->id) }}" enctype="multipart/form-data" class="mt-2 flex flex-wrap items-end gap-3">
                         @csrf
                         <label class="block min-w-0 max-w-full"><span class="text-sm font-semibold">Unggah SK bertanda tangan (PDF)</span><input type="file" name="sk" accept="application/pdf" required class="mt-1 block max-w-full text-sm"></label>
-                        <button class="btn-outline" onclick="return confirm('Tetapkan SK? Seluruh usulan pada daftar berstatus SK ditetapkan.')">Unggah dan tetapkan</button>
+                        <button class="btn-outline" data-konfirmasi="Tetapkan SK? Seluruh usulan pada daftar berstatus SK ditetapkan.">Unggah dan tetapkan</button>
                     </form>
                 @endif
             </div>

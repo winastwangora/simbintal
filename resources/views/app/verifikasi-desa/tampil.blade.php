@@ -17,7 +17,7 @@
         <dl class="daftar-data">
             <div><dt>NIK</dt><dd>{{ $pemohon->nik }}</dd></div>
             @foreach ($usulan->data_program ?? [] as $k => $v)
-                <div><dt>{{ str_replace('_', ' ', $k) }}</dt><dd>{{ $v }}</dd></div>
+                <div><dt>{{ \App\Modules\Usulan\Support\AturanFormulir::label($k) }}</dt><dd>{{ $v }}</dd></div>
             @endforeach
         </dl>
         @if ($urlKtp)<p class="mt-3"><a href="{{ $urlKtp }}" target="_blank" rel="noopener" class="baris-tautan"><x-heroicon-o-paper-clip class="size-5 shrink-0 text-brand-600" aria-hidden="true" />Lihat KTP-el</a></p>@endif
@@ -68,6 +68,19 @@
             @endif
         </div>
     </section>
+    @if ($bisaUbah)
+        <section class="panel" aria-labelledby="judul-kembalikan">
+        <div class="panel-kepala"><h2 id="judul-kembalikan" class="font-display text-lg font-semibold text-brand-900">Kembalikan ke pemohon</h2></div>
+        <div class="panel-isi">
+            <p class="mt-1 text-muted">Bila data atau berkas belum lengkap atau tidak sesuai, kembalikan dengan catatan. Pilihan kuota untuk usulan ini dilepas, dan usulan kembali ke antrean desa setelah pemohon mengajukan ulang.</p>
+            <form method="post" action="{{ route('app.verifikasi-desa.kembalikan', $usulan->ulid) }}" class="mt-4 space-y-3">
+                @csrf
+                <label class="block"><span class="font-semibold">Catatan untuk pemohon</span><textarea name="catatan" rows="3" maxlength="1000" required class="kendali mt-1 block w-full" placeholder="Contoh: Foto KTP-el buram. Unggah ulang foto yang jelas."></textarea></label>
+                <button class="btn-outline">Kembalikan ke pemohon</button>
+            </form>
+        </div>
+    </section>
+    @endif
     @endif
 </div>
 @endsection

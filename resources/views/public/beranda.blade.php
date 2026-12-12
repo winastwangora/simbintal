@@ -57,6 +57,10 @@
                     Syarat dan panduan
                     <x-heroicon-m-arrow-right class="size-5" aria-hidden="true" />
                 </a>
+                <a href="{{ route('cek-status') }}" class="btn-ghost">
+                    Cek status usulan
+                    <x-heroicon-m-magnifying-glass class="size-5" aria-hidden="true" />
+                </a>
             </div>
         </div>
 

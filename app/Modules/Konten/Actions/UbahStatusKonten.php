@@ -6,6 +6,7 @@ use App\Modules\Konten\Enums\StatusKonten;
 use App\Modules\Konten\Events\KontenDiterbitkan;
 use App\Modules\Konten\Events\KontenDiturunkan;
 use App\Modules\Konten\Models\Konten;
+use App\Modules\Notifikasi\Support\Pemberitahuan;
 use DomainException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -21,9 +22,14 @@ class UbahStatusKonten
         'arsip' => ['draf'],
     ];
 
+    /** CMS-01: Penerbit (pemegang hak terbitkan-konten) diberi tahu ada konten menunggu tinjauan. */
     public function ajukanTinjauan(Konten $konten): Konten
     {
-        return $this->pindah($konten, StatusKonten::MenungguTinjauan);
+        $hasil = $this->pindah($konten, StatusKonten::MenungguTinjauan);
+        $penerbit = Pemberitahuan::berizin('terbitkan-konten')->reject(fn ($u) => $u->getKey() === auth()->id());
+        Pemberitahuan::kirim($penerbit, 'Konten menunggu tinjauan', "\"{$hasil->judul}\" diajukan untuk ditinjau.", "/admin/konten/{$hasil->getKey()}/edit");
+
+        return $hasil;
     }
 
     public function terbitkan(Konten $konten, ?Carbon $pada = null, ?int $peninjauId = null): Konten

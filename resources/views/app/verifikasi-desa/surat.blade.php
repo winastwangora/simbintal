@@ -45,7 +45,7 @@
                 </li>
                 <li>
                     <p class="font-semibold">3. Ajukan ke kecamatan</p>
-                    <form method="post" action="{{ route('app.verifikasi-desa.ajukan', $program->value) }}" class="mt-2">@csrf<button class="btn-primary" @disabled(! $ttd) onclick="return confirm('Ajukan usulan terpilih ke kecamatan? Pilihan tidak dapat diubah lagi.')">Ajukan ke kecamatan</button></form>
+                    <form method="post" action="{{ route('app.verifikasi-desa.ajukan', $program->value) }}" class="mt-2">@csrf<button class="btn-primary" @disabled(! $ttd) data-konfirmasi="Ajukan usulan terpilih ke kecamatan? Pilihan tidak dapat diubah lagi.">Ajukan ke kecamatan</button></form>
                 </li>
             </ol>
         </div>
@@ -55,7 +55,7 @@
         <div class="panel-kepala"><h2 id="judul-tutup" class="font-display text-lg font-semibold text-brand-900">Tutup pemilihan</h2></div>
         <div class="panel-isi">
             <p class="mt-1 text-muted">Usulan yang tidak terpilih akan berstatus "Tidak diajukan". Otomatis dilakukan setelah batas akhir.</p>
-            <form method="post" action="{{ route('app.verifikasi-desa.tutup', $program->value) }}" class="mt-3">@csrf<button class="btn-outline" onclick="return confirm('Tutup pemilihan? Usulan yang tidak terpilih menjadi Tidak diajukan.')">Tutup pemilihan</button></form>
+            <form method="post" action="{{ route('app.verifikasi-desa.tutup', $program->value) }}" class="mt-3">@csrf<button class="btn-outline" data-konfirmasi="Tutup pemilihan? Usulan yang tidak terpilih menjadi Tidak diajukan.">Tutup pemilihan</button></form>
         </div>
     </section>
     @else

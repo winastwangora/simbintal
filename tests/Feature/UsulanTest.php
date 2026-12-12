@@ -97,7 +97,7 @@ class UsulanTest extends TestCase
         foreach ([JenisBerkas::PasFoto, JenisBerkas::SuratKeterangan, JenisBerkas::BukuTabungan, JenisBerkas::Npwp] as $j) {
             app(UnggahBerkasUsulan::class)->jalankan($usulan, $u, $j, $this->jpeg());
         }
-        foreach (JenisPernyataan::cases() as $p) {
+        foreach (JenisPernyataan::untuk($usulan->program) as $p) {
             app(SetujuiPernyataan::class)->jalankan($usulan, $u, $p, '127.0.0.1');
         }
 
@@ -121,6 +121,87 @@ class UsulanTest extends TestCase
 
         $this->actingAs($u)->get('/app/usulan')->assertOk();
         $this->assertSame(1, Usulan::count(), 'tidak membuat draf ganda');
+    }
+
+    public function test_pemohon_melihat_riwayat_tahun_lalu_dan_aksi_hanya_untuk_tahun_aktif(): void
+    {
+        $u = $this->pemohon();
+        $lama = $this->lengkapi($u);
+        app(KirimUsulan::class)->jalankan($lama, $u);
+        $baru = TahunAnggaran::create(['tahun' => 2028]);
+        $this->tahun->update(['aktif' => false]);
+        $baru->update(['aktif' => true]);
+
+        $this->actingAs($u)->putJson('/app/usulan/draf', ['data_program' => ['jumlah_murid' => 30]])->assertNotFound();
+
+        $this->actingAs($u)->get('/app/usulan')->assertOk()
+            ->assertSee('Usulan tahun sebelumnya')->assertSee('2027')->assertSee('Dikirim');
+        $draf = Usulan::where('user_id', $u->id)->where('tahun_anggaran_id', $baru->id)->firstOrFail();
+
+        $this->actingAs($u)->putJson('/app/usulan/draf', ['data_program' => ['jumlah_murid' => 30]])->assertOk();
+        $this->assertSame(30, $draf->fresh()->data_program['jumlah_murid']);
+        $this->assertSame(20, $lama->fresh()->data_program['jumlah_murid']);
+    }
+
+    public function test_draf_yang_tidak_dikirim_sampai_akhir_tahun_anggaran_menjadi_tidak_diajukan(): void
+    {
+        $this->travelTo(now()->setDate(2028, 1, 1)->setTime(0, 10));
+        $u = $this->pemohon();
+        $draf2027 = app(SiapkanDrafUsulan::class)->jalankan($u);
+        $b = $this->pemohon('3603011501900002', 'b@contoh.test');
+        $terkirim = $this->lengkapi($b);
+        $terkirim->forceFill(['status' => StatusUsulan::Dikirim])->saveQuietly();
+        $tahun2028 = TahunAnggaran::create(['tahun' => 2028]);
+        $this->tahun->update(['aktif' => false]);
+        $tahun2028->update(['aktif' => true]);
+        $draf2028 = app(SiapkanDrafUsulan::class)->jalankan($u);
+
+        $this->artisan('usulan:tutup-draf-akhir-tahun')->expectsOutputToContain('1 draf ditutup')->assertSuccessful();
+
+        $this->assertSame(StatusUsulan::TidakDiajukan, $draf2027->fresh()->status);
+        $this->assertSame('Draf tidak dikirim sampai akhir tahun anggaran.', $draf2027->riwayat()->latest('id')->value('catatan'));
+        $this->assertSame(StatusUsulan::Dikirim, $terkirim->fresh()->status);
+        $this->assertSame(StatusUsulan::Draf, $draf2028->fresh()->status);
+    }
+
+    public function test_cek_status_publik_memakai_nomor_usulan_dan_tanggal_lahir_tanpa_nik(): void
+    {
+        $u = $this->pemohon();
+        $usulan = $this->lengkapi($u);
+        $this->assertNull($usulan->nomor, 'draf belum bernomor');
+        app(KirimUsulan::class)->jalankan($usulan, $u);
+        $nomor = $usulan->fresh()->nomor;
+
+        $this->assertSame(sprintf('GN-2027-%07d', $usulan->id), $nomor);
+        $this->assertSame('1990-01-15', Pemohon::withoutGlobalScopes()->where('user_id', $u->id)->firstOrFail()->tanggal_lahir->toDateString());
+        $this->actingAs($u)->get('/app/usulan')->assertSee($nomor);
+        auth()->logout();
+
+        $this->get('/cek-status')->assertOk()->assertSee('NIK tidak diminta');
+        $this->post('/cek-status', ['nomor' => $nomor, 'tanggal_lahir' => '1990-01-16'])->assertSessionHasErrors(['nomor' => 'Nomor usulan atau tanggal lahir tidak cocok.']);
+        $this->post('/cek-status', ['nomor' => 'GN-2027-9999999', 'tanggal_lahir' => '1990-01-15'])->assertSessionHasErrors(['nomor' => 'Nomor usulan atau tanggal lahir tidak cocok.']);
+
+        $this->post('/cek-status', ['nomor' => strtolower($nomor), 'tanggal_lahir' => '1990-01-15'])->assertOk()
+            ->assertSee($nomor)->assertSee('Dikirim, menunggu pemilihan desa/kelurahan')->assertSee('Cangkudu')->assertSee('Balaraja')
+            ->assertDontSee('3603011501900001')->assertDontSee('Pemohon');
+    }
+
+    public function test_cek_status_dibatasi_per_nomor_dan_nik_perempuan_dikenali(): void
+    {
+        $u = $this->pemohon();
+        $usulan = $this->lengkapi($u);
+        app(KirimUsulan::class)->jalankan($usulan, $u);
+        auth()->logout();
+
+        foreach (range(1, 5) as $i) {
+            $this->post('/cek-status', ['nomor' => $usulan->fresh()->nomor, 'tanggal_lahir' => '1990-02-0'.$i])->assertSessionHasErrors('nomor');
+        }
+        $this->post('/cek-status', ['nomor' => $usulan->fresh()->nomor, 'tanggal_lahir' => '1990-01-15'])->assertSessionHasErrors(['nomor']);
+        $this->assertStringContainsString('Terlalu banyak percobaan', session('errors')->first('nomor'));
+
+        $this->assertSame('1990-01-15', Pemohon::tanggalLahirDariNik('3603015501900001')?->toDateString());
+        $this->assertSame('2004-12-31', Pemohon::tanggalLahirDariNik('3603017112040001')?->toDateString());
+        $this->assertNull(Pemohon::tanggalLahirDariNik('3603013213900001'));
     }
 
     public function test_akun_menunggu_verifikasi_boleh_menyiapkan_draf_tetapi_tidak_mengirim(): void
@@ -443,7 +524,7 @@ class UsulanTest extends TestCase
     public static function transisi(): array
     {
         $sah = [
-            'draf' => ['dikirim'],
+            'draf' => ['dikirim', 'tidak_diajukan'],
             'dikirim' => ['diajukan_desa', 'tidak_diajukan', 'perlu_revisi', 'ditolak'],
             'diajukan_desa' => ['diverifikasi_kecamatan', 'perlu_revisi', 'ditolak'],
             'diverifikasi_kecamatan' => ['direkomendasikan_kecamatan', 'perlu_revisi', 'ditolak'],
@@ -451,7 +532,7 @@ class UsulanTest extends TestCase
             'divalidasi_kesra' => ['disetujui_mui_kabupaten', 'diajukan_desa', 'perlu_revisi', 'ditolak'],
             'disetujui_mui_kabupaten' => ['nominatif', 'diajukan_desa', 'perlu_revisi', 'ditolak'],
             'nominatif' => ['sk_ditetapkan', 'disetujui_mui_kabupaten'],
-            'perlu_revisi' => ['dikirim', 'diajukan_desa', 'diverifikasi_kecamatan', 'direkomendasikan_kecamatan', 'divalidasi_kesra'],
+            'perlu_revisi' => ['tidak_diajukan', 'dikirim', 'diajukan_desa', 'diverifikasi_kecamatan', 'direkomendasikan_kecamatan', 'divalidasi_kesra'],
             'tidak_diajukan' => [], 'sk_ditetapkan' => [], 'ditolak' => [],
         ];
         $data = [];

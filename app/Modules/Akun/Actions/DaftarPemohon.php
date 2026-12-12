@@ -94,6 +94,7 @@ class DaftarPemohon
                     'user_id' => $user->id,
                     'nik' => $nik,
                     'nik_hmac' => $nikHmac,
+                    'tanggal_lahir' => Pemohon::tanggalLahirDariNik($nik),
                     'desa_kelurahan_id' => $desa->id,
                     'program' => $data['program'],
                     'ktp_path' => $pathKtp,

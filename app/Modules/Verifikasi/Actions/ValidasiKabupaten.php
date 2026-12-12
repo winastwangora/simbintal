@@ -16,7 +16,7 @@ class ValidasiKabupaten
 {
     public const KEPUTUSAN = ['disetujui', 'perlu_revisi', 'ditolak'];
 
-    public function jalankan(Usulan $usulan, User $user, string $keputusan, ?string $catatan): Usulan
+    public function jalankan(Usulan $usulan, User $user, string $keputusan, ?string $catatan, bool $massal = false): Usulan
     {
         KonteksKabupaten::otorisasi($user, 'admin_kesra', 'validasi-kabupaten');
         KonteksKabupaten::pastikanJadwalBuka($usulan->tahun_anggaran_id, $usulan->program);
@@ -32,7 +32,7 @@ class ValidasiKabupaten
             throw new DomainException('Catatan wajib diisi untuk keputusan ini.');
         }
 
-        return DB::transaction(function () use ($usulan, $user, $keputusan, $catatan) {
+        return DB::transaction(function () use ($usulan, $user, $keputusan, $catatan, $massal) {
             $kunci = Usulan::withoutGlobalScopes()->lockForUpdate()->findOrFail($usulan->id);
 
             if ($kunci->status !== StatusUsulan::DirekomendasikanKecamatan) {
@@ -42,7 +42,7 @@ class ValidasiKabupaten
             KeputusanVerifikasi::create(['usulan_id' => $kunci->id, 'jenjang' => 'kesra', 'user_id' => $user->id, 'keputusan' => $keputusan, 'catatan' => $catatan]);
 
             return match ($keputusan) {
-                'disetujui' => app(UbahStatusUsulan::class)->jalankan($kunci, StatusUsulan::DivalidasiKesra, $user, $catatan),
+                'disetujui' => app(UbahStatusUsulan::class)->jalankan($kunci, StatusUsulan::DivalidasiKesra, $user, $catatan, $massal),
                 'ditolak' => app(TolakUsulan::class)->jalankan($kunci, $user, (string) $catatan),
                 default => app(KembalikanUntukRevisi::class)->jalankan($kunci, $user, (string) $catatan),
             };

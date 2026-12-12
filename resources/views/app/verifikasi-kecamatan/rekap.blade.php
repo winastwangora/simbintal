@@ -46,7 +46,7 @@
                 </li>
                 <li>
                     <p class="font-semibold">3. Tutup rekap</p>
-                    <form method="post" action="{{ route('app.verifikasi-kecamatan.tutup', $program->value) }}" class="mt-2">@csrf<button class="btn-primary" @disabled(! $ttd || $belumFinal > 0) onclick="return confirm('Tutup rekap? Keputusan kecamatan tidak dapat diubah lagi.')">Tutup rekap</button></form>
+                    <form method="post" action="{{ route('app.verifikasi-kecamatan.tutup', $program->value) }}" class="mt-2">@csrf<button class="btn-primary" @disabled(! $ttd || $belumFinal > 0) data-konfirmasi="Tutup rekap? Keputusan kecamatan tidak dapat diubah lagi.">Tutup rekap</button></form>
                 </li>
             </ol>
         </div>

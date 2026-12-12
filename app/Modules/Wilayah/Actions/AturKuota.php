@@ -19,6 +19,8 @@ class AturKuota
             throw new DomainException('Desa/kelurahan atau tahun anggaran tidak ditemukan.');
         }
 
+        TahunAnggaran::pastikanBisaDiatur($tahunId);
+
         if ($jumlah === null && $program !== ProgramInsentif::PemulasaranJenazah) {
             throw new DomainException("Kuota {$program->label()} wajib diisi; hanya Pemulasaran Jenazah yang boleh tanpa batas.");
         }

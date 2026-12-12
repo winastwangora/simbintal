@@ -10,7 +10,13 @@ use App\Modules\Akun\Support\PeranPetugas;
 use App\Modules\Audit\Filament\Resources\AuditLogResource;
 use App\Modules\Audit\Filament\Resources\AuditLogResource\Pages\ListAuditLog;
 use App\Modules\Audit\Models\AuditLog;
+use App\Modules\Nominatif\Actions\BukaKunciNominatif;
+use App\Modules\Nominatif\Actions\KunciDaftarNominatif;
 use App\Modules\Notifikasi\Notifications\TindakanMenunggu;
+use App\Modules\Sk\Actions\BuatDrafSk;
+use App\Modules\Sk\Actions\UnggahSkBertandatangan;
+use App\Modules\Sk\Jobs\GenerateDrafSk;
+use App\Modules\Sk\Support\GeneratorSk;
 use App\Modules\Usulan\Actions\KirimUsulan;
 use App\Modules\Usulan\Actions\SetujuiPernyataan;
 use App\Modules\Usulan\Actions\SiapkanDrafUsulan;
@@ -29,11 +35,14 @@ use App\Modules\Verifikasi\Actions\SetujuiMuiKabupaten;
 use App\Modules\Verifikasi\Actions\TutupRekapKecamatan;
 use App\Modules\Verifikasi\Actions\UnggahBeritaAcara;
 use App\Modules\Verifikasi\Actions\ValidasiKabupaten;
+use App\Modules\Wilayah\Actions\AturJadwal;
 use App\Modules\Wilayah\Enums\ProgramInsentif;
+use App\Modules\Wilayah\Enums\TahapJadwal;
 use App\Modules\Wilayah\Models\DesaKelurahan;
 use App\Modules\Wilayah\Models\Jadwal;
 use App\Modules\Wilayah\Models\Kecamatan;
 use App\Modules\Wilayah\Models\Kuota;
+use App\Modules\Wilayah\Models\NominalInsentif;
 use App\Modules\Wilayah\Models\TahunAnggaran;
 use Database\Seeders\PermissionSeeder;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
@@ -132,7 +141,7 @@ class NotifikasiAuditTest extends TestCase
         foreach ([JenisBerkas::PasFoto, JenisBerkas::SuratKeterangan, JenisBerkas::BukuTabungan, JenisBerkas::Npwp] as $j) {
             app(UnggahBerkasUsulan::class)->jalankan($usulan, $u, $j, $this->jpeg());
         }
-        foreach (JenisPernyataan::cases() as $p) {
+        foreach (JenisPernyataan::untuk($usulan->program) as $p) {
             app(SetujuiPernyataan::class)->jalankan($usulan, $u, $p, '127.0.0.1');
         }
         $usulan = app(KirimUsulan::class)->jalankan($usulan->fresh(), $u);
@@ -193,18 +202,83 @@ class NotifikasiAuditTest extends TestCase
     {
         $a = $this->usulan('3603011501900001', 'a@contoh.test');
 
-        // Kasi (diajukan desa), camat dan MUI kecamatan (diverifikasi), admin (direkomendasikan).
+        // Kasi (diajukan desa), camat dan MUI kecamatan (diverifikasi). Admin menunggu rekap ditutup.
         $this->assertCount(1, $this->kasi->notifications);
         $this->assertCount(1, $this->camat->notifications);
         $this->assertCount(1, $this->muiKec->notifications);
-        $this->assertCount(1, $this->admin->notifications);
+        $this->assertCount(0, $this->admin->notifications);
         $this->assertCount(0, $this->mui->notifications);
 
         $this->tutupRekap();
+        $this->assertSame(['Rekap kecamatan ditutup|Rekap Kecamatan Balaraja (Guru Ngaji) ditutup: 1 usulan siap divalidasi.'], $this->pesan($this->admin->fresh()));
         app(ValidasiKabupaten::class)->jalankan($a, $this->admin, 'disetujui', null);
         $this->assertCount(1, $this->mui->fresh()->notifications);
         app(SetujuiMuiKabupaten::class)->jalankan($a->fresh(), $this->mui, true, null);
         $this->assertCount(2, $this->admin->fresh()->notifications);
+    }
+
+    public function test_operator_desa_diberi_tahu_saat_usulan_dikirim(): void
+    {
+        $operator = $this->petugas('operator_desa', 'op@contoh.test', $this->desa->id);
+        $this->usulan('3603011501900001', 'a@contoh.test');
+
+        $this->assertSame(['Usulan baru masuk|Status: Dikirim, menunggu pemilihan desa/kelurahan. Desa/Kelurahan Cangkudu.'], $this->pesan($operator));
+    }
+
+    public function test_aksi_massal_dikirim_sebagai_satu_ringkasan(): void
+    {
+        $a = $this->usulan('3603011501900001', 'a@contoh.test');
+        $b = $this->usulan('3603011501900002', 'b@contoh.test');
+        $this->tutupRekap();
+        $this->actingAs($this->admin)->post('/app/verifikasi-kabupaten/massal', ['ulid' => [$a->ulid, $b->ulid]])->assertSessionHas('status');
+
+        $this->assertSame(['Usulan menunggu persetujuan MUI|2 usulan divalidasi Kesra dan menunggu persetujuan MUI Kabupaten.'], $this->pesan($this->mui->fresh()));
+
+        foreach ([$a, $b] as $u) {
+            app(SetujuiMuiKabupaten::class)->jalankan($u->fresh(), $this->mui, true, null);
+        }
+        NominalInsentif::create(['tahun_anggaran_id' => $this->tahun->id, 'program' => 'guru_ngaji', 'nominal' => 300000]);
+        $this->massal();
+        app(KunciDaftarNominatif::class)->jalankan($this->admin, $this->tahun, ProgramInsentif::GuruNgaji);
+        $sebelum = $this->admin->notifications()->count();
+
+        app(BukaKunciNominatif::class)->jalankan($this->admin, $this->tahun, ProgramInsentif::GuruNgaji, 'Data rekening salah');
+
+        $this->assertSame($sebelum + 1, $this->admin->notifications()->count());
+        $this->assertContains('Kunci nominatif dibuka|Daftar nominatif Guru Ngaji 2027 dibuka kembali: 2 usulan kembali ke Disetujui MUI Kabupaten. Alasan: Data rekening salah', $this->pesan($this->admin->fresh()));
+    }
+
+    public function test_draf_sk_siap_dan_sk_ditetapkan_diberitahukan(): void
+    {
+        $operator = $this->petugas('operator_desa', 'op@contoh.test', $this->desa->id);
+        $this->sampaiMui();
+        NominalInsentif::create(['tahun_anggaran_id' => $this->tahun->id, 'program' => 'guru_ngaji', 'nominal' => 300000]);
+        $this->massal();
+        app(KunciDaftarNominatif::class)->jalankan($this->admin, $this->tahun, ProgramInsentif::GuruNgaji);
+        $d = app(BuatDrafSk::class)->jalankan($this->admin, $this->tahun, ProgramInsentif::GuruNgaji, '100/Kep.1/2027');
+        (new GenerateDrafSk($d->id))->handle(app(GeneratorSk::class));
+
+        $this->assertContains('Draf SK siap|Draf SK nomor 100/Kep.1/2027 versi 1 siap diunduh.', $this->pesan($this->admin->fresh()));
+
+        app(UnggahSkBertandatangan::class)->jalankan($this->admin, $d->fresh(), self::PDF);
+        $this->assertContains('SK ditetapkan|SK 100/Kep.1/2027 ditetapkan: 2 penerima insentif dari desa/kelurahan Anda.', $this->pesan($operator->fresh()));
+    }
+
+    public function test_periode_dibuka_diumumkan_sekali_dan_lagi_bila_mulai_diubah(): void
+    {
+        $this->artisan('jadwal:umumkan-periode')->expectsOutputToContain('4 periode diumumkan')->assertSuccessful();
+        $periode = fn (User $u) => collect($this->pesan($u->fresh()))->filter(fn ($p) => str_starts_with($p, 'Periode dibuka'))->count();
+
+        $this->assertSame(2, $periode($this->kasi), 'verifikasi kecamatan dan klarifikasi');
+        $this->assertSame(2, $periode($this->admin), 'validasi kabupaten dan klarifikasi');
+        $this->assertSame(1, $periode($this->mui));
+
+        $this->artisan('jadwal:umumkan-periode')->expectsOutputToContain('0 periode diumumkan');
+        $kec = Jadwal::where('tahap', 'verifikasi_kecamatan')->firstOrFail();
+        app(AturJadwal::class)->jalankan($this->tahun->id, ProgramInsentif::GuruNgaji, TahapJadwal::VerifikasiKecamatan, now()->subHour(), $kec->selesai);
+        $this->artisan('jadwal:umumkan-periode')->expectsOutputToContain('1 periode diumumkan');
+        $this->assertSame(3, $periode($this->kasi));
+        $this->assertTrue(collect(Schedule::events())->contains(fn ($e) => str_contains((string) $e->command, 'jadwal:umumkan-periode')));
     }
 
     public function test_kecamatan_lain_tidak_diberi_tahu(): void
@@ -257,6 +331,10 @@ class NotifikasiAuditTest extends TestCase
 
         $r = $this->actingAs($this->kasi)->post("/app/notifikasi/{$n->id}/baca");
         $r->assertRedirect(route('app.notifikasi'));
+
+        $data['tautan'] = '/admin/konten/1/edit';
+        $n->forceFill(['data' => $data])->save();
+        $this->actingAs($this->kasi)->post("/app/notifikasi/{$n->id}/baca")->assertRedirect('/admin/konten/1/edit');
     }
 
     public function test_tandai_semua_terbaca_hanya_untuk_diri_sendiri(): void
@@ -265,7 +343,7 @@ class NotifikasiAuditTest extends TestCase
         $this->actingAs($this->kasi)->post('/app/notifikasi/baca-semua')->assertRedirect();
 
         $this->assertSame(0, $this->kasi->unreadNotifications()->count());
-        $this->assertGreaterThan(0, $this->admin->unreadNotifications()->count());
+        $this->assertGreaterThan(0, $this->camat->unreadNotifications()->count());
     }
 
     public function test_lonceng_menampilkan_jumlah_belum_dibaca(): void

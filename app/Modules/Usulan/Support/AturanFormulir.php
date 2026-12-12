@@ -43,6 +43,19 @@ final class AturanFormulir
         };
     }
 
+    private const LABEL = [
+        'lama_mengajar_tahun' => 'Lama mengajar (tahun)',
+        'jumlah_murid' => 'Jumlah murid',
+        'tempat_mengajar' => 'Tempat mengajar',
+        'pengalaman' => 'Pengalaman',
+        'wilayah_layanan' => 'Wilayah layanan',
+    ];
+
+    public static function label(string $kunci): string
+    {
+        return self::LABEL[$kunci] ?? ucfirst(str_replace('_', ' ', $kunci));
+    }
+
     /** @return array<string, string> */
     public static function pesan(): array
     {

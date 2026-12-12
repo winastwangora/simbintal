@@ -5,6 +5,7 @@ namespace App\Modules\Akun\Actions;
 use App\Models\User;
 use App\Modules\Akun\Support\PeranPetugas;
 use App\Modules\Audit\Actions\CatatAudit;
+use App\Modules\Notifikasi\Support\Pemberitahuan;
 use DomainException;
 
 /** AUTH-10: hak akses tambahan R6; pengguna tidak boleh mengubah hak aksesnya sendiri. */
@@ -31,6 +32,7 @@ class UbahHakAkses
         $target->syncPermissions($izin);
 
         app(CatatAudit::class)->jalankan('akun.ubah_hak', $target, ['izin_langsung' => $sebelum], ['izin_langsung' => $izin], $pelaku->id);
+        Pemberitahuan::kirim([$target], 'Hak akses Anda diperbarui', $izin === [] ? 'Hak akses tambahan Anda dicabut.' : 'Hak akses tambahan Anda: '.implode(', ', $izin).'.', '/app');
 
         return $target;
     }

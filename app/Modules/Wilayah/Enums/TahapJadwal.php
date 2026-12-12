@@ -22,6 +22,33 @@ enum TahapJadwal: string
         };
     }
 
+    public function namaSingkat(): string
+    {
+        return match ($this) {
+            self::Pendaftaran => 'Pendaftaran',
+            self::VerifikasiDesa => 'Verifikasi desa',
+            self::VerifikasiKecamatan => 'Verifikasi kecamatan',
+            self::ValidasiKabupaten => 'Validasi kabupaten',
+            self::Klarifikasi => 'Masa klarifikasi',
+        };
+    }
+
+    /**
+     * Tahap yang batas akhirnya harus lebih dulu (Rancangan Basis Data ck_jadwal_urut: tutup pendaftaran <= batas desa
+     * <= batas kecamatan <= akhir klarifikasi; batas kabupaten juga setelah batas kecamatan).
+     *
+     * @return list<self>
+     */
+    public function sebelumnya(): array
+    {
+        return match ($this) {
+            self::Pendaftaran => [],
+            self::VerifikasiDesa => [self::Pendaftaran],
+            self::VerifikasiKecamatan => [self::Pendaftaran, self::VerifikasiDesa],
+            self::ValidasiKabupaten, self::Klarifikasi => [self::Pendaftaran, self::VerifikasiDesa, self::VerifikasiKecamatan],
+        };
+    }
+
     /** @return array<string, string> */
     public static function opsi(): array
     {

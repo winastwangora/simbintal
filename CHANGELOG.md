@@ -3,6 +3,43 @@
 Semua perubahan penting pada proyek SIMBINTAL dicatat di berkas ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-12
+
+### Ditambahkan
+
+- Halaman publik `/cek-status` (W-03): pemohon melacak usulan dengan nomor usulan dan tanggal lahir, tanpa NIK. Usulan diberi nomor (mis. `GN-2027-0001234`) saat dikirim; usulan lama yang sudah dikirim diberi nomor oleh migrasi. Tanggal lahir pemohon diisi dari NIK saat mendaftar. Percobaan dibatasi per nomor dan per IP.
+- Layar temuan duplikasi kabupaten (A-08): temuan NIK ganda, rangkap program, KK sama, dan kuota terlampaui beserta usulan pembanding; Tim Verifikator Kesra dapat menggugurkan (alasan wajib, diaudit) atau meminta klarifikasi.
+- Desa mengembalikan usulan ke pemohon dengan catatan (BPMN 03.2) sebelum diajukan ke kecamatan; pilihan kuota dilepas.
+- Impor penerima tahun lalu (BPMN 01.3) di panel admin: templat XLSX, laporan anomali (format salah, data ganda, kode desa tidak dikenal), NIK disimpan sebagai indeks HMAC. Halaman detail kecamatan dan kabupaten menandai penerima tahun sebelumnya.
+- Aturan VAL-06 (syarat Guru Ngaji, nilai dari parameter) dan VAL-09 (kelengkapan berkas). Pernyataan baru: bukan Ketua RT/RW (Pemulasaran Jenazah, VAL-07) dan tidak menerima bantuan sejenis (VAL-08).
+- Notifikasi: usulan dikirim dan akun pemohon menunggu verifikasi (operator desa), rekap kecamatan ditutup (Admin Kesra), draf SK siap atau gagal (pembuat), SK ditetapkan (operator desa), konten diajukan (penerbit), peran atau hak akses diubah (petugas), dan periode dibuka (`jadwal:umumkan-periode`).
+- Laporan tinjauan akses berkala `akun:tinjauan-akses` (BP-08C), tiap tanggal 1, diaudit.
+- Draf yang tidak dikirim sampai akhir tahun anggaran menjadi Tidak Diajukan (`usulan:tutup-draf-akhir-tahun`).
+- Laporan, dasbor, dan ekspor dapat memilih tahun anggaran; pemohon melihat usulan tahun sebelumnya.
+
+### Diubah
+
+- Notifikasi aksi massal (ajukan desa, validasi Kesra massal, kunci/buka kunci nominatif, SK ditetapkan, tutup pemilihan) dikirim sebagai satu ringkasan, bukan per usulan. Admin Kesra diberi tahu saat rekap kecamatan ditutup, bukan per usulan sebelumnya.
+- Antrean berat mencoba ulang 3 kali (draf SK, ekspor, validasi massal, impor penerima).
+- VAL-05 menandai usulan bila kuota desa belum ditetapkan, sama dengan syarat pemilihan desa.
+- Nonaktifkan akun petugas wajib alasan (dicatat di audit).
+
+### Diperbaiki
+
+- Kunci nominatif dan draf SK ditolak bila nominal insentif belum ditetapkan (sebelumnya lampiran SK Rp0).
+- Batas akhir jadwal antartahap harus berurutan (`ck_jadwal_urut`).
+- Jadwal, kuota, nominal, dan parameter tahun anggaran yang sudah lewat tidak dapat diubah; aksi pemohon hanya untuk usulan tahun aktif.
+- Kolom gambar daftar konten admin memiliki teks alternatif (axe `link-name`).
+- Tombol Masuk tetap tampil di situs publik saat pendaftaran belum dibuka (W-01), sehingga petugas tidak perlu mengetik `/masuk`.
+- Data usulan di layar detail verifikasi desa, kecamatan, dan kabupaten memakai label isian (mis. "Lama mengajar (tahun)"), bukan nama kolom mentah.
+- Halaman 403 menjelaskan cara meminta akses: petugas ke Pengelola Akun Bagian Kesra (beserta peran saat ini), pemohon ke operator desa/kelurahan.
+
+### Keamanan
+
+- Pembaruan paket untuk advisori keamanan (`composer audit` di CI gagal sejak 11 Des): laravel/framework 13.46.0 (antara lain `X-Forwarded-Prefix` dari proxy tepercaya bisa mengarahkan URL dan tautan atur ulang sandi ke host lain, open redirect, operator injection `whereRelation`), guzzlehttp/guzzle 8.6.4 + psr7 3.6.1, nesbot/carbon 3.15.2.
+- `keamanan:periksa` gagal bila `MAIL_MAILER` masih `log` atau `array` (OTP dan notifikasi tidak terkirim). Panduan setelan surel, perintah Horizon, dan penerapan `.env` di Docker Compose ditambahkan ke `docs/OPERASIONAL.md`.
+- Content-Security-Policy untuk situs publik dan /app; skrip inline dan `onclick` dihapus dari tampilan.
+
 ## [1.1.0] - 2026-12-08
 
 ### Diperbaiki

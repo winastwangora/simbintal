@@ -23,21 +23,80 @@ Setelah deploy di staging/production: `php artisan migrate --force`, `php artisa
 
 ## 2. Daftar periksa hardening
 
-`php artisan keamanan:periksa` (keluar 1 bila ada butir gagal). Wajib lolos di staging dan production: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` https, `SESSION_SECURE_COOKIE=true`, sesi ≤ 60 menit dan driver database/redis, antrean bukan `sync`, `DB_CONNECTION=mysql`, `BLIND_INDEX_KEY` dan `BACKUP_KEY` valid dan berbeda, `SANDI_CEK_BOCOR=true`, `GOTENBERG_URL`, cadangan di luar direktori private.
+`php artisan keamanan:periksa` (keluar 1 bila ada butir gagal). Wajib lolos di staging dan production: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` https, `SESSION_SECURE_COOKIE=true`, sesi ≤ 60 menit dan driver database/redis, antrean bukan `sync`, `MAIL_MAILER` bukan `log`/`array`, `DB_CONNECTION=mysql`, `BLIND_INDEX_KEY` dan `BACKUP_KEY` valid dan berbeda, `SANDI_CEK_BOCOR=true`, `GOTENBERG_URL`, cadangan di luar direktori private.
 
 Bila TLS diakhiri di proxy/penyeimbang beban di depan nginx (compose hanya `listen 80`), isi `TRUSTED_PROXIES` dengan IP/CIDR proxy itu. Tanpanya `X-Forwarded-Proto` diabaikan: HSTS tidak pernah terkirim, URL yang dibangkitkan (aset, tautan bertanda tangan) memakai `http://`, dan tautan bertanda tangan bisa ditolak.
 
 Kunci yang tidak boleh berubah tanpa prosedur: `BLIND_INDEX_KEY` (mengubahnya membuat pencarian NIK/KK tidak cocok) dan `APP_KEY` (data terenkripsi tidak terbaca).
 
-## 3. Uji beban
+## 3. Surel dan antrean (Horizon)
+
+Surel dikirim lewat antrean `notifikasi`, tidak langsung saat permintaan: OTP pendaftaran pemohon, undangan aktivasi petugas, tautan atur ulang sandi, keputusan dan pengingat verifikasi akun, serta perubahan status usulan. Surel butuh dua hal: `MAIL_*` terisi dan Horizon berjalan. Bila salah satu tidak terpenuhi, pendaftaran tetap tampak berhasil (akun tersimpan berstatus menunggu OTP) tetapi kodenya tidak pernah sampai; pendaftaran ulang dengan surel atau nomor ponsel yang sama ditolak dengan pesan umum "Pendaftaran tidak dapat diproses...". Setelah surel beres, pemohon cukup **Masuk** dengan surel dan sandi semula: ia diarahkan ke halaman verifikasi dan kode dikirim ulang.
+
+### Setelan surel
+
+```
+MAIL_MAILER=smtp
+MAIL_SCHEME=smtp          # smtps untuk port 465
+MAIL_HOST=smtp.penyedia.example
+MAIL_PORT=587
+MAIL_USERNAME=...
+MAIL_PASSWORD=...
+MAIL_FROM_ADDRESS="noreply@domain-yang-diizinkan-penyedia"
+MAIL_FROM_NAME="SIMBINTAL"
+```
+
+`MAIL_MAILER=log` (bawaan `.env.example`) hanya menulis surel ke `storage/logs/laravel.log`; pakai di lokal saja. `keamanan:periksa` menolak `log` dan `array`. `MAIL_FROM_ADDRESS` harus domain yang diizinkan penyedia SMTP, kalau tidak surel ditolak atau masuk spam.
+
+Uji kirim langsung (tanpa antrean) setelah setelan diterapkan:
+
+```bash
+docker compose exec -u www-data app php artisan tinker --execute='Illuminate\Support\Facades\Mail::raw("Uji surel SIMBINTAL", fn ($m) => $m->to("alamat@anda.example"));'
+```
+
+### Horizon
+
+Horizon (`laravel/horizon`) menjalankan worker antrean `notifikasi` (prioritas tinggi), `default`, dan `berat` (lihat `config/horizon.php`). Tanpa Horizon pekerjaan menumpuk di Redis: surel tidak terkirim dan tidak tercatat di log. Dasbor `/horizon` (Admin Kesra) menampilkan pekerjaan tertunda dan gagal.
+
+Docker Compose (service `horizon`):
+
+```bash
+docker compose ps horizon        # status, harus Up
+docker compose up -d horizon     # nyalakan
+docker compose stop horizon      # matikan
+docker compose logs -f horizon   # log worker
+```
+
+`docker-compose.yml` tidak memasang `restart:`: bila Horizon atau scheduler berhenti (galat, server dinyalakan ulang), keduanya tidak menyala sendiri. Periksa `docker compose ps` setelah server dinyalakan ulang.
+
+Tanpa Docker (Horizon dijaga supervisor):
+
+```bash
+php artisan horizon:status       # running / paused / inactive
+php artisan horizon:terminate    # berhenti setelah pekerjaan berjalan selesai; supervisor menyalakan ulang
+php artisan horizon:pause        # berhenti mengambil pekerjaan
+php artisan horizon:continue     # lanjut mengambil pekerjaan
+```
+
+### Mengubah `.env` di Docker Compose
+
+`.env` dimuat lewat `env_file`, jadi nilainya masuk ke kontainer hanya saat kontainer dibuat; `docker compose restart` tetap memakai nilai lama. Cache config (`bootstrap/cache/config.php`) juga menyimpan nilai lama sampai dibuat ulang.
+
+```bash
+docker compose up -d app horizon scheduler          # buat ulang kontainer dengan .env baru
+docker compose exec -u www-data app php artisan optimize        # cache ulang config dengan nilai baru
+docker compose restart horizon scheduler            # muat config baru
+```
+
+## 4. Uji beban
 
 `k6 run -e BASE_URL=https://staging... scripts/k6/beban.js` (300 pengguna serentak, ambang p95 < 1,5 dtk, gagal < 1%). Jalankan hanya di staging. Alur masuk opsional lewat `-e EMAIL -e SANDI` dengan akun uji.
 
-## 4. Audit dependensi
+## 5. Audit dependensi
 
 `composer audit` dan `npm audit --audit-level=high` berjalan di CI (job `test`).
 
-## 5. API
+## 6. API
 
 Token: `php artisan api:buat-token {email} {nama}` (Admin Kesra/Pimpinan, ability `nominatif:read`, 90 hari). Dokumentasi: `/api/docs` (Admin Kesra). Cabut semua token pengguna: `CabutSesi`.
 

@@ -10,6 +10,7 @@ use App\Modules\Validasi\Models\HasilValidasi;
 use App\Modules\Verifikasi\Actions\AjukanUsulanDesa;
 use App\Modules\Verifikasi\Actions\BatalPilihUsulanDesa;
 use App\Modules\Verifikasi\Actions\BuatSuratPengantar;
+use App\Modules\Verifikasi\Actions\KembalikanUsulanDesa;
 use App\Modules\Verifikasi\Actions\PilihUsulanDesa;
 use App\Modules\Verifikasi\Actions\TutupPemilihanDesa;
 use App\Modules\Verifikasi\Actions\UnggahSuratPengantar;
@@ -89,6 +90,13 @@ class VerifikasiDesaController
     public function pilih(Request $request, Usulan $usulan): RedirectResponse
     {
         return $this->lakukan($request, fn (User $u) => app(PilihUsulanDesa::class)->jalankan($usulan, $u), 'Usulan dipilih.', back());
+    }
+
+    public function kembalikan(Request $request, Usulan $usulan): RedirectResponse
+    {
+        $data = $request->validate(['catatan' => ['required', 'string', 'max:1000']]);
+
+        return $this->lakukan($request, fn (User $u) => app(KembalikanUsulanDesa::class)->jalankan($usulan, $u, $data['catatan']), 'Usulan dikembalikan ke pemohon.', back());
     }
 
     public function batalPilih(Request $request, Usulan $usulan): RedirectResponse

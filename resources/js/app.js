@@ -10,6 +10,24 @@ document.querySelectorAll('[data-hero-demo]').forEach(pasangHero);
 document.querySelectorAll('[data-formulir-daftar], [data-kompres]').forEach(pasangKtp);
 document.querySelectorAll('[data-draf-form]').forEach(pasangDraf);
 
+// Pratinjau berkas di halaman verifikasi kecamatan (dialog).
+document.querySelectorAll('[data-pratinjau]').forEach((t) => t.addEventListener('click', () => {
+    const d = document.getElementById('pratinjau');
+    document.getElementById('pratinjau-judul').textContent = t.dataset.judul;
+    document.getElementById('pratinjau-gambar').src = t.dataset.pratinjau;
+    document.getElementById('pratinjau-gambar').alt = t.dataset.judul;
+    d.showModal();
+}));
+
+// Konfirmasi sebelum aksi penting (pengganti onclick="return confirm()" agar sesuai Content-Security-Policy).
+document.addEventListener('click', (e) => {
+    const t = e.target instanceof Element ? e.target.closest('[data-konfirmasi]') : null;
+
+    if (t && !window.confirm(t.dataset.konfirmasi)) {
+        e.preventDefault();
+    }
+});
+
 // Ringkasan galat formulir menerima fokus agar pembaca layar langsung membacanya.
 document.querySelector('[data-ringkasan-galat]')?.focus();
 

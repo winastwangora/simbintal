@@ -9,13 +9,14 @@ use App\Modules\Validasi\Enums\StatusHasil;
 use App\Modules\Validasi\Enums\TahapValidasi;
 use App\Modules\Validasi\Models\HasilValidasi;
 use App\Modules\Validasi\Rules\AturanValidasi;
-use App\Modules\Validasi\Rules\BelumDirinci;
 use App\Modules\Validasi\Rules\Val01FormatNik;
 use App\Modules\Validasi\Rules\Val02NikGandaProgram;
 use App\Modules\Validasi\Rules\Val03NikRangkap;
 use App\Modules\Validasi\Rules\Val04KkGanda;
 use App\Modules\Validasi\Rules\Val05KuotaDesa;
+use App\Modules\Validasi\Rules\Val06SyaratGuruNgaji;
 use App\Modules\Validasi\Rules\Val07Val08Pernyataan;
+use App\Modules\Validasi\Rules\Val09KelengkapanBerkas;
 use App\Modules\Wilayah\Enums\TindakanAturan;
 use App\Modules\Wilayah\Models\ParameterAturan;
 use Illuminate\Support\Collection;
@@ -34,10 +35,10 @@ class MesinValidasi
     {
         return $this->aturan ??= [
             new Val01FormatNik, new Val02NikGandaProgram, new Val03NikRangkap, new Val04KkGanda, new Val05KuotaDesa,
-            new BelumDirinci('VAL-06'),
-            new Val07Val08Pernyataan('VAL-07', JenisPernyataan::KebenaranData),
-            new Val07Val08Pernyataan('VAL-08', JenisPernyataan::Privasi),
-            new BelumDirinci('VAL-09'),
+            new Val06SyaratGuruNgaji,
+            new Val07Val08Pernyataan('VAL-07', JenisPernyataan::BukanKetuaRtRw),
+            new Val07Val08Pernyataan('VAL-08', JenisPernyataan::TidakMenerimaBantuan),
+            new Val09KelengkapanBerkas,
         ];
     }
 

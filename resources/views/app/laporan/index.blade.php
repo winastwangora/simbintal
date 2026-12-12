@@ -8,6 +8,12 @@
 
 <form method="get" class="panel mb-6 flex flex-wrap items-end gap-3 p-5">
     <div>
+        <label for="saring-tahun" class="label-isian">Tahun anggaran</label>
+        <select id="saring-tahun" name="tahun_anggaran" class="kendali">
+            @foreach ($daftarTahun as $t)<option value="{{ $t->id }}" @selected($tahun?->is($t))>{{ $t->tahun }}{{ $t->aktif ? ' (aktif)' : '' }}</option>@endforeach
+        </select>
+    </div>
+    <div>
         <label for="saring-program" class="label-isian">Program</label>
         <select id="saring-program" name="program" class="kendali">
             <option value="">Semua program</option>
@@ -32,6 +38,7 @@
             <form method="post" action="{{ route('app.laporan.ekspor') }}" class="mt-4 flex flex-wrap items-end gap-3">
                 @csrf
                 <input type="hidden" name="program" value="{{ $program?->value }}">
+                <input type="hidden" name="tahun_anggaran" value="{{ $tahun?->id }}">
                 <div>
                     <label for="format-ekspor" class="label-isian">Format</label>
                     <select id="format-ekspor" name="format" class="kendali"><option value="xlsx">XLSX</option><option value="csv">CSV</option></select>

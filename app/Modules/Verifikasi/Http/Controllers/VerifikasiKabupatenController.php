@@ -7,14 +7,19 @@ use App\Modules\Audit\Actions\CatatAudit;
 use App\Modules\Nominatif\Actions\BukaKunciNominatif;
 use App\Modules\Nominatif\Actions\KunciDaftarNominatif;
 use App\Modules\Nominatif\Models\DaftarNominatif;
+use App\Modules\Notifikasi\Support\Pemberitahuan;
 use App\Modules\Usulan\Enums\StatusUsulan;
+use App\Modules\Usulan\Models\PenerimaTahunLalu;
 use App\Modules\Usulan\Models\Usulan;
+use App\Modules\Validasi\Enums\StatusHasil;
 use App\Modules\Validasi\Jobs\ValidasiMassal;
 use App\Modules\Validasi\Models\HasilValidasi;
+use App\Modules\Verifikasi\Actions\GugurkanUsulan;
 use App\Modules\Verifikasi\Actions\KirimKlarifikasi;
 use App\Modules\Verifikasi\Actions\SetujuiMuiKabupaten;
 use App\Modules\Verifikasi\Actions\ValidasiKabupaten;
 use App\Modules\Verifikasi\Models\KeputusanVerifikasi;
+use App\Modules\Verifikasi\Support\TemuanDuplikasi;
 use App\Modules\Wilayah\Enums\ProgramInsentif;
 use App\Modules\Wilayah\Models\TahunAnggaran;
 use DomainException;
@@ -58,6 +63,7 @@ class VerifikasiKabupatenController
             'usulan' => $usulan, 'pemohon' => $usulan->pemohon, 'mui' => $user->hasRole('mui_kabupaten'),
             'keputusan' => KeputusanVerifikasi::where('usulan_id', $usulan->id)->latest('id')->get(),
             'validasi' => HasilValidasi::where('usulan_id', $usulan->id)->orderBy('kode_aturan')->get(),
+            'penerimaLalu' => PenerimaTahunLalu::where('nik_hmac', $usulan->pemohon->nik_hmac)->orderByDesc('tahun')->get(),
             'urlBerkas' => $usulan->berkas->mapWithKeys(fn ($b) => [$b->jenis->value => URL::temporarySignedRoute('berkas.usulan', now()->addMinutes(5), ['berkas' => $b->ulid])]),
         ]);
     }
@@ -79,11 +85,15 @@ class VerifikasiKabupatenController
 
         foreach (Usulan::whereIn('ulid', $data['ulid'])->get() as $u) {
             try {
-                app(ValidasiKabupaten::class)->jalankan($u, $user, 'disetujui', null);
+                app(ValidasiKabupaten::class)->jalankan($u, $user, 'disetujui', null, true);
                 $ok++;
             } catch (DomainException $e) {
                 $gagal[] = $e->getMessage();
             }
+        }
+
+        if ($ok > 0) {
+            Pemberitahuan::kirim(Pemberitahuan::petugas(['mui_kabupaten']), 'Usulan menunggu persetujuan MUI', "{$ok} usulan divalidasi Kesra dan menunggu persetujuan MUI Kabupaten.", '/app/verifikasi-kabupaten');
         }
 
         $r = back()->with('status', "{$ok} usulan divalidasi.");
@@ -118,6 +128,32 @@ class VerifikasiKabupatenController
             'disetujui' => $hitung(StatusUsulan::DisetujuiMuiKabupaten), 'nominatif' => $hitung(StatusUsulan::Nominatif),
             'progres' => ValidasiMassal::progres($tahun->id, $p->value),
         ]);
+    }
+
+    /** A-08: temuan pemeriksaan massal dengan tindakan per temuan. */
+    public function temuan(Request $request, string $program): View
+    {
+        $user = $this->petugas($request);
+        $p = ProgramInsentif::tryFrom($program) ?? abort(404);
+        $tahun = TahunAnggaran::aktif() ?? abort(404);
+        $temuan = TemuanDuplikasi::untuk($tahun->id, $p);
+
+        return view('app.verifikasi-kabupaten.temuan', [
+            'program' => $p, 'tahun' => $tahun, 'temuan' => $temuan, 'admin' => $user->hasRole('admin_kesra'),
+            'daftar' => DaftarNominatif::where('tahun_anggaran_id', $tahun->id)->where('program', $p->value)->first(),
+            'diperiksa' => Usulan::where('tahun_anggaran_id', $tahun->id)->where('program', $p->value)->whereIn('status', array_map(fn (StatusUsulan $s) => $s->value, TemuanDuplikasi::STATUS_KABUPATEN))->count(),
+            'blokir' => $temuan->where('hasil', StatusHasil::Diblokir)->count(),
+            'klarifikasi' => KeputusanVerifikasi::where('jenjang', 'kesra')->where('keputusan', 'klarifikasi')->where('berlaku', true)
+                ->whereIn('usulan_id', Usulan::where('tahun_anggaran_id', $tahun->id)->where('program', $p->value)->select('id'))->count(),
+            'progres' => ValidasiMassal::progres($tahun->id, $p->value),
+        ]);
+    }
+
+    public function gugurkan(Request $request, Usulan $usulan): RedirectResponse
+    {
+        $data = $request->validate(['alasan' => ['required', 'string', 'max:1000']]);
+
+        return $this->lakukan($request, fn (User $u) => app(GugurkanUsulan::class)->jalankan($usulan, $u, $data['alasan']), 'Usulan digugurkan.');
     }
 
     public function jalankanValidasiMassal(Request $request, string $program): RedirectResponse

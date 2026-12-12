@@ -8,6 +8,7 @@ use App\Modules\Akun\Enums\StatusAkun;
 use App\Modules\Akun\Models\Otp;
 use App\Modules\Akun\Support\BlindIndex;
 use App\Modules\Audit\Actions\CatatAudit;
+use App\Modules\Notifikasi\Support\Pemberitahuan;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -119,6 +120,8 @@ class KelolaOtp
         if ($galat !== null) {
             throw new DomainException($galat);
         }
+
+        Pemberitahuan::akunPemohonMenunggu($user);
 
         return $user;
     }

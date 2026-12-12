@@ -13,10 +13,11 @@ use Illuminate\Support\Facades\DB;
 /**
  * Satu-satunya jalan mengubah usulan.status (PRD 8): memeriksa transisi, mengunci baris, menulis riwayat,
  * dan memancarkan event setelah transaksi selesai. Pemeriksaan Policy/jadwal dilakukan Action pemanggil.
+ * Aksi massal ($massal) tidak memberi tahu petugas per usulan; pemanggilnya mengirim satu ringkasan.
  */
 class UbahStatusUsulan
 {
-    public function jalankan(Usulan $usulan, StatusUsulan $tujuan, ?User $aktor, ?string $catatan = null): Usulan
+    public function jalankan(Usulan $usulan, StatusUsulan $tujuan, ?User $aktor, ?string $catatan = null, bool $massal = false): Usulan
     {
         $dari = null;
 
@@ -33,7 +34,7 @@ class UbahStatusUsulan
             $usulan->setRawAttributes($kunci->getAttributes(), true);
         });
 
-        event(new StatusUsulanBerubah($usulan->id, $dari, $tujuan, $aktor?->id, $catatan));
+        event(new StatusUsulanBerubah($usulan->id, $dari, $tujuan, $aktor?->id, $catatan, $massal));
 
         return $usulan;
     }

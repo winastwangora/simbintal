@@ -67,6 +67,7 @@ class ParameterAturan extends Model
                 'program' => $program,
                 'kode_aturan' => $kode,
                 'tindakan' => KatalogAturan::tindakanBawaan($kode, $program),
+                'nilai' => KatalogAturan::nilaiBawaan($kode),
             ]);
         }
 

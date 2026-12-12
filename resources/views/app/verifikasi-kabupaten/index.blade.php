@@ -44,7 +44,7 @@
                 </table>
             </div>
         </div>
-        @if ($bisaMassal)<button class="btn-primary mt-4" onclick="return confirm('Validasi usulan yang dipilih?')"><x-heroicon-o-check-badge class="size-5" aria-hidden="true" />Validasi usulan terpilih</button>@endif
+        @if ($bisaMassal)<button class="btn-primary mt-4" data-konfirmasi="Validasi usulan yang dipilih?"><x-heroicon-o-check-badge class="size-5" aria-hidden="true" />Validasi usulan terpilih</button>@endif
     </form>
     <div class="mt-6">{{ $daftar->links() }}</div>
 @endif

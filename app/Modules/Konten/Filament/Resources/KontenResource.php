@@ -137,8 +137,8 @@ class KontenResource extends Resource
                     ->getStateUsing(fn (Konten $record) => $record->gambarUtama?->url(160))
                     ->imageHeight('2.75rem')
                     ->imageWidth('4.5rem')
-                    ->extraImgAttributes(['class' => 'rounded-md object-cover'])
-                    ->defaultImageUrl(null),
+                    ->extraImgAttributes(fn (Konten $record) => ['class' => 'rounded-md object-cover', 'alt' => ($record->gambarUtama ? 'Gambar: ' : 'Tanpa gambar: ').$record->judul])
+                    ->defaultImageUrl('data:image/svg+xml,'.rawurlencode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 44"><rect width="72" height="44" fill="#f1e7ef"/></svg>')),
                 TextColumn::make('judul')->label('Judul')->searchable()->limit(60),
                 TextColumn::make('tipe')->label('Tipe')->badge()->formatStateUsing(fn (TipeKonten $state) => $state->label())->icon(fn (TipeKonten $state) => 'heroicon-o-'.$state->ikon())->color('primary'),
                 TextColumn::make('status')

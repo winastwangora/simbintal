@@ -17,7 +17,7 @@
 <x-status-sesi />
 <x-app.kepala ikon="document-text" :jejak="[['Usulan saya', null]]">
     <x-slot:judul>Usulan {{ $usulan->program->label() }}</x-slot:judul>
-    <x-slot:sub>Tahun anggaran {{ $usulan->tahunAnggaran->tahun }} &middot; {{ $usulan->desaKelurahan->nama }}</x-slot:sub>
+    <x-slot:sub>Tahun anggaran {{ $usulan->tahunAnggaran->tahun }} &middot; {{ $usulan->desaKelurahan->nama }}@if ($usulan->nomor) &middot; Nomor usulan <strong class="font-semibold">{{ $usulan->nomor }}</strong>@endif</x-slot:sub>
     <x-slot:info><p class="mt-3" role="status"><span class="sr-only">Status usulan: </span><x-app.lencana :status="$usulan->status" class="text-sm" /></p></x-slot:info>
 </x-app.kepala>
 
@@ -98,7 +98,7 @@
         <div class="panel-isi">
         <form method="post" action="{{ route('app.usulan.pernyataan') }}" class="mt-4 space-y-4">
             @csrf
-            @foreach (JenisPernyataan::cases() as $p)
+            @foreach (JenisPernyataan::untuk($usulan->program) as $p)
                 @php $sudah = in_array($p->value, $setuju, true); @endphp
                 <label class="flex items-start gap-3">
                     <input type="checkbox" name="pernyataan[{{ $p->value }}]" value="1" class="mt-1 size-5 rounded border-2 border-gray-500 accent-brand-700" @checked($sudah) @disabled($sudah || ! $boleh)>
@@ -149,7 +149,7 @@
             @endif
             <form method="post" action="{{ route('app.usulan.kirim') }}" class="mt-4">
                 @csrf
-                <button class="btn-primary" @disabled(! $bisaKirim) onclick="return confirm('Kirim usulan sekarang? Setelah dikirim, data tidak dapat diubah.')">Kirim usulan</button>
+                <button class="btn-primary" @disabled(! $bisaKirim) data-konfirmasi="Kirim usulan sekarang? Setelah dikirim, data tidak dapat diubah.">Kirim usulan</button>
             </form>
         </div>
     </section>
@@ -169,6 +169,17 @@
             </li>
         @endforeach
     </ol>
+    @if ($sebelumnya->isNotEmpty())
+        <h3 class="mt-6 border-t border-brand-100 pt-4 font-display font-semibold text-brand-900">Usulan tahun sebelumnya</h3>
+        <ul class="mt-2 space-y-2">
+            @foreach ($sebelumnya as $u)
+                <li class="flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <span>{{ $u->program->label() }} {{ $u->tahunAnggaran->tahun }}</span>
+                    <x-app.lencana :status="$u->status" />
+                </li>
+            @endforeach
+        </ul>
+    @endif
     </div>
 </aside>
 </div>

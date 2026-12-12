@@ -7,7 +7,10 @@ use App\Modules\Validasi\Support\KonteksValidasi;
 use App\Modules\Wilayah\Enums\ProgramInsentif;
 use App\Modules\Wilayah\Models\Kuota;
 
-/** VAL-05: pada tahap input hanya menandai bila kuota desa sudah penuh; penegakan ada di PilihUsulanDesa (E8). */
+/**
+ * VAL-05: pada tahap input hanya menandai bila kuota desa sudah penuh atau belum ditetapkan (sama dengan syarat
+ * PilihUsulanDesa); penegakan ada di PilihUsulanDesa (E8).
+ */
 class Val05KuotaDesa implements AturanValidasi
 {
     public function kode(): string
@@ -27,7 +30,11 @@ class Val05KuotaDesa implements AturanValidasi
             ->where('program', $k->usulan->program->value)
             ->first();
 
-        if ($kuota === null || $kuota->jumlah === null) {
+        if ($kuota === null) {
+            return HasilAturan::gagal('VAL-05: kuota desa/kelurahan untuk program ini belum ditetapkan; operator desa belum dapat memilih usulan sampai Admin Kesra menetapkannya.');
+        }
+
+        if ($kuota->jumlah === null) {
             return HasilAturan::lolos('Kuota desa/kelurahan tidak dibatasi.');
         }
 

@@ -10,6 +10,7 @@ use App\Modules\Sk\Jobs\GenerateDrafSk;
 use App\Modules\Sk\Models\DrafSk;
 use App\Modules\Verifikasi\Support\KonteksKabupaten;
 use App\Modules\Wilayah\Enums\ProgramInsentif;
+use App\Modules\Wilayah\Models\NominalInsentif;
 use App\Modules\Wilayah\Models\TahunAnggaran;
 use DomainException;
 use Illuminate\Support\Facades\DB;
@@ -32,6 +33,8 @@ class BuatDrafSk
             if ($daftar === null || ! $daftar->terkunci) {
                 throw new DomainException('Daftar nominatif harus dikunci sebelum draf SK dibuat.');
             }
+
+            NominalInsentif::wajib($tahun->id, $program);
 
             $versi = (int) DrafSk::where('daftar_nominatif_id', $daftar->id)->max('versi') + 1;
             $draf = DrafSk::create([

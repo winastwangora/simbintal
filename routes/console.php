@@ -5,7 +5,10 @@ use Illuminate\Support\Facades\Schedule;
 Schedule::command('konten:terbitkan-terjadwal')->everyMinute()->withoutOverlapping();
 Schedule::command('otp:bersihkan')->hourly();
 Schedule::command('pengingat:verifikasi-akun')->dailyAt('08:00')->timezone('Asia/Jakarta');
+Schedule::command('akun:tinjauan-akses')->monthlyOn(1, '07:00')->timezone('Asia/Jakarta');
 Schedule::command('usulan:tutup-pemilihan-desa')->hourly();
+Schedule::command('usulan:tutup-draf-akhir-tahun')->dailyAt('00:10')->timezone('Asia/Jakarta');
+Schedule::command('jadwal:umumkan-periode')->everyFifteenMinutes();
 
 // Retensi (rancangan Basis Data): notifikasi 12 bulan, failed_jobs 30 hari, token reset dan token API kedaluwarsa.
 Schedule::command('notifikasi:bersihkan')->dailyAt('03:30')->timezone('Asia/Jakarta');

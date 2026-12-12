@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * @property int $id
  * @property string $ulid
+ * @property string|null $nomor
  * @property int $pemohon_id
  * @property int $user_id
  * @property ProgramInsentif $program
@@ -101,5 +102,13 @@ class Usulan extends Model
     public function riwayat(): HasMany
     {
         return $this->hasMany(RiwayatStatusUsulan::class);
+    }
+
+    /** Nomor usulan untuk cek status publik, mis. GN-2027-0001234; unik karena memakai id. */
+    public static function nomorUntuk(self $usulan): string
+    {
+        $awalan = $usulan->program === ProgramInsentif::PemulasaranJenazah ? 'PJ' : 'GN';
+
+        return sprintf('%s-%d-%07d', $awalan, (int) TahunAnggaran::whereKey($usulan->tahun_anggaran_id)->value('tahun'), $usulan->id);
     }
 }

@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Akun\Enums\StatusAkun;
 use App\Modules\Akun\Models\Pemohon;
 use App\Modules\Audit\Actions\CatatAudit;
+use App\Modules\Notifikasi\Support\Pemberitahuan;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -51,6 +52,8 @@ class AjukanUlangAkun
         if ($pathBaru !== null && $pathLama !== null) {
             Storage::disk('private')->delete($pathLama);
         }
+
+        Pemberitahuan::akunPemohonMenunggu($user);
 
         return $user;
     }
