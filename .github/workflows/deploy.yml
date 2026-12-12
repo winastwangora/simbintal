@@ -1,9 +1,6 @@
 name: Deploy Staging
 
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
     inputs:
       ref:
