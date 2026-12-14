@@ -6,6 +6,7 @@ use App\Filament\Widgets\RingkasanSimbintal;
 use App\Models\User;
 use App\Modules\Akun\Actions\BuatAkunPetugas;
 use App\Modules\Akun\Actions\DaftarPemohon;
+use App\Modules\Akun\Actions\HapusAkunMenungguOtp;
 use App\Modules\Akun\Actions\PutuskanVerifikasiAkun;
 use App\Modules\Akun\Enums\StatusAkun;
 use App\Modules\Akun\Filament\Resources\AkunPemohonResource\Pages\ListAkunPemohon;
@@ -18,8 +19,10 @@ use App\Modules\Audit\Models\AuditLog;
 use App\Modules\Wilayah\Models\DesaKelurahan;
 use App\Modules\Wilayah\Models\Kecamatan;
 use Database\Seeders\PermissionSeeder;
+use DomainException;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -186,14 +189,78 @@ class AkunPemohonAdminTest extends TestCase
         $otp = $this->pemohon('3603011501900002', 'b@c.test', StatusAkun::MenungguOtp);
         $versi = (int) $ok->fresh()->versi_sesi;
 
+        $ditolak = $this->pemohon('3603011501900003', 'c@c.test', StatusAkun::Ditolak);
+
         Livewire::test(ListAkunPemohon::class)
-            ->assertActionHidden(TestAction::make('atur_ulang_sandi')->table($otp))
+            ->assertActionHidden(TestAction::make('atur_ulang_sandi')->table($ditolak))
             ->callAction(TestAction::make('atur_ulang_sandi')->table($ok))
+            ->callAction(TestAction::make('atur_ulang_sandi')->table($otp))
             ->callAction(TestAction::make('cabut_sesi')->table($ok));
 
         Notification::assertSentTo($ok, TautanAturUlangSandi::class);
+        Notification::assertSentTo($otp, TautanAturUlangSandi::class);
         $this->assertSame($versi + 1, (int) $ok->fresh()->versi_sesi);
         $this->assertTrue(AuditLog::where('aksi', 'akun.cabut_sesi')->where('user_id', $this->admin->id)->exists());
+    }
+
+    public function test_hapus_akun_menunggu_otp_agar_dapat_daftar_ulang(): void
+    {
+        config(['session.driver' => 'database']);
+        $otp = $this->pemohon('3603011501900001', 'a@c.test', StatusAkun::MenungguOtp);
+        $ok = $this->pemohon('3603011501900002', 'b@c.test');
+        $ktp = Pemohon::withoutGlobalScopes()->where('user_id', $otp->id)->value('ktp_path');
+        DB::table('sessions')->insert(['id' => 'sesi-otp', 'user_id' => $otp->id, 'payload' => '', 'last_activity' => time()]);
+        Storage::disk('private')->assertExists($ktp);
+
+        Livewire::test(ListAkunPemohon::class)
+            ->assertActionHidden(TestAction::make('hapus_menunggu_otp')->table($ok))
+            ->callAction(TestAction::make('hapus_menunggu_otp')->table($otp))
+            ->assertNotified('Akun dihapus');
+
+        $this->assertNull(User::find($otp->id));
+        $this->assertFalse(Pemohon::withoutGlobalScopes()->where('user_id', $otp->id)->exists());
+        $this->assertSame(0, DB::table('sessions')->where('user_id', $otp->id)->count());
+        Storage::disk('private')->assertMissing($ktp);
+        $this->assertNotNull(User::find($ok->id));
+
+        $audit = AuditLog::where('aksi', 'akun.hapus_menunggu_otp')->sole();
+        $this->assertSame($this->admin->id, $audit->user_id);
+        $this->assertStringNotContainsString('3603011501900001', json_encode($audit->data_sebelum));
+
+        $baru = $this->pemohon('3603011501900001', 'a@c.test', StatusAkun::MenungguOtp);
+        $this->assertNotSame($otp->id, $baru->id);
+    }
+
+    public function test_hapus_akun_dari_halaman_detail_kembali_ke_daftar(): void
+    {
+        $otp = $this->pemohon('3603011501900001', 'a@c.test', StatusAkun::MenungguOtp);
+
+        Livewire::test(ViewAkunPemohon::class, ['record' => $otp->ulid])
+            ->callAction('hapus_menunggu_otp')
+            ->assertRedirect(ListAkunPemohon::getUrl());
+
+        $this->assertNull(User::find($otp->id));
+    }
+
+    public function test_hapus_akun_ditolak_bila_bukan_pemohon_menunggu_otp(): void
+    {
+        $ok = $this->pemohon('3603011501900001', 'a@c.test');
+        $otp = $this->pemohon('3603011501900002', 'b@c.test', StatusAkun::MenungguOtp);
+        $petugas = User::factory()->create(['email' => 'petugas@c.test']);
+        $petugas->forceFill(['status' => StatusAkun::MenungguOtp])->save();
+
+        foreach ([$ok, $petugas] as $u) {
+            try {
+                app(HapusAkunMenungguOtp::class)->jalankan($u, $this->admin);
+                $this->fail('harus ditolak');
+            } catch (DomainException) {
+            }
+            $this->assertNotNull(User::find($u->id));
+        }
+
+        $this->assertFalse($this->admin->can('hapusMenungguOtp', $ok));
+        $this->assertTrue($this->admin->can('hapusMenungguOtp', $otp));
+        $this->assertFalse($this->admin->can('delete', $otp));
     }
 
     public function test_tanpa_hak_kelola_akun_tidak_dapat_membuka_akun_pemohon(): void

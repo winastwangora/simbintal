@@ -3,6 +3,7 @@
 namespace App\Modules\Akun\Policies;
 
 use App\Models\User;
+use App\Modules\Akun\Enums\StatusAkun;
 
 class UserPolicy
 {
@@ -40,6 +41,11 @@ class UserPolicy
     public function updatePermissions(User $user, User $target): bool
     {
         return $user->can('kelola-akun') && ! $user->is($target);
+    }
+
+    public function hapusMenungguOtp(User $user, User $target): bool
+    {
+        return $user->can('kelola-akun') && $target->status === StatusAkun::MenungguOtp && $target->hasRole('pemohon');
     }
 
     public function delete(User $user, User $target): bool

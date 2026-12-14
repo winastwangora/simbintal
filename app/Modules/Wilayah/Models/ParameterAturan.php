@@ -44,7 +44,7 @@ class ParameterAturan extends Model
 
     private static function kunci(int $tahunId, ProgramInsentif $program): string
     {
-        return "parameter_aturan:{$tahunId}:{$program->value}";
+        return "parameter_aturan:baris:{$tahunId}:{$program->value}";
     }
 
     /**
@@ -55,11 +55,14 @@ class ParameterAturan extends Model
      */
     public static function aktif(int $tahunId, ProgramInsentif $program): Collection
     {
-        $semua = Cache::remember(
+        /** @var list<array<string, mixed>> $baris */
+        $baris = Cache::remember(
             self::kunci($tahunId, $program),
             600,
-            fn () => self::where('tahun_anggaran_id', $tahunId)->where('program', $program->value)->get()->keyBy('kode_aturan')->all(),
+            fn () => self::where('tahun_anggaran_id', $tahunId)->where('program', $program->value)->get()->map(fn (self $p) => $p->getAttributes())->values()->all(),
         );
+
+        $semua = self::hydrate($baris)->keyBy('kode_aturan')->all();
 
         foreach (KatalogAturan::kode() as $kode) {
             $semua[$kode] ??= new self([

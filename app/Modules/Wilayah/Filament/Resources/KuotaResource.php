@@ -3,6 +3,7 @@
 namespace App\Modules\Wilayah\Filament\Resources;
 
 use App\Modules\Wilayah\Actions\AturKuota;
+use App\Modules\Wilayah\Actions\AturKuotaMassal;
 use App\Modules\Wilayah\Enums\ProgramInsentif;
 use App\Modules\Wilayah\Filament\Resources\KuotaResource\Pages\ManageKuota;
 use App\Modules\Wilayah\Filament\Support\AksiAman;
@@ -11,9 +12,12 @@ use App\Modules\Wilayah\Models\Kecamatan;
 use App\Modules\Wilayah\Models\Kuota;
 use App\Modules\Wilayah\Models\TahunAnggaran;
 use BackedEnum;
+use Filament\Actions\BulkAction;
+use Filament\Actions\BulkActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -21,6 +25,8 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\HtmlString;
 
 class KuotaResource extends Resource
 {
@@ -82,6 +88,38 @@ class KuotaResource extends Resource
                 EditAction::make()->using(fn (Kuota $record, array $data, EditAction $action): Kuota => AksiAman::bungkus($action, fn () => app(AturKuota::class)->jalankan(
                     $record->desa_kelurahan_id, $record->tahun_anggaran_id, $record->program, filled($data['jumlah'] ?? null) ? (int) $data['jumlah'] : null,
                 ))),
+            ])
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    BulkAction::make('ubah_kuota_massal')
+                        ->label('Ubah kuota terpilih')
+                        ->icon(Heroicon::OutlinedPencilSquare)
+                        ->authorizeIndividualRecords('update')
+                        ->modalHeading('Ubah kuota desa/kelurahan terpilih')
+                        ->modalDescription('Semua baris yang dipilih diberi kuota yang sama. Baris yang tidak memenuhi syarat dilewati dan dilaporkan.')
+                        ->schema([
+                            TextInput::make('jumlah')->label('Kuota')->numeric()->minValue(0)->maxValue(1000)
+                                ->helperText('Kosongkan hanya untuk Pemulasaran Jenazah (tanpa batas). Tidak boleh kurang dari jumlah yang sudah terpilih.'),
+                        ])
+                        ->deselectRecordsAfterCompletion()
+                        ->action(function (Collection $records, array $data) {
+                            $hasil = app(AturKuotaMassal::class)->jalankan($records, filled($data['jumlah'] ?? null) ? (int) $data['jumlah'] : null);
+                            $notifikasi = Notification::make()->title("{$hasil['berhasil']} kuota diubah");
+
+                            if ($hasil['gagal'] === []) {
+                                $notifikasi->success()->send();
+
+                                return;
+                            }
+
+                            $notifikasi->title("{$hasil['berhasil']} kuota diubah, ".count($hasil['gagal']).' tidak dapat diubah')
+                                ->body(new HtmlString(implode('<br>', array_map(e(...), [
+                                    ...array_slice($hasil['gagal'], 0, 5),
+                                    ...(count($hasil['gagal']) > 5 ? ['dan '.(count($hasil['gagal']) - 5).' baris lainnya.'] : []),
+                                ]))))
+                                ->warning()->persistent()->send();
+                        }),
+                ]),
             ]);
     }
 

@@ -2,10 +2,12 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\UbahSandi;
 use App\Filament\Support\AvatarInisial;
 use App\Filament\Widgets\RingkasanSimbintal;
 use App\Http\Middleware\PastikanAkunAktif;
 use App\Http\Middleware\SecurityHeaders;
+use Filament\Actions\Action;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
@@ -62,6 +64,12 @@ class AdminPanelProvider extends PanelProvider
                     ->url(fn () => route('app.beranda'))
                     ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
                     ->sort(-10),
+            ])
+            ->userMenuItems([
+                Action::make('ubah_sandi')
+                    ->label('Ubah kata sandi')
+                    ->icon(Heroicon::OutlinedKey)
+                    ->url(fn () => UbahSandi::getUrl()),
             ])
             ->defaultAvatarProvider(AvatarInisial::class)
             // Font di-host sendiri (bawaan Filament memuat dari CDN pihak ketiga).

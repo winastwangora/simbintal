@@ -4,6 +4,7 @@ namespace App\Modules\Akun\Filament\Resources;
 
 use App\Models\User;
 use App\Modules\Akun\Actions\CabutSesi;
+use App\Modules\Akun\Actions\HapusAkunMenungguOtp;
 use App\Modules\Akun\Actions\KelolaOtp;
 use App\Modules\Akun\Actions\MintaAturUlangSandi;
 use App\Modules\Akun\Actions\NonaktifkanAkun;
@@ -143,6 +144,7 @@ class AkunPemohonResource extends Resource
                 self::aksiCabutSesi(),
                 self::aksiNonaktifkan(),
                 self::aksiAktifkanKembali(),
+                self::aksiHapusMenungguOtp(),
             ]);
     }
 
@@ -235,7 +237,7 @@ class AkunPemohonResource extends Resource
         return Action::make('atur_ulang_sandi')
             ->label('Kirim tautan atur ulang sandi')
             ->icon(Heroicon::OutlinedKey)
-            ->visible(fn (User $r) => $r->status->bolehMasuk())
+            ->visible(fn (User $r) => $r->status->bolehAturUlangSandi())
             ->authorize('update')
             ->requiresConfirmation()
             ->modalDescription('Tautan atur ulang kata sandi dikirim ke surel pemohon.')
@@ -280,6 +282,34 @@ class AkunPemohonResource extends Resource
             ->authorize('update')
             ->requiresConfirmation()
             ->action(fn (User $record) => self::coba(fn () => app(NonaktifkanAkun::class)->aktifkanKembali($record, auth()->user()), 'Akun diaktifkan kembali'));
+    }
+
+    public static function aksiHapusMenungguOtp(): Action
+    {
+        return Action::make('hapus_menunggu_otp')
+            ->label('Hapus akun')
+            ->icon(Heroicon::OutlinedTrash)
+            ->color('danger')
+            ->visible(fn (User $r) => $r->status === StatusAkun::MenungguOtp)
+            ->authorize('hapusMenungguOtp')
+            ->requiresConfirmation()
+            ->modalHeading('Hapus akun yang belum memverifikasi kontak?')
+            ->modalDescription('Akun, data pendaftaran, dan foto KTP-el dihapus permanen. Pemohon dapat mendaftar ulang dengan NIK, surel, dan nomor ponsel yang sama.')
+            ->action(function (User $record, mixed $livewire) {
+                try {
+                    app(HapusAkunMenungguOtp::class)->jalankan($record, auth()->user());
+                } catch (DomainException $e) {
+                    Notification::make()->title('Tidak dapat diproses')->body($e->getMessage())->danger()->send();
+
+                    return;
+                }
+
+                Notification::make()->title('Akun dihapus')->success()->send();
+
+                if ($livewire instanceof ViewAkunPemohon) {
+                    $livewire->redirect(self::getUrl('index'));
+                }
+            });
     }
 
     public static function getPages(): array

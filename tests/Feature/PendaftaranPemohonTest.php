@@ -195,30 +195,29 @@ class PendaftaranPemohonTest extends TestCase
         app(SimpanBerkasKtp::class)->jalankan(str_repeat('a', SimpanBerkasKtp::MAKS_BYTE + 1));
     }
 
-    // --- anti-enumerasi -------------------------------------------------------------------------
+    // --- data sudah terdaftar (feedback QA No. 9) -------------------------------------------------
 
-    public function test_nik_atau_surel_atau_ponsel_ganda_ditolak_dengan_pesan_yang_sama(): void
+    public function test_nik_atau_surel_atau_ponsel_ganda_ditolak_dengan_pesan_per_isian(): void
     {
         $this->daftar();
-        $pesan = [];
 
         foreach ([
-            ['email' => 'lain@contoh.test', 'no_ponsel' => '082200000001'],                  // NIK sama
-            ['nik' => '3603011501900002', 'no_ponsel' => '082200000002'],                    // surel sama
-            ['nik' => '3603011501900003', 'email' => 'baru@contoh.test'],                    // ponsel sama
-            ['nik' => '3603011501900004', 'email' => 'AHMAD@Contoh.Test', 'no_ponsel' => ''], // surel beda huruf
-            ['email' => 'x@contoh.test', 'no_ponsel' => '+62 812-3456-7890'],                // NIK sama, ponsel format lain
-        ] as $ganti) {
+            [['email' => 'lain@contoh.test', 'no_ponsel' => '082200000001'], ['nik' => DaftarPemohon::NIK_SUDAH_ADA]],
+            [['nik' => '3603011501900002', 'no_ponsel' => '082200000002'], ['email' => DaftarPemohon::SUREL_SUDAH_ADA]],
+            [['nik' => '3603011501900003', 'email' => 'baru@contoh.test'], ['no_ponsel' => DaftarPemohon::PONSEL_SUDAH_ADA]],
+            [['nik' => '3603011501900004', 'email' => 'AHMAD@Contoh.Test', 'no_ponsel' => ''], ['email' => DaftarPemohon::SUREL_SUDAH_ADA]],
+            [['email' => 'x@contoh.test', 'no_ponsel' => '+62 812-3456-7890'], ['nik' => DaftarPemohon::NIK_SUDAH_ADA, 'no_ponsel' => DaftarPemohon::PONSEL_SUDAH_ADA]],
+            [[], ['nik' => DaftarPemohon::NIK_SUDAH_ADA, 'email' => DaftarPemohon::SUREL_SUDAH_ADA, 'no_ponsel' => DaftarPemohon::PONSEL_SUDAH_ADA]],
+        ] as [$ganti, $harapan]) {
             try {
                 $this->daftar($ganti);
                 $this->fail('harus ditolak');
-            } catch (DomainException $e) {
-                $pesan[] = $e->getMessage();
+            } catch (ValidationException $e) {
+                $this->assertSame($harapan, array_map(fn (array $p) => $p[0], $e->errors()));
             }
         }
 
-        $this->assertSame([DaftarPemohon::PESAN_SUDAH_ADA], array_values(array_unique($pesan)), 'pesan identik: tidak membocorkan data mana yang sudah terdaftar');
-        $this->assertStringNotContainsString('NIK', DaftarPemohon::PESAN_SUDAH_ADA);
+        $this->assertStringContainsString('Lupa sandi', DaftarPemohon::NIK_SUDAH_ADA);
         $this->assertSame(1, User::count());
     }
 
@@ -229,7 +228,7 @@ class PendaftaranPemohonTest extends TestCase
 
         try {
             $this->daftar(['email' => 'lain@contoh.test', 'no_ponsel' => '082200000001']);
-        } catch (DomainException) {
+        } catch (ValidationException) {
         }
 
         $this->assertCount($sebelum, Storage::disk('private')->allFiles());

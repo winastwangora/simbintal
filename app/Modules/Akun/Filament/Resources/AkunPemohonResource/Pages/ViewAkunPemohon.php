@@ -18,6 +18,7 @@ class ViewAkunPemohon extends ViewRecord
             AkunPemohonResource::aksiCabutSesi(),
             AkunPemohonResource::aksiNonaktifkan(),
             AkunPemohonResource::aksiAktifkanKembali(),
+            AkunPemohonResource::aksiHapusMenungguOtp(),
         ];
     }
 }

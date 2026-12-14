@@ -8,6 +8,7 @@ use App\Modules\Validasi\Support\KatalogAturan;
 use App\Modules\Wilayah\Actions\AktifkanTahunAnggaran;
 use App\Modules\Wilayah\Actions\AturJadwal;
 use App\Modules\Wilayah\Actions\AturKuota;
+use App\Modules\Wilayah\Actions\AturKuotaMassal;
 use App\Modules\Wilayah\Actions\AturNominal;
 use App\Modules\Wilayah\Actions\AturParameterAturan;
 use App\Modules\Wilayah\Actions\IsiKuotaBawaan;
@@ -337,9 +338,9 @@ class PengaturanTest extends TestCase
         $this->assertSame(TindakanAturan::Blokir, $aktif->get('VAL-03')->tindakan);
 
         // Masuk cache: perubahan lewat jalur normal membersihkannya.
-        $this->assertTrue(Cache::has("parameter_aturan:{$this->tahun->id}:guru_ngaji"));
+        $this->assertTrue(Cache::has("parameter_aturan:baris:{$this->tahun->id}:guru_ngaji"));
         $aksi->jalankan($this->tahun->id, ProgramInsentif::GuruNgaji, 'VAL-02', TindakanAturan::Blokir);
-        $this->assertFalse(Cache::has("parameter_aturan:{$this->tahun->id}:guru_ngaji"));
+        $this->assertFalse(Cache::has("parameter_aturan:baris:{$this->tahun->id}:guru_ngaji"));
         $this->assertEqualsCanonicalizing(KatalogAturan::kode(), ParameterAturan::aktif($this->tahun->id, ProgramInsentif::GuruNgaji)->keys()->all());
     }
 
@@ -601,6 +602,49 @@ class PengaturanTest extends TestCase
             ->assertHasNoActionErrors();
 
         $this->assertSame(14, $k->fresh()?->jumlah);
+    }
+
+    public function test_ubah_kuota_massal_dari_tabel(): void
+    {
+        $this->actingAs($this->admin());
+        $desaB = DesaKelurahan::create(['kecamatan_id' => $this->desa->kecamatan_id, 'kode_kemendagri' => '3603012002', 'nama' => 'Desa B', 'jenis' => 'desa']);
+        $desaC = DesaKelurahan::create(['kecamatan_id' => $this->desa->kecamatan_id, 'kode_kemendagri' => '3603012003', 'nama' => 'Desa C', 'jenis' => 'desa']);
+        $a = $this->kuota(12);
+        $b = app(AturKuota::class)->jalankan($desaB->id, $this->tahun->id, ProgramInsentif::GuruNgaji, 12);
+        $c = app(AturKuota::class)->jalankan($desaC->id, $this->tahun->id, ProgramInsentif::GuruNgaji, 12);
+
+        Livewire::test(ManageKuota::class)
+            ->selectTableRecords([$a->getKey(), $b->getKey()])
+            ->callAction(TestAction::make('ubah_kuota_massal')->table()->bulk(), data: ['jumlah' => 20])
+            ->assertHasNoActionErrors()
+            ->assertNotified('2 kuota diubah');
+
+        $this->assertSame([20, 20, 12], [$a->fresh()?->jumlah, $b->fresh()?->jumlah, $c->fresh()?->jumlah]);
+        $this->assertSame(2, AuditLog::where('aksi', 'pengaturan.kuota')->where('data_sesudah->jumlah', 20)->count());
+    }
+
+    public function test_ubah_kuota_massal_melewati_baris_yang_tidak_memenuhi_syarat(): void
+    {
+        $this->actingAs($this->admin());
+        $desaB = DesaKelurahan::create(['kecamatan_id' => $this->desa->kecamatan_id, 'kode_kemendagri' => '3603012002', 'nama' => 'Desa B', 'jenis' => 'desa']);
+        $a = $this->kuota(12);
+        $b = app(AturKuota::class)->jalankan($desaB->id, $this->tahun->id, ProgramInsentif::GuruNgaji, 12);
+        $jenazah = $this->kuota(5, ProgramInsentif::PemulasaranJenazah);
+        DB::table('kuota')->where('id', $b->id)->update(['terpilih' => 10]);
+
+        Livewire::test(ManageKuota::class)
+            ->selectTableRecords([$a->getKey(), $b->getKey()])
+            ->callAction(TestAction::make('ubah_kuota_massal')->table()->bulk(), data: ['jumlah' => 8])
+            ->assertNotified('1 kuota diubah, 1 tidak dapat diubah');
+
+        $this->assertSame([8, 12], [$a->fresh()?->jumlah, $b->fresh()?->jumlah]);
+
+        $hasil = app(AturKuotaMassal::class)->jalankan(Kuota::whereKey([$a->id, $jenazah->id])->get(), null);
+
+        $this->assertSame(1, $hasil['berhasil']);
+        $this->assertCount(1, $hasil['gagal']);
+        $this->assertStringContainsString('Desa A (Guru Ngaji)', $hasil['gagal'][0]);
+        $this->assertSame([8, null], [$a->fresh()?->jumlah, $jenazah->fresh()?->jumlah]);
     }
 
     public function test_aksi_isi_kuota_bawaan_dari_panel(): void

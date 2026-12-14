@@ -233,6 +233,25 @@ class ValidasiTest extends TestCase
         $this->assertSame(0, \DB::table('usulan_nik_unik')->count());
     }
 
+    public function test_parameter_aturan_tetap_utuh_saat_dibaca_ulang_dari_cache(): void
+    {
+        config(['cache.default' => 'database']);
+        $u = $this->pemohon();
+        $usulan = $this->lengkapi($u);
+
+        $this->actingAs($u)->get('/app/usulan')->assertOk();
+        $this->get('/app/usulan')->assertOk();
+
+        $aktif = ParameterAturan::aktif($this->tahun->id, ProgramInsentif::GuruNgaji);
+        $this->assertContainsOnlyInstancesOf(ParameterAturan::class, $aktif);
+        $this->assertTrue($aktif['VAL-06']->exists);
+        $this->assertSame(TindakanAturan::Blokir, $aktif['VAL-06']->tindakan);
+        $this->assertSame(['lama_mengajar_min' => 1, 'murid_min' => 10], $aktif['VAL-06']->nilai);
+
+        app(KirimUsulan::class)->jalankan($usulan->fresh(), $u);
+        $this->assertSame(StatusUsulan::Dikirim, $usulan->fresh()->status);
+    }
+
     public function test_aturan_nonaktif_tidak_dijalankan_dan_tindakan_tandai_tidak_memblokir(): void
     {
         $u = $this->pemohon();

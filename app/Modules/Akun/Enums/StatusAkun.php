@@ -57,4 +57,9 @@ enum StatusAkun: string
     {
         return in_array($this, [self::MenungguVerifikasi, self::PerluPerbaikan, self::Terverifikasi, self::Aktif], true);
     }
+
+    public function bolehAturUlangSandi(): bool
+    {
+        return $this->bolehMasuk() || $this === self::MenungguOtp;
+    }
 }

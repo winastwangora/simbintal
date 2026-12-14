@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Password;
 
 /**
  * AUTH-05: mengirim tautan atur ulang. Hasilnya tidak pernah membedakan surel yang terdaftar dan yang tidak
- * (anti-enumerasi); hanya akun yang boleh masuk yang benar-benar menerima surel.
+ * (anti-enumerasi); hanya akun yang boleh masuk atau masih menunggu OTP yang benar-benar menerima surel.
  */
 class MintaAturUlangSandi
 {
@@ -18,7 +18,7 @@ class MintaAturUlangSandi
     {
         $user = User::where('email', $surel)->first();
 
-        if (! $user instanceof User || ! $user->status->bolehMasuk()) {
+        if (! $user instanceof User || ! $user->status->bolehAturUlangSandi()) {
             return;
         }
 

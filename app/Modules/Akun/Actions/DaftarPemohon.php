@@ -20,15 +20,18 @@ use Illuminate\Validation\ValidationException;
 /** AUTH-06, US-5.1: akun mandiri pemohon. Akun berstatus menunggu_otp sampai kontak terverifikasi. */
 class DaftarPemohon
 {
-    /** Pesan sengaja umum: tidak boleh membedakan NIK/surel yang sudah terdaftar (anti-enumerasi). */
-    public const PESAN_SUDAH_ADA = 'Pendaftaran tidak dapat diproses dengan data tersebut. Jika Anda sudah pernah mendaftar, gunakan Masuk atau Lupa sandi.';
+    public const NIK_SUDAH_ADA = 'NIK ini sudah terdaftar. Jika ini akun Anda, gunakan Masuk atau Lupa sandi. Jika Anda belum pernah mendaftar, hubungi operator desa/kelurahan atau Bagian Kesra.';
+
+    public const SUREL_SUDAH_ADA = 'Surel ini sudah terdaftar. Jika ini akun Anda, gunakan Masuk atau Lupa sandi. Jika bukan, gunakan surel lain.';
+
+    public const PONSEL_SUDAH_ADA = 'Nomor ponsel ini sudah terdaftar. Jika ini akun Anda, gunakan Masuk atau Lupa sandi. Jika bukan, gunakan nomor lain atau kosongkan.';
 
     /**
      * @param  array{nik: string, kk?: string|null, nama: string, email: string, no_ponsel?: string|null, desa_kelurahan_id: int|string, program: string, sandi: string, sandi_confirmation: string, setuju?: mixed}  $data
      * @param  string  $isiKtp  isi berkas foto KTP-el
      *
-     * @throws ValidationException bila isian tidak sah
-     * @throws DomainException bila data sudah terdaftar atau foto KTP ditolak
+     * @throws ValidationException bila isian tidak sah atau NIK/surel/ponsel sudah terdaftar
+     * @throws DomainException bila foto KTP ditolak
      */
     public function jalankan(array $data, string $isiKtp): User
     {
@@ -105,13 +108,7 @@ class DaftarPemohon
         $email = strtolower(trim($data['email']));
         $ponsel = filled($data['no_ponsel'] ?? null) ? BlindIndex::normalPonsel($data['no_ponsel']) : null;
 
-        $sudahAda = Pemohon::withoutGlobalScopes()->where('nik_hmac', $nikHmac)->exists()
-            || User::where('email', $email)->exists()
-            || ($ponsel !== null && User::where('no_ponsel', $ponsel)->exists());
-
-        if ($sudahAda) {
-            throw new DomainException(self::PESAN_SUDAH_ADA);
-        }
+        $this->tolakBilaSudahAda($nikHmac, $email, $ponsel);
 
         // Foto diproses setelah pemeriksaan duplikat agar berkas tidak menumpuk untuk pendaftaran yang ditolak.
         $pathKtp = $siapkanKtp();
@@ -151,10 +148,24 @@ class DaftarPemohon
 
             // Balapan dua pendaftaran serentak: indeks unik basis data menolak yang kedua.
             if ($e instanceof QueryException && str_contains(strtolower($e->getMessage()), 'unique')) {
-                throw new DomainException(self::PESAN_SUDAH_ADA);
+                $this->tolakBilaSudahAda($nikHmac, $email, $ponsel);
             }
 
             throw $e;
+        }
+    }
+
+    /** @throws ValidationException */
+    private function tolakBilaSudahAda(string $nikHmac, string $email, ?string $ponsel): void
+    {
+        $galat = array_filter([
+            'nik' => Pemohon::withoutGlobalScopes()->where('nik_hmac', $nikHmac)->exists() ? self::NIK_SUDAH_ADA : null,
+            'email' => User::where('email', $email)->exists() ? self::SUREL_SUDAH_ADA : null,
+            'no_ponsel' => $ponsel !== null && User::where('no_ponsel', $ponsel)->exists() ? self::PONSEL_SUDAH_ADA : null,
+        ]);
+
+        if ($galat !== []) {
+            throw ValidationException::withMessages($galat);
         }
     }
 }

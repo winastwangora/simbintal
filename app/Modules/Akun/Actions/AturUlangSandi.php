@@ -29,7 +29,7 @@ class AturUlangSandi
 
         $user = User::where('email', $surel)->first();
 
-        if (! $user instanceof User || ! $user->status->bolehMasuk()) {
+        if (! $user instanceof User || ! $user->status->bolehAturUlangSandi()) {
             throw new DomainException(self::GALAT_TOKEN);
         }
 

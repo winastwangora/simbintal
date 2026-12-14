@@ -60,11 +60,31 @@ class LupaSandiTest extends TestCase
     public function test_akun_tidak_aktif_ditolak_atau_belum_aktivasi_tidak_dikirimi(): void
     {
         Notification::fake();
-        foreach ([StatusAkun::Ditolak, StatusAkun::MenungguAktivasi, StatusAkun::MenungguOtp, StatusAkun::Nonaktif] as $i => $st) {
+        foreach ([StatusAkun::Ditolak, StatusAkun::MenungguAktivasi, StatusAkun::Nonaktif] as $i => $st) {
             $this->user($st, "x{$i}@contoh.test");
             $this->post('/lupa-sandi', ['email' => "x{$i}@contoh.test"])->assertRedirect('/masuk');
         }
         Notification::assertNothingSent();
+    }
+
+    public function test_akun_menunggu_otp_dapat_atur_ulang_sandi_lalu_masuk_ke_verifikasi(): void
+    {
+        Notification::fake();
+        $u = $this->user(StatusAkun::MenungguOtp);
+
+        $this->post('/lupa-sandi', ['email' => 'a@contoh.test'])->assertRedirect('/masuk');
+        Notification::assertSentTo($u, TautanAturUlangSandi::class);
+
+        $token = Password::broker()->createToken($u);
+        $this->post('/atur-ulang-sandi', ['token' => $token, 'email' => $u->email, 'sandi' => 'KataSandiBaru9', 'sandi_confirmation' => 'KataSandiBaru9'])
+            ->assertRedirect('/masuk')
+            ->assertSessionHasNoErrors();
+
+        $this->assertTrue(Hash::check('KataSandiBaru9', $u->fresh()->password));
+        $this->assertSame(StatusAkun::MenungguOtp, $u->fresh()->status);
+
+        $this->post('/masuk', ['email' => $u->email, 'password' => 'KataSandiBaru9'])->assertRedirect('/verifikasi');
+        $this->assertGuest();
     }
 
     public function test_format_surel_salah_ditolak(): void

@@ -22,6 +22,9 @@
             $u->can('lihat-laporan') ? $item('Laporan', 'app.laporan', 'chart-bar', 'app.laporan*') : null,
             $u->can('lihat-dasbor-pimpinan') ? $item('Dasbor pimpinan', 'app.dasbor', 'presentation-chart-line', 'app.dasbor') : null,
         ]),
+        'Akun' => [
+            $item('Ubah kata sandi', 'app.akun.sandi', 'key', 'app.akun.sandi'),
+        ],
     ]);
 @endphp
 <nav aria-label="Menu aplikasi" class="space-y-1 px-3 pb-6">

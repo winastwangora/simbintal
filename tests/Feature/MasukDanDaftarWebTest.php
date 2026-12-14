@@ -211,16 +211,22 @@ class MasukDanDaftarWebTest extends TestCase
         $disk->assertExists('berkas-akun/ktp-sementara/baru.jpg');
     }
 
-    public function test_pendaftaran_ganda_tidak_membocorkan_data_mana_yang_sudah_ada(): void
+    public function test_pendaftaran_ganda_menyebut_isian_yang_sudah_terdaftar(): void
     {
         $this->post('/daftar', $this->isian())->assertRedirect('/verifikasi');
         auth()->logout();
         session()->flush();
 
-        foreach ([['email' => 'lain@contoh.test', 'no_ponsel' => '082200000001'], ['nik' => '3603011501900002', 'no_ponsel' => '082200000002']] as $ganti) {
-            $this->post('/daftar', $this->isian($ganti + ['ktp' => $this->ktp()]))
-                ->assertSessionHasErrors(['umum' => DaftarPemohon::PESAN_SUDAH_ADA]);
-        }
+        $this->post('/daftar', $this->isian(['email' => 'lain@contoh.test', 'no_ponsel' => '082200000001', 'ktp' => $this->ktp()]))
+            ->assertSessionHasErrors(['nik' => DaftarPemohon::NIK_SUDAH_ADA])
+            ->assertSessionDoesntHaveErrors(['email', 'no_ponsel', 'umum']);
+        $this->post('/daftar', $this->isian(['nik' => '3603011501900002', 'no_ponsel' => '082200000002']))
+            ->assertSessionHasErrors(['email' => DaftarPemohon::SUREL_SUDAH_ADA])
+            ->assertSessionDoesntHaveErrors(['nik', 'no_ponsel', 'umum']);
+
+        $this->from('/daftar')->followingRedirects()->post('/daftar', $this->isian(['nik' => '3603011501900003', 'email' => 'baru@contoh.test']))
+            ->assertSee('Nomor ponsel ini sudah terdaftar.')
+            ->assertSee('baru@contoh.test');
 
         $this->assertSame(1, User::where('email', 'ahmad@contoh.test')->count());
     }

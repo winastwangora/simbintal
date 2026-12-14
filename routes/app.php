@@ -3,6 +3,7 @@
 use App\Modules\Akun\Http\Controllers\BerandaAppController;
 use App\Modules\Akun\Http\Controllers\DuaFaktorController;
 use App\Modules\Akun\Http\Controllers\PerbaikiAkunController;
+use App\Modules\Akun\Http\Controllers\UbahSandiController;
 use App\Modules\Akun\Http\Controllers\VerifikasiAkunController;
 use App\Modules\Laporan\Http\Controllers\LaporanController;
 use App\Modules\Notifikasi\Http\Controllers\NotifikasiController;
@@ -91,6 +92,9 @@ Route::middleware(['auth', 'dua.faktor'])->group(function () {
     // Pemohon memperbaiki akun yang ditandai perlu_perbaikan.
     Route::get('/akun/perbaiki', [PerbaikiAkunController::class, 'form'])->name('app.akun.perbaiki');
     Route::post('/akun/perbaiki', [PerbaikiAkunController::class, 'simpan'])->name('app.akun.perbaiki.simpan');
+
+    Route::get('/akun/sandi', [UbahSandiController::class, 'form'])->name('app.akun.sandi');
+    Route::post('/akun/sandi', [UbahSandiController::class, 'simpan'])->name('app.akun.sandi.simpan');
 
     // E6: usulan milik pemohon.
     Route::middleware('can:buat-usulan')->prefix('usulan')->group(function () {

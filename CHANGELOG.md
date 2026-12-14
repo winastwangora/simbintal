@@ -3,6 +3,22 @@
 Semua perubahan penting pada proyek SIMBINTAL dicatat di berkas ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] - 2026-12-14
+
+### Ditambahkan
+
+- Ubah kuota massal di halaman Kuota panel Admin: pilih beberapa baris desa/kelurahan, lalu "Ubah kuota terpilih" mengisi nilai yang sama sekaligus. Aturan per baris tetap berlaku (0 sampai 1000, kosong hanya untuk Pemulasaran Jenazah, tidak di bawah jumlah terpilih, tahun anggaran lewat terkunci); baris yang tidak memenuhi syarat dilewati dan disebutkan di notifikasi, tiap perubahan tercatat di audit (feedback QA, kuota massal).
+- Ubah kata sandi mandiri setelah masuk untuk semua peran: menu "Ubah kata sandi" di aplikasi (`/app/akun/sandi`) dan di menu pengguna panel Admin (`/admin/ubah-sandi`). Wajib kata sandi lama (salah 5 kali, dikunci 15 menit), sandi baru mengikuti aturan sandi dan harus berbeda dari yang lama. Setelah disimpan, sesi di perangkat lain keluar, sesi yang sedang dipakai tetap masuk; tercatat di audit (feedback QA No. 10).
+
+### Diubah
+
+- Pendaftaran yang ditolak karena data sudah terdaftar kini menyebut isian yang bermasalah (NIK, surel, atau nomor ponsel) di bawah isian tersebut, beserta jalan keluarnya (Masuk/Lupa sandi, ganti surel/nomor, atau hubungi operator desa/Bagian Kesra untuk NIK). Sebelumnya semua kasus memakai satu pesan umum "Pendaftaran tidak dapat diproses dengan data tersebut" (feedback QA No. 9). Pendaftaran tetap dibatasi 10 percobaan per jam per IP.
+
+### Diperbaiki
+
+- Halaman usulan pemohon (`/app/usulan`), kirim usulan, ajukan ulang revisi, dan validasi massal tidak lagi galat 500 setelah parameter aturan tersimpan di basis data: cache parameter aturan kini menyimpan baris mentah, bukan objek model, karena cache menolak membuka objek (`cache.serializable_classes`). Kunci cache diganti agar entri lama tidak terbaca setelah rilis.
+- Pemohon yang belum memverifikasi kontak (menunggu OTP) dan lupa sandi tidak lagi buntu: Lupa sandi kini mengirim tautan atur ulang ke akun tersebut (setelah sandi diganti, Masuk mengarahkan ke verifikasi OTP); di menu Akun pemohon, Admin dapat mengirim tautan atur ulang sandi ke akun itu dan menghapus akun yang macet (data pendaftaran dan foto KTP-el ikut dihapus, tercatat di audit) agar pemohon dapat mendaftar ulang. Akun yang sudah punya usulan tidak dapat dihapus (feedback QA No. 8).
+
 ## [1.3.0] - 2026-12-12
 
 ### Ditambahkan
